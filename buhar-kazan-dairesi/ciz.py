@@ -262,14 +262,17 @@ txt("BR-01", BX2 + 600, BYC, 150)
 txt("K-01  BUHAR KAZANI", (BX1 + BX2) / 2, BYC + 350, 220)
 txt("4000 kg/h - 6 bar - 165 °C", (BX1 + BX2) / 2, BYC - 50, 170)
 txt("3 geçişli alev-duman borulu", (BX1 + BX2) / 2, BYC - 380, 150)
-# kazan üstü ekonomizer + baca (arka uç)
-rect(2200, BYC - 700, 3300, BYC + 700, "EKIPMAN")
-pl([(2200, BYC - 700), (3300, BYC + 700)], "EKIPMAN")
-pl([(2200, BYC + 700), (3300, BYC - 700)], "EKIPMAN")
-circ(2750, BYC, 300, "BACA")
-circ(2750, BYC, 360, "BACA")
-leader(3600, BYC + 2700, 2900, BYC + 600, "EKO-01 EKONOMİZER (kazan üstü, arka uç)")
-leader(3600, BYC + 2400, 2750, BYC + 360, "B-01 BACA Ø600 (brülörün tam tersi)")
+# duman kanalı: kazan arkasından yatay, duvardan dışarı -> ekonomizer + baca (bina dışı)
+rect(-T, BYC - 300, BX1 - 500, BYC + 300, "BACA")
+txt("duman kanalı", 1100, BYC + 450, 120, layer="BACA")
+arrow(1100, BYC, "l", "BACA", 220)
+rect(-2600, BYC - 700, -1200, BYC + 700, "EKIPMAN")
+pl([(-2600, BYC - 700), (-1200, BYC + 700)], "EKIPMAN")
+pl([(-2600, BYC + 700), (-1200, BYC - 700)], "EKIPMAN")
+circ(-1900, BYC, 300, "BACA")
+circ(-1900, BYC, 360, "BACA")
+txt("EKO-01 + B-01 BACA Ø600", -1900, BYC + 1250, 140)
+txt("(bina dışında)", -1900, BYC + 1000, 120)
 # kazan yan servis boşluğu
 rect(BX1, BY1 - 2600, BX2, BY1 - 300, "GIZLI", **HID)
 txt("kazan servis / bakım alanı", (BX1 + BX2) / 2, BY1 - 1450, 140, layer="GIZLI")
@@ -338,7 +341,7 @@ pl([(11800, 5525), (12000, 5525)], "BESLEME_SUYU")
 arrow(12700, 6300, "d", "BESLEME_SUYU")
 # basma: kazan altından arka uçtaki ekonomizere
 pl([(11000, 4825), (10600, 4825), (10600, 5525), (11000, 5525)], "BESLEME_SUYU")
-pl([(10600, 5525), (10600, 6300), (2000, 6300), (2000, BYC - 400), (2200, BYC - 400)], "BESLEME_SUYU")
+pl([(10600, 5525), (10600, 6300), (-700, 6300), (-700, BYC - 400), (-1200, BYC - 400)], "BESLEME_SUYU")
 arrow(6000, 6300, "l", "BESLEME_SUYU")
 txt("besleme suyu → ekonomizer", 6000, 6500, 120)
 
@@ -388,15 +391,15 @@ pl([(10000, 10200), (10000, 9450), (10500, 9450), (10500, 1200), (GX + 250, 1200
    linetype="DASHDOT", ltscale=20)
 
 # --- kesit çizgisi
-for xx, flip in ((-T - 600, 1), (W + T + 600, -1)):
+for xx, flip in ((-3600, 1), (W + T + 600, -1)):
     ln(xx, 6200, xx, 7200, "OLCU")
     arrow(xx, 6100, "u", "OLCU", 300)
     txt("A", xx, 7500, 300, layer="OLCU")
 
 # --- ölçüler
 dim((0, 0), (W, 0), (0, -2600))
-dim((0, 0), (0, H), (-2800, 0), angle=90)
-dim((0, BYC), (2200, BYC), (0, BY2 + 600))
+dim((0, 0), (0, H), (-4300, 0), angle=90)
+dim((0, BYC), (BX1 - 500, BYC), (0, BY2 + 600))
 dim((BX2 + 1200, BYC), (12000, BYC), (0, 6700), text="<>")
 dim((BX1, BY2), (BX2, BY2), (0, BY2 + 600))
 dim((PX1, PY2), (PX2, PY2), (0, PY2 + 500))
@@ -419,8 +422,8 @@ hz.set_pattern_fill("AR-CONC", scale=4, color=8)
 rect(-T, 0, 0, ROOF, "DUVAR")
 rect(W, 0, W + T, ROOF, "DUVAR")
 rect(-T, ROOF, W + T, ROOF + 300, "DUVAR")
-level(-1500, 0, "±0,00", right=False)
-level(-1500, ROOF, "+8,00 tavan", right=False)
+level(-3800, 0, "±0,00", right=False)
+level(-3800, ROOF, "+8,00 tavan", right=False)
 
 # --- kazan (brülör sağda / degazör tarafı, baca solda)
 rect(3200, 0, 8300, 500, "EKIPMAN")
@@ -482,26 +485,42 @@ txt("PRV-01  6 → 0,3 bar", 11400, 7350, 130)
 txt("degazör ısıtma", 11400, 6650, 100)
 arrow(12300, 5600, "d", "BUHAR")
 
-# --- ekonomizer + baca (arka uç, solda)
-rect(2600, 2700, 3000, 3000, "BACA")
-rect(2200, 3000, 3300, 4400)
-for yy in range(3200, 4300, 200):
-    pl([(2250, yy), (3250, yy + 100)], "EKIPMAN")
-txt("EKO-01", 2750, 4150, 130)
-txt("ekonomizer", 2100, 3700, 100, align=TA.MIDDLE_RIGHT)
-rect(2450, 4400, 3050, 9500, "BACA")
-pl([(2300, 9600), (3200, 9600)], "BACA")
-pl([(2300, 9600), (2750, 9900), (3200, 9600)], "BACA")
-ln(2750, 9500, 2750, 9600, "BACA")
-txt("B-01 BACA Ø600 (paslanmaz, izoleli)", 3200, 9000, 140, align=TA.MIDDLE_LEFT)
-txt("baca gazı ~130 °C", 3200, 8700, 120, align=TA.MIDDLE_LEFT)
-for yy in (5200, 6400, 7600):
-    arrow(2750, yy, "u", "BACA", 220)
-inst(1900, 5200, "TI", 2450, 5000)
+# --- duman kanalı (yatay, duvardan geçer) + ekonomizer + baca (bina dışında)
+rect(-1200, 1700, 2500, 2300, "BACA")
+hw = msp.add_hatch(dxfattribs={"layer": "BACA"})
+hw.rgb = (235, 235, 235)
+hw.paths.add_polyline_path([P(-T, 1700), P(0, 1700), P(0, 2300), P(-T, 2300)], is_closed=True)
+txt("duman kanalı", 1500, 2450, 110, layer="BACA")
+arrow(1500, 2000, "l", "BACA", 220)
+arrow(-700, 2000, "l", "BACA", 220)
+txt("duvar geçişi", -150, 1500, 90, layer="BACA")
+# ekonomizer (dış, köşede, dikey)
+rect(-2600, 1200, -1200, 3300)
+for yy in range(1400, 3200, 220):
+    pl([(-2550, yy), (-1250, yy + 110)], "EKIPMAN")
+for xx in (-2500, -1300):
+    ln(xx, 0, xx, 1200, "EKIPMAN")
+txt("EKO-01", -1900, 3100, 130)
+txt("EKONOMİZER", -2700, 2600, 120, align=TA.MIDDLE_RIGHT)
+txt("(bina dışı)", -2700, 2380, 100, align=TA.MIDDLE_RIGHT)
+pl([(-1900, 1200), (-1900, 900)], "BLOF")
+txt("drenaj", -1800, 950, 90, align=TA.MIDDLE_LEFT)
+# baca (dış duvar boyunca, çatı üstü)
+rect(-2200, 3300, -1600, 9800, "BACA")
+pl([(-2350, 9900), (-1450, 9900)], "BACA")
+pl([(-2350, 9900), (-1900, 10200), (-1450, 9900)], "BACA")
+ln(-1900, 9800, -1900, 9900, "BACA")
+txt("B-01 BACA Ø600", -1450, 9300, 140, align=TA.MIDDLE_LEFT)
+txt("(dış duvar boyunca, paslanmaz, izoleli)", -1450, 9000, 110, align=TA.MIDDLE_LEFT)
+txt("baca gazı ~130 °C", -1450, 8750, 110, align=TA.MIDDLE_LEFT)
+for yy in (4500, 6000, 7500):
+    arrow(-1900, yy, "u", "BACA", 220)
+inst(-2900, 5000, "TI", -2200, 4800)
 
-# besleme suyu: eko çıkış -> kazan (arka uç)
-pl([(3300, 3200), (3600, 3200), (3600, 2700)], "BESLEME_SUYU")
-valve(3600, 2950, "v", "check", 150)
+# besleme suyu: eko çıkış (alt, sıcak uç) -> kazan
+pl([(-1200, 1400), (-500, 1400), (-500, 3000), (3600, 3000), (3600, 2700)], "BESLEME_SUYU")
+valve(3600, 2850, "v", "check", 130)
+arrow(1500, 3000, "r", "BESLEME_SUYU", 160)
 
 # --- BT-01 blöf tankı (arka uç)
 rect(1000, 300, 1700, 1500)
@@ -512,9 +531,9 @@ pl([(3100, 500), (3100, 250), (1850, 250), (1850, 900), (1700, 900)], "BLOF")
 valve(2700, 250, "h", "ball", 160)
 valve(2300, 250, "h", "gate", 160)
 txt("dip blöf", 2500, 520, 100)
-pl([(1350, 1500), (1350, 2300)], "HAVA_ATM")
-arrow(1350, 2250, "u", "HAVA_ATM", 150)
-txt("ATM.", 1350, 2450, 100)
+pl([(1350, 1500), (1350, 1650)], "HAVA_ATM")
+arrow(1350, 1600, "u", "HAVA_ATM", 120)
+txt("ATM. (dışarı)", 1450, 1580, 85, align=TA.MIDDLE_LEFT)
 
 # --- platform
 rect(12000, 3300, 17000, 3500, "PLATFORM")
@@ -624,7 +643,7 @@ for cx in (10900, 11600):
 # basma -> arka uçtaki ekonomizere (kollektör hattı üzerinden köprü ile)
 pl([(11600, 1350), (10700, 1350), (10700, 3800), (8220, 3800)], "BESLEME_SUYU")
 msp.add_arc(P(8100, 3800), 120, 0, 180, dxfattribs={"layer": "BESLEME_SUYU"})
-pl([(7980, 3800), (3300, 3800)], "BESLEME_SUYU")
+pl([(7980, 3800), (-800, 3800), (-800, 2900), (-1200, 2900)], "BESLEME_SUYU")
 valve(10700, 2900, "v")
 arrow(10700, 3300, "u", "BESLEME_SUYU")
 arrow(5000, 3800, "l", "BESLEME_SUYU", 160)
@@ -646,7 +665,7 @@ txt("GD", 10200, 7800, 110, layer="SINYAL")
 txt("gaz alarmı → selenoid", 10450, 7800, 100, align=TA.MIDDLE_LEFT, layer="SINYAL")
 pl([(10200, 7600), (10200, 7300), (10400, 7300), (10400, 1020)], "SINYAL", linetype="DASHDOT", ltscale=20)
 
-level(-1500, 3500, "+3,50", right=False)
+level(-3800, 3500, "+3,50", right=False)
 
 txt("TESİSAT AKIŞ ŞEMASI  -  A-A YAN GÖRÜNÜŞ (şematik)", W / 2, -1300, 420)
 txt("ölçeksiz, pompalar ve vanalar P&ID sembolü ile gösterilmiştir", W / 2, -1850, 200)
@@ -659,8 +678,8 @@ TX = 23500
 rows = [
     ("K-01", "Buhar kazanı, 3 geçişli alev-duman borulu, 4000 kg/h, 6 bar işletme, 165 °C doymuş buhar, ~2,6 MW", "1"),
     ("BR-01", "Doğalgaz brülörü, modülasyonlu, ~3,0 MW, ~300 Sm³/h, O2 trim opsiyon", "1"),
-    ("EKO-01", "Ekonomizer (kazan üstü), baca gazı ~240 → ~130 °C, besleme suyu 105 → ~135 °C", "1"),
-    ("B-01", "Baca Ø600, paslanmaz çelik, izoleli, çatıdan min. +1,5 m", "1"),
+    ("EKO-01", "Ekonomizer, bina dışında baca dibinde (yatay duman kanalı sonrası), baca gazı ~240 → ~130 °C, besleme suyu 105 → ~135 °C", "1"),
+    ("B-01", "Baca Ø600, dış duvar boyunca, paslanmaz, izoleli, çatıdan min. +1,5 m", "1"),
     ("D-01", "Termal degazör, kule + 5 m³ depo, 0,3 bar / 105 °C, platform +3,50", "1"),
     ("T-01", "Kondens tankı, atmosferik, 3 m³, paslanmaz, platform altında", "1"),
     ("P-101A/B", "Kondens transfer pompası, ~5 m³/h, ~25 mSS, 1 asıl + 1 yedek", "2"),
@@ -731,9 +750,10 @@ notes = (
     "5. Doğalgaz: ana kesme vanası bina dışında; gaz alarm dedektörü selenoid vanayı kapatır.\\P"
     "    Alt (taze hava) ve üst (egzoz) havalandırma, gaz dağıtım şirketi şartnamesine göre boyutlandırılmalıdır.\\P"
     "6. Kazan dairesinde iki çıkış vardır, kapılar dışa açılır.\\P"
-    "7. Emniyet ventili ve vent tahliyeleri bina dışına, güvenli bir yere verilmelidir.\\P"
-    "8. Blöf suyu soğutulmadan kanala verilmez (max. 40 °C).\\P"
-    "9. Bu çizim ön tasarım / yerleşim çizimidir. İmalat ve onaydan önce\\P"
+    "7. Duman kanalı kazan arkasından yatay çıkıp duvardan geçer; ekonomizer ve baca bina dışındadır (yağmur/donma korumalı).\\P"
+    "8. Emniyet ventili ve vent tahliyeleri bina dışına, güvenli bir yere verilmelidir.\\P"
+    "9. Blöf suyu soğutulmadan kanala verilmez (max. 40 °C).\\P"
+    "10. Bu çizim ön tasarım / yerleşim çizimidir. İmalat ve onaydan önce\\P"
     "    yetkili makina mühendisi tarafından kontrol edilmelidir."
 )
 mtxt(notes, TX, NY, 150, width=14500)
@@ -772,9 +792,9 @@ cfg = Configuration(background_policy=BackgroundPolicy.WHITE,
 Frontend(RenderContext(doc), MatplotlibBackend(ax), config=cfg).draw_layout(msp, finalize=True)
 
 views = {
-    "tumu": (-4500, -19500, 38500, 13500),
-    "plan": (-4500, -5000, 22200, 13000),
-    "sema": (-4500, -19500, 25000, -7200),
+    "tumu": (-5800, -19500, 38500, 13500),
+    "plan": (-5800, -5000, 22200, 13000),
+    "sema": (-5800, -19500, 25000, -7200),
 }
 with PdfPages(OUT + ".pdf") as pdf:
     for name, (x1, y1, x2, y2) in views.items():
