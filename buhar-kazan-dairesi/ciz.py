@@ -262,17 +262,19 @@ txt("BR-01", BX2 + 600, BYC, 150)
 txt("K-01  BUHAR KAZANI", (BX1 + BX2) / 2, BYC + 350, 220)
 txt("4000 kg/h - 6 bar - 165 °C", (BX1 + BX2) / 2, BYC - 50, 170)
 txt("3 geçişli alev-duman borulu", (BX1 + BX2) / 2, BYC - 380, 150)
-# duman kanalı: kazan arkasından yatay, duvardan dışarı -> ekonomizer + baca (bina dışı)
-rect(-T, BYC - 300, BX1 - 500, BYC + 300, "BACA")
-txt("duman kanalı", 1100, BYC + 450, 120, layer="BACA")
-arrow(1100, BYC, "l", "BACA", 220)
-rect(-2600, BYC - 700, -1200, BYC + 700, "EKIPMAN")
-pl([(-2600, BYC - 700), (-1200, BYC + 700)], "EKIPMAN")
-pl([(-2600, BYC + 700), (-1200, BYC - 700)], "EKIPMAN")
-circ(-1900, BYC, 300, "BACA")
-circ(-1900, BYC, 360, "BACA")
-txt("EKO-01 + B-01 BACA Ø600", -1900, BYC + 1250, 140)
-txt("(bina dışında)", -1900, BYC + 1000, 120)
+# ekonomizer: bina içinde, kazan arkasında; duman kanalı duvardan dışarı -> baca (dış duvar)
+rect(2300, BYC - 300, BX1 - 500, BYC + 300, "BACA")
+rect(1100, BYC - 700, 2300, BYC + 700, "EKIPMAN")
+pl([(1100, BYC - 700), (2300, BYC + 700)], "EKIPMAN")
+pl([(1100, BYC + 700), (2300, BYC - 700)], "EKIPMAN")
+txt("EKO-01 EKONOMİZER", 1700, BYC + 1000, 130)
+txt("(bina içi)", 1700, BYC + 800, 110)
+rect(-T, BYC - 300, 1100, BYC + 300, "BACA")
+arrow(500, BYC, "l", "BACA", 200)
+circ(-800, BYC, 300, "BACA")
+circ(-800, BYC, 360, "BACA")
+txt("B-01 BACA Ø600", -800, BYC - 650, 130)
+txt("(bina dışı)", -800, BYC - 880, 110)
 # kazan yan servis boşluğu
 rect(BX1, BY1 - 2600, BX2, BY1 - 300, "GIZLI", **HID)
 txt("kazan servis / bakım alanı", (BX1 + BX2) / 2, BY1 - 1450, 140, layer="GIZLI")
@@ -341,7 +343,7 @@ pl([(11800, 5525), (12000, 5525)], "BESLEME_SUYU")
 arrow(12700, 6300, "d", "BESLEME_SUYU")
 # basma: kazan altından arka uçtaki ekonomizere
 pl([(11000, 4825), (10600, 4825), (10600, 5525), (11000, 5525)], "BESLEME_SUYU")
-pl([(10600, 5525), (10600, 6300), (-700, 6300), (-700, BYC - 400), (-1200, BYC - 400)], "BESLEME_SUYU")
+pl([(10600, 5525), (10600, 6300), (1700, 6300), (1700, BYC - 700)], "BESLEME_SUYU")
 arrow(6000, 6300, "l", "BESLEME_SUYU")
 txt("besleme suyu → ekonomizer", 6000, 6500, 120)
 
@@ -485,55 +487,52 @@ txt("PRV-01  6 → 0,3 bar", 11400, 7350, 130)
 txt("degazör ısıtma", 11400, 6650, 100)
 arrow(12300, 5600, "d", "BUHAR")
 
-# --- duman kanalı (yatay, duvardan geçer) + ekonomizer + baca (bina dışında)
-rect(-1200, 1700, 2500, 2300, "BACA")
+# --- ekonomizer (bina içi, kazan arkası) -> duman kanalı duvardan dışarı -> baca
+rect(2300, 2000, 2500, 2600, "BACA")                  # duman sandığı - eko bağlantısı
+rect(1100, 1500, 2300, 3500)
+for yy in range(1700, 3400, 220):
+    pl([(1150, yy), (2250, yy + 110)], "EKIPMAN")
+for xx in (1150, 2250):
+    ln(xx, 0, xx, 1500, "EKIPMAN")
+txt("EKO-01", 1700, 3300, 120)
+txt("EKONOMİZER", 1000, 2900, 105, align=TA.MIDDLE_RIGHT)
+txt("(bina içi)", 1000, 2700, 95, align=TA.MIDDLE_RIGHT)
+arrow(1700, 2500, "u", "BACA", 200)
+# eko çıkışı -> yatay kanal -> duvar geçişi -> dış baca
+rect(1400, 3500, 2000, 3700, "BACA")
+rect(-1100, 3700, 2000, 4300, "BACA")
 hw = msp.add_hatch(dxfattribs={"layer": "BACA"})
 hw.rgb = (235, 235, 235)
-hw.paths.add_polyline_path([P(-T, 1700), P(0, 1700), P(0, 2300), P(-T, 2300)], is_closed=True)
-txt("duman kanalı", 1500, 2450, 110, layer="BACA")
-arrow(1500, 2000, "l", "BACA", 220)
-arrow(-700, 2000, "l", "BACA", 220)
-txt("duvar geçişi", -150, 1500, 90, layer="BACA")
-# ekonomizer (dış, köşede, dikey)
-rect(-2600, 1200, -1200, 3300)
-for yy in range(1400, 3200, 220):
-    pl([(-2550, yy), (-1250, yy + 110)], "EKIPMAN")
-for xx in (-2500, -1300):
-    ln(xx, 0, xx, 1200, "EKIPMAN")
-txt("EKO-01", -1900, 3100, 130)
-txt("EKONOMİZER", -2700, 2600, 120, align=TA.MIDDLE_RIGHT)
-txt("(bina dışı)", -2700, 2380, 100, align=TA.MIDDLE_RIGHT)
-pl([(-1900, 1200), (-1900, 900)], "BLOF")
-txt("drenaj", -1800, 950, 90, align=TA.MIDDLE_LEFT)
-# baca (dış duvar boyunca, çatı üstü)
-rect(-2200, 3300, -1600, 9800, "BACA")
-pl([(-2350, 9900), (-1450, 9900)], "BACA")
-pl([(-2350, 9900), (-1900, 10200), (-1450, 9900)], "BACA")
-ln(-1900, 9800, -1900, 9900, "BACA")
-txt("B-01 BACA Ø600", -1450, 9300, 140, align=TA.MIDDLE_LEFT)
-txt("(dış duvar boyunca, paslanmaz, izoleli)", -1450, 9000, 110, align=TA.MIDDLE_LEFT)
-txt("baca gazı ~130 °C", -1450, 8750, 110, align=TA.MIDDLE_LEFT)
-for yy in (4500, 6000, 7500):
-    arrow(-1900, yy, "u", "BACA", 220)
-inst(-2900, 5000, "TI", -2200, 4800)
+hw.paths.add_polyline_path([P(-T, 3700), P(0, 3700), P(0, 4300), P(-T, 4300)], is_closed=True)
+arrow(700, 4000, "l", "BACA", 200)
+txt("duman kanalı", 700, 4450, 100, layer="BACA")
+txt("duvar geçişi", -150, 3550, 85, layer="BACA")
+rect(-1100, 4300, -500, 9800, "BACA")
+pl([(-1250, 9900), (-350, 9900)], "BACA")
+pl([(-1250, 9900), (-800, 10200), (-350, 9900)], "BACA")
+ln(-800, 9800, -800, 9900, "BACA")
+txt("B-01 BACA Ø600", -350, 9300, 140, align=TA.MIDDLE_LEFT)
+txt("(dış duvar boyunca, paslanmaz, izoleli)", -350, 9000, 110, align=TA.MIDDLE_LEFT)
+txt("baca gazı ~130 °C", -350, 8750, 110, align=TA.MIDDLE_LEFT)
+for yy in (5500, 7000):
+    arrow(-800, yy, "u", "BACA", 220)
+inst(-1800, 5500, "TI", -1100, 5300)
 
 # besleme suyu: eko çıkış (alt, sıcak uç) -> kazan
-pl([(-1200, 1400), (-500, 1400), (-500, 3000), (3600, 3000), (3600, 2700)], "BESLEME_SUYU")
-valve(3600, 2850, "v", "check", 130)
-arrow(1500, 3000, "r", "BESLEME_SUYU", 160)
+pl([(2300, 1750), (2420, 1750), (2420, 2950), (3600, 2950), (3600, 2700)], "BESLEME_SUYU")
+valve(3600, 2830, "v", "check", 110)
 
-# --- BT-01 blöf tankı (arka uç)
-rect(1000, 300, 1700, 1500)
-pl([(1050, 0), (1050, 300)], "EKIPMAN"); pl([(1650, 0), (1650, 300)], "EKIPMAN")
-txt("BT-01", 1350, 1050, 130)
-txt("blöf", 1350, 800, 110)
-pl([(3100, 500), (3100, 250), (1850, 250), (1850, 900), (1700, 900)], "BLOF")
-valve(2700, 250, "h", "ball", 160)
-valve(2300, 250, "h", "gate", 160)
-txt("dip blöf", 2500, 520, 100)
-pl([(1350, 1500), (1350, 1650)], "HAVA_ATM")
-arrow(1350, 1600, "u", "HAVA_ATM", 120)
-txt("ATM. (dışarı)", 1450, 1580, 85, align=TA.MIDDLE_LEFT)
+# --- BT-01 blöf tankı (eko altında)
+rect(1350, 150, 2050, 1250)
+txt("BT-01", 1700, 850, 120)
+txt("blöf", 1700, 600, 100)
+pl([(3100, 500), (3100, 250), (2300, 250), (2300, 700), (2050, 700)], "BLOF")
+valve(2850, 250, "h", "ball", 140)
+valve(2550, 250, "h", "gate", 140)
+txt("dip blöf", 2700, 480, 90)
+pl([(1350, 1000), (900, 1000), (900, 1300)], "HAVA_ATM")
+arrow(900, 1250, "u", "HAVA_ATM", 120)
+txt("ATM. (dışarı)", 800, 1300, 85, align=TA.MIDDLE_RIGHT)
 
 # --- platform
 rect(12000, 3300, 17000, 3500, "PLATFORM")
@@ -643,7 +642,7 @@ for cx in (10900, 11600):
 # basma -> arka uçtaki ekonomizere (kollektör hattı üzerinden köprü ile)
 pl([(11600, 1350), (10700, 1350), (10700, 3800), (8220, 3800)], "BESLEME_SUYU")
 msp.add_arc(P(8100, 3800), 120, 0, 180, dxfattribs={"layer": "BESLEME_SUYU"})
-pl([(7980, 3800), (-800, 3800), (-800, 2900), (-1200, 2900)], "BESLEME_SUYU")
+pl([(7980, 3800), (2700, 3800), (2700, 3200), (2300, 3200)], "BESLEME_SUYU")
 valve(10700, 2900, "v")
 arrow(10700, 3300, "u", "BESLEME_SUYU")
 arrow(5000, 3800, "l", "BESLEME_SUYU", 160)
@@ -678,7 +677,7 @@ TX = 23500
 rows = [
     ("K-01", "Buhar kazanı, 3 geçişli alev-duman borulu, 4000 kg/h, 6 bar işletme, 165 °C doymuş buhar, ~2,6 MW", "1"),
     ("BR-01", "Doğalgaz brülörü, modülasyonlu, ~3,0 MW, ~300 Sm³/h, O2 trim opsiyon", "1"),
-    ("EKO-01", "Ekonomizer, bina dışında baca dibinde (yatay duman kanalı sonrası), baca gazı ~240 → ~130 °C, besleme suyu 105 → ~135 °C", "1"),
+    ("EKO-01", "Ekonomizer, bina içinde kazan arkasında, baca gazı ~240 → ~130 °C, besleme suyu 105 → ~135 °C", "1"),
     ("B-01", "Baca Ø600, dış duvar boyunca, paslanmaz, izoleli, çatıdan min. +1,5 m", "1"),
     ("D-01", "Termal degazör, kule + 5 m³ depo, 0,3 bar / 105 °C, platform +3,50", "1"),
     ("T-01", "Kondens tankı, atmosferik, 3 m³, paslanmaz, platform altında", "1"),
@@ -750,7 +749,7 @@ notes = (
     "5. Doğalgaz: ana kesme vanası bina dışında; gaz alarm dedektörü selenoid vanayı kapatır.\\P"
     "    Alt (taze hava) ve üst (egzoz) havalandırma, gaz dağıtım şirketi şartnamesine göre boyutlandırılmalıdır.\\P"
     "6. Kazan dairesinde iki çıkış vardır, kapılar dışa açılır.\\P"
-    "7. Duman kanalı kazan arkasından yatay çıkıp duvardan geçer; ekonomizer ve baca bina dışındadır (yağmur/donma korumalı).\\P"
+    "7. Ekonomizer bina içinde kazan arkasındadır; duman kanalı ekonomizerden sonra duvardan geçer, baca dış duvar boyunca çatıya çıkar.\\P"
     "8. Emniyet ventili ve vent tahliyeleri bina dışına, güvenli bir yere verilmelidir.\\P"
     "9. Blöf suyu soğutulmadan kanala verilmez (max. 40 °C).\\P"
     "10. Bu çizim ön tasarım / yerleşim çizimidir. İmalat ve onaydan önce\\P"
