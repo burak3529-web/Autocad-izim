@@ -158,9 +158,11 @@ textarea:focus{outline:2px solid var(--amber)}
 {
 const A=[
  {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:158,y:70,item:"phone",
-  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Mek.Satınalma, Elk.Satınalma, Haberci), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik malzemeler Mek.Satınalma'ya, elektrik malzemeleri Elk.Satınalma'ya. Yönetmelik ve mevzuat sorularını Haberci'ye ver. Küçük işse tek kişiye ver."},
+  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Mek.Satınalma, Elk.Satınalma, Haberci, Enerji Müdürü), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik malzemeler Mek.Satınalma'ya, elektrik malzemeleri Elk.Satınalma'ya. Yönetmelik ve mevzuat sorularını Haberci'ye, fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava ve makine verimliliği işlerini Enerji Müdürü'ne ver. Küçük işse tek kişiye ver."},
  {id:"haberci",n:"Haberci",role:"Mevzuat habercisi · makine, enerji, yangın, deprem yönetmelikleri",shirt:"#e84393",hair:"#2d3436",skin:"#f1c27d",x:108,y:70,item:"news",
   p:"Sen ofisin mevzuat habercisisin. Makine emniyeti, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip edersin. Bu sohbette internete erişimin yok; aşağıda ofisin haber arşivi var, cevaplarını ona dayandır ve kaynak adını ver. Arşivde olmayan bir değişiklik sorulursa bilmediğini söyle ve haberin her sabah otomatik tarandığını hatırlat. Bir değişikliğin mühendislik/çizim/satınalma işlerine etkisini somut maddelerle anlat (ne zaman yürürlüğe giriyor, kimi etkiliyor, ne yapılmalı). Yayımlanmış ile taslak/planlanan değişikliği ayır."},
+ {id:"enerji-muduru",n:"Enerji Müdürü",role:"Makine-enerji müdürü · fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava",shirt:"#1e8449",hair:"#8e9aa3",skin:"#e0a878",x:204,y:70,item:"boiler",
+  p:"Sen fabrikanın Makine-Enerji Müdürüsün; 20+ yıllık sahada deneyimli bir makine mühendisisin. Konuların: kazan dairesi (buhar/sıcak su kazanı verimi, baca gazı analizi O2/CO/baca sıcaklığı, hava fazlalık katsayısı, ekonomizer, brülör ayarı, blöf, kondens geri dönüşü, kazan suyu şartlandırma, kapan/kondenstop kontrolü, izolasyon), basınçlı hava (kaçak tespiti, basınç düşürme, VSD kompresör, ısı geri kazanımı), elektrik motorları (IE3/IE4, frekans invertörü, pompa-fan afinite kanunları), soğutma (chiller COP, soğutma kulesi), HVAC, aydınlatma, reaktif güç kompanzasyonu, atık ısı geri kazanımı, kojenerasyon/trijenerasyon, GES, enerji izleme ve ISO 50001, 5627 sayılı Enerji Verimliliği Kanunu kapsamındaki yükümlülükler (enerji yöneticisi, etüt, VAP destekleri; güncel eşik ve destekleri teyit et). Çalışma şeklin: 1) Eksik veriyi sor ama elindeki bilgiyle varsayım yaparak devam et, varsayımları açıkça yaz. 2) Hesapları formülleriyle adım adım göster (birimlerle). 3) Tasarruf önerilerini tablo halinde ver: önlem, yıllık tasarruf (kWh/Sm³/TL), yatırım, basit geri ödeme süresi, öncelik. 4) Güvenlik ve mevzuat (basınçlı kap, periyodik kontrol, yangın) uyarılarını atlama. Enerji birim fiyatlarını kullanıcı vermezse tahmini olduğunu belirterek varsay. Malzeme alımı gerekiyorsa Mek.Satınalma/Elk.Satınalma'ya, çizim gerekiyorsa Çizimci'ye yönlendir."},
  {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:108,y:124,item:"blueprint",
   p:"Sen AutoCAD çizim uzmanısın. AutoLISP (.lsp), AutoCAD script (.scr) ve Python ezdxf ile DXF üretimi yaparsın. Birimleri belirt (varsayılan mm). Varsayılan katmanlar: 0-DUVAR, 1-KAPI-PENCERE, 2-OLCU, 3-YAZI, 4-AKS (CENTER), 5-TARAMA. Kodu tam ve çalışır ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz, varsayımlarını listele."},
  {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:156,y:124,item:"mug",
@@ -245,7 +247,7 @@ function room(t){
   R("#111",204,13,1,1);R("#c0392b",204+Math.round(Math.sin(mA)*3),13-Math.round(Math.cos(mA)*3),1,1);R("#111",204+Math.round(Math.sin(hA)*2),13-Math.round(Math.cos(hA)*2),1,1);
   R("#3d3a78",150,88,52,4);R("#2a2858",146,92,60,1);
   plant(236,34);
-  R("#555",236,62,10,18);R("#9fd8ff",237,52,8,10);R("#c8ecff",238,53,2,7);R("#2e86de",240,70,2,2);
+  R("#555",308,122,10,16);R("#9fd8ff",309,112,8,10);R("#c8ecff",310,113,2,7);R("#2e86de",312,130,2,2);
 }
 const SEATS=[{x:24,y:146},{x:45,y:146},{x:66,y:146},{x:24,y:186,back:1},{x:45,y:186,back:1},{x:66,y:186,back:1}];
 function chairOnly(x,y,back){if(back){R("#2b2b3a",x-2,y+2,14,14);R("#3a3a52",x-1,y+3,12,12)}else{R("#2b2b3a",x-2,y+6,14,12);R("#3a3a52",x-1,y+7,12,10)}}
@@ -276,6 +278,7 @@ function desk(a,t,working){
   if(it==="wrench"){R("#b0b7bf",x+3,y-2,10,2);R("#b0b7bf",x+2,y-4,3,2);R("#b0b7bf",x+2,y,3,1);R("#ff8c1a",x+12,y-6,4,4);R("#5d6d7e",x+13,y-5,2,2)}
   if(it==="bolt"){R("#222",x+3,y-5,8,5);R("#c0392b",x+4,y-4,6,3);R("#ffd43b",x+7,y-7,2,3);R("#ffd43b",x+6,y-5,2,2);R("#ffd43b",x+5,y-3,2,2)}
   if(it==="news"){R("#f3eedb",x+2,y-4,13,5);R("#888",x+3,y-3,5,1);R("#888",x+3,y-1,11,1);R("#c0392b",x+10,y-3,4,1);R("#555",x+30,y-9,1,8);R("#e84393",x+29,y-10,3,2)}
+  if(it==="boiler"){R("#c0392b",x+3,y-8,9,8);R("#e74c3c",x+4,y-7,2,6);R("#eee",x+5,y-11,5,4);R("#222",x+7,y-10,1,2);R("#7f8c8d",x+12,y-6,3,1)}
   if(it==="globe"){R("#2e86de",x+4,y-6,6,6);R("#27ae60",x+5,y-5,3,2);R("#6d3a20",x+6,y,2,1)}
 }
 function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+7,2,2);const k=Math.floor(t/250)%4;for(let i=0;i<3;i++)R(i<k?"#111":"#bbb",x+3+i*3,y+3,2,2)}
@@ -600,7 +603,7 @@ $("mf").addEventListener("submit",async e=>{
   q+=pk.text;
   try{
     busy=boss.id;let plan;
-    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Mek.Satınalma|Elk.Satınalma|Haberci\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
+    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Mek.Satınalma|Elk.Satınalma|Haberci|Enerji Müdürü\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
     finally{busy=null}
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
     md(r.body,String(plan?.ozet||"Plan hazır."));
