@@ -325,20 +325,24 @@ pl([(2600, BY1), (2600, 800), (1300, 800)], "BLOF")
 arrow(2000, 800, "l", "BLOF", 160)
 
 # --- buhar ana hattı: manifold -> duvar boyunca yüksek kot -> kollektör
-SHX1, SHX2, SHY = 11000, 13300, 5775
-pl([(7300, BYC + 850), (7300, 6150), (11100, 6150), (11100, SHY + 125)], "BUHAR")
+SHX1, SHX2, SHY = 10500, 13600, 5775
+pl([(7300, BYC + 850), (7300, 6150), (10800, 6150), (10800, SHY + 125)], "BUHAR")
 arrow(9000, 6150, "r", "BUHAR")
 circ(8300, 6150, 130, "VANA"); txt("FT", 8300, 6150, 80, layer="VANA")
 txt("buhar ana hattı (duvarda, yüksek kot)", 8400, 5900, 110)
-# --- SH-01 kollektör (ayaklı)
+# --- SH-01 kollektör (ayaklı, duvar önünde) - videoya göre ağız düzeni
 rect(SHX1, SHY - 125, SHX2, SHY + 125)
-rect(11300, SHY - 100, 11500, SHY + 100, "EKIPMAN")
-for xx in (11800, 12400, 13000):
-    circ(xx, SHY, 110, "BUHAR")
-txt("SH-01 KOLLEKTÖR (ayaklı, 3 vanalı)", (SHX1 + SHX2) / 2, SHY - 380, 120)
-# degazör ısıtma buharı
-pl([(SHX2, SHY), (15300, SHY), (15300, 2600)], "BUHAR")
-txt("PRV", 13700, SHY + 220, 100, layer="BUHAR")
+rect(10950, SHY - 100, 11150, SHY + 100, "EKIPMAN")              # ayak
+for xx, r_, lay in ((10800, 150, "BUHAR"), (11300, 150, "BUHAR"), (11750, 90, "BUHAR"),
+                    (12100, 90, "VANA"), (12400, 90, "VANA"), (12900, 110, "BUHAR"), (13300, 110, "BUHAR")):
+    circ(xx, SHY, r_, lay)
+for xx in (12100, 12400):
+    ln(xx - 90, SHY, xx + 90, SHY, "VANA")                         # kör flanş
+txt("SH-01 KOLLEKTÖR (ayaklı)", (SHX1 + SHX2) / 2, SHY - 420, 120)
+txt("giriş • P1 • ısıtma • 2 kör • P2 • P3", (SHX1 + SHX2) / 2, SHY - 620, 90)
+# degazör ısıtma buharı (küçük ağız)
+pl([(11750, SHY + 90), (11750, 6050), (15300, 6050), (15300, 2600)], "BUHAR")
+txt("PRV", 14000, 6230, 100, layer="BUHAR")
 
 # --- gaz hattı: çatıdan iniş, duvar boyunca, RMS duvarda, brülöre
 GY = 6330
@@ -474,29 +478,50 @@ txt("Riello RS 310", 8800, 1150, 100)
 rect(9600, 900, 9850, 1700, "VANA"); txt("VFD", 9725, 1850, 90, layer="VANA")
 
 # buhar ana hattı: manifold -> yukarı -> duvar boyunca -> kollektör
-pl([(7000, 3150), (7000, 5300), (11300, 5300), (11300, 1400)], "BUHAR")
+pl([(7000, 3150), (7000, 5300), (11000, 5300), (11000, 1400)], "BUHAR")
 valve(7000, 3500, "v")
 txt("ana buhar vanası", 7130, 4300, 90, align=TA.MIDDLE_LEFT)
 circ(9000, 5300, 150, "VANA"); txt("FT", 9000, 5300, 85, layer="VANA")
 txt("FT-01 debimetre (~2100 kg/h)", 9000, 5600, 100)
-arrow(10200, 5300, "r", "BUHAR"); arrow(11300, 3000, "d", "BUHAR")
+arrow(10200, 5300, "r", "BUHAR"); arrow(11000, 3000, "d", "BUHAR")
 txt("buhar ana hattı (duvar boyunca)", 9000, 5000, 100)
 
-# SH-01 kollektör (ayaklı, alçak kot)
-rect(11200, 1100, 13600, 1400)
-rect(11400, 0, 11520, 1100); rect(11250, 0, 11670, 50)
-txt("SH-01 KOLLEKTÖR (ayaklı)", 12400, 850, 110)
-for xx in (11800, 12400, 13000):
+# SH-01 kollektör (ayaklı, alçak kot) - videoya göre ağız düzeni
+rect(10700, 1100, 13800, 1400)
+head(10700, 1250, 150, 120, -1); head(13800, 1250, 150, 120, 1)
+rect(11190, 0, 11310, 1100); circ(11250, 30, 1, "EKIPMAN"); rect(10950, 0, 11550, 50)
+txt("SH-01 KOLLEKTÖR (ayaklı)", 12250, 850, 110)
+# büyük vanalı ağızlar: giriş (kazandan) + PROSES-1
+for xx in (11000, 11500):
+    valve(xx, 1750, "v", "gate", 220)
+    circ(xx, 2050, 130, "VANA")
+txt("giriş", 11000, 2350, 85)
+pl([(11500, 1400), (11500, 2900)], "BUHAR"); arrow(11500, 2600, "u", "BUHAR", 160)
+txt("PROSES-1", 11500, 3100, 100)
+# degazör ısıtma (küçük, dirsekli)
+valve(11950, 1650, "v", "gate", 140); circ(11950, 1850, 80, "VANA")
+# 2 kör flanş (yedek)
+for xx in (12350, 12700):
+    pl([(xx, 1400), (xx, 1650)], "BUHAR")
+    rect(xx - 130, 1650, xx + 130, 1720, "VANA")
+txt("2 x yedek (kör flanş)", 12550, 2300, 80)
+# PROSES-2 / PROSES-3
+for xx in (13100, 13500):
     pl([(xx, 1400), (xx, 2900)], "BUHAR")
-    valve(xx, 1800, "v", "gate", 160)
-    circ(xx, 2080, 90, "VANA")
-    arrow(xx, 2600, "u", "BUHAR", 160)
-txt("PROSESE (x3)", 12400, 3100, 110)
-pl([(13600, 1250), (13700, 1250), (13700, 1100)], "KONDENS")
-rect(13620, 950, 13780, 1100, "VANA")
-# degazör ısıtma: kollektörden PRV
-pl([(13400, 1400), (13400, 6900), (19300, 6900), (19300, 4600), (19500, 4600)], "BUHAR")
-valve(13400, 2300, "v", "gate", 160)
+    valve(xx, 1750, "v", "gate", 160)
+    circ(xx, 1950, 90, "VANA")
+    arrow(xx, 2600, "u", "BUHAR", 150)
+txt("PROSES-2 / 3", 13300, 3100, 100)
+# manometreler + basınç şalteri (uç)
+inst(14000, 2100, "PI", 13700, 1400)
+inst(13950, 2550, "PS", 13800, 1350)
+# drenaj ayağı + kondenstop
+pl([(11650, 1100), (11650, 300)], "KONDENS")
+valve(11650, 700, "v", "gate", 120)
+rect(11570, 300, 11730, 450, "VANA")
+txt("drenaj / KT", 11800, 380, 80, align=TA.MIDDLE_LEFT)
+# degazör ısıtma: kollektör küçük ağzından PRV
+pl([(11950, 1400), (11950, 6900), (19300, 6900), (19300, 4600), (19500, 4600)], "BUHAR")
 strainer(14200, 6900)
 valve(14800, 6900, "h", "prv")
 valve(15400, 6900, "h")
@@ -567,7 +592,7 @@ circ(10800, 1900, 70, "DOGALGAZ")
 rect(10150, 1780, 10550, 2020, "DOGALGAZ"); txt("RMS", 10350, 2170, 90, layer="DOGALGAZ")
 valve(10680, 1900, "h", "ball", 130)
 valve(9950, 1650, "v", "sol", 130)
-txt("DOĞALGAZ", 10800, 2250, 95, layer="DOGALGAZ")
+txt("DOĞALGAZ", 10350, 2450, 95, layer="DOGALGAZ")
 circ(10000, 7600, 180, "SINYAL"); txt("GD", 10000, 7600, 100, layer="SINYAL")
 pl([(10000, 7420), (10000, 7200), (10250, 7200), (10250, 1650), (10100, 1650)], "SINYAL",
    linetype="DASHDOT", ltscale=20)
@@ -663,8 +688,8 @@ OX = 0
 pl([(15100, 1350), (14200, 1350), (14200, 3800)], "BESLEME_SUYU")
 valve(14200, 2400, "v")
 arrow(14200, 3200, "u", "BESLEME_SUYU")
-hjump(14200, 2700, 3800, "BESLEME_SUYU", [13400, 11300, 7000])
-pl([(2700, 3800), (1500, 3800), (1500, 3500)], "BESLEME_SUYU")
+hjump(14200, 1500, 3800, "BESLEME_SUYU", [11950, 11000, 7000])
+pl([(1500, 3800), (1500, 3500)], "BESLEME_SUYU")
 arrow(6000, 3800, "l", "BESLEME_SUYU", 150)
 txt("besleme suyu ~106 °C → ekonomizer", 9300, 3950, 100)
 
@@ -703,7 +728,7 @@ circ(300, 5300, 150, "BUHAR")
 pl([(300, 5150), (300, 1200), (565, 1200)], "BUHAR")
 arrow(300, 3000, "d", "BUHAR", 160)
 txt("kazandan", 450, 5300, 90, align=TA.MIDDLE_LEFT)
-txt("SH-01", 725, 820, 95)
+txt("SH-01 (uçtan)", 725, 820, 95)
 # ısıtma buharı -> PRV -> degazör kubbesi
 pl([(565, 1100), (450, 1100), (450, 7600), (3700, 7600), (3700, 5800), (3900, 5800)], "BUHAR")
 valve(3700, 6700, "v", "prv", 220)
@@ -777,7 +802,7 @@ rows = [
     ("T-01", "Kondens tankı (Omnikel), degazörün altında, platform altı", "1"),
     ("P-101A/B", "Kondens pompaları, dikey çok kademeli, skid üzerinde, 1 asıl + 1 yedek", "2"),
     ("P-201A/B", "Kazan besleme pompaları, dikey çok kademeli, skid üzerinde, 1+1, eş yaşlandırma", "2"),
-    ("SH-01", "Buhar kollektörü, ayaklı, 3 vanalı proses çıkışı + degazör ısıtma çıkışı", "1"),
+    ("SH-01", "Buhar kollektörü, ayaklı: kazan girişi, 3 proses çıkışı, degazör ısıtma, 2 kör flanş, drenaj, 2 PI + PS", "1"),
     ("PRV-01", "Basınç düşürücü (degazör ısıtma buharı)", "1"),
     ("FT-01", "Buhar debimetresi (anlık kg/h + toplam kg)", "1"),
     ("QT-01", "Kazan suyu iletkenlik ölçümü / TDS (yüzey blöf kontrolü)", "1"),
@@ -844,7 +869,8 @@ notes = (
     "    Merdiven ve degazör kubbesi MCC kabini tarafındadır.\\P"
     "4. Pompalar iki skid üzerinde, dikey çok kademeli, 1 asıl + 1 yedek (eş yaşlandırma).\\P"
     "5. Buhar ana hattı kazan üstü manifolddan çıkar, duvar boyunca yüksek kottan\\P"
-    "    degazör önündeki ayaklı kollektöre iner.\\P"
+    "    degazör önündeki ayaklı kollektöre iner. Kollektör: giriş, 3 proses, degazör ısıtma,\\P"
+    "    2 yedek kör flanş, drenaj ayağı, 2 manometre + basınç şalteri.\\P"
     "6. Gaz hattı aynı duvar boyunca gelir; RMS regülatör duvardadır. Gaz alarmı selenoidi kapatır.\\P"
     "7. HMI işletme değerleri: 6,3 bar, 167 °C, ~2100 kg/h, iletkenlik ~1100 µS/cm.\\P"
     "8. Emniyet ventili ve vent tahliyeleri bina dışına verilmelidir.\\P"
