@@ -12,6 +12,8 @@ Bu depo, AutoCAD çizim işleri için çalışan bir **sanal ofis** içerir. Aja
 | `test-uzmani` | Test yazma ve doğrulama | Evet (sadece testler) |
 | `dokuman-yazari` | README, kılavuz, rapor | Evet |
 | `arastirmaci` | Web/depo araştırması | Hayır |
+| `mekanik-satinalma` | Müdüre bağlı; mekanik malzeme alımı, piyasa araştırması | Sadece `satinalma/mekanik/` |
+| `elektrik-satinalma` | Müdüre bağlı; elektrik malzeme alımı, piyasa araştırması | Sadece `satinalma/elektrik/` |
 
 ## İş akışı
 Büyük işlerde sıra: `ofis-muduru` (plan) → üretici ajan (`cizim-uzmani` / `yazilimci`) → `kod-denetcisi` → `test-uzmani` → `dokuman-yazari`.
@@ -22,3 +24,5 @@ Birbirine bağlı olmayan adımlar paralel çalıştırılabilir. Küçük işle
 - `lisp/` — AutoLISP rutinleri
 - `scripts/` — AutoCAD .scr scriptleri ve yardımcı Python scriptleri
 - `tests/` — testler
+- `satinalma/` — satınalma karşılaştırma raporları ve teklif yazıları
+- `ofis/` — piksel ofis arayüzü

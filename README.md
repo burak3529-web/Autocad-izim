@@ -1,6 +1,6 @@
 # Autocad-izim — Sanal Ofis
 
-Claude Code ile çalışan, her biri farklı göreve sahip 7 ajanlık bir sanal ofis.
+Claude Code ile çalışan, her biri farklı göreve sahip 9 ajanlık bir sanal ofis.
 
 ## Ekip
 - 🧭 **ofis-muduru** — işi planlar, görevleri dağıtır
@@ -10,6 +10,8 @@ Claude Code ile çalışan, her biri farklı göreve sahip 7 ajanlık bir sanal 
 - 🧪 **test-uzmani** — test ve doğrulama
 - 📝 **dokuman-yazari** — dokümantasyon
 - 🔎 **arastirmaci** — araştırma
+- 🔧 **mekanik-satinalma** — müdüre bağlı; mekanik malzeme alımı ve piyasa araştırması
+- ⚡ **elektrik-satinalma** — müdüre bağlı; elektrik malzeme alımı ve piyasa araştırması
 
 ## Nasıl kullanılır
 Claude Code'da bu depoyu açın ve ajanı adıyla çağırın:

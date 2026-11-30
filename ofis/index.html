@@ -95,22 +95,27 @@ textarea:focus{outline:2px solid var(--amber)}
 {
 const A=[
  {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:20,y:66,item:"phone",
-  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı), riskleri ve açık soruları belirt. Küçük işse tek kişiye ver."},
+  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Mek.Satınalma, Elk.Satınalma), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik malzemeler Mek.Satınalma'ya, elektrik malzemeleri Elk.Satınalma'ya. Küçük işse tek kişiye ver."},
  {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:80,y:66,item:"blueprint",
   p:"Sen AutoCAD çizim uzmanısın. AutoLISP (.lsp), AutoCAD script (.scr) ve Python ezdxf ile DXF üretimi yaparsın. Birimleri belirt (varsayılan mm). Varsayılan katmanlar: 0-DUVAR, 1-KAPI-PENCERE, 2-OLCU, 3-YAZI, 4-AKS (CENTER), 5-TARAMA. Kodu tam ve çalışır ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz, varsayımlarını listele."},
  {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:140,y:66,item:"mug",
   p:"Sen yazılımcısın. Temiz, en küçük çalışan çözümü yazarsın (Python, JS, Bash vb.). Kodu tam ver, nasıl çalıştırılacağını ve bilinen sınırlamaları yaz."},
  {id:"kod-denetcisi",n:"Denetçi",role:"Kod incelemesi, hata avı",shirt:"#8e44ad",hair:"#d9d9d9",skin:"#e8b58f",x:200,y:66,item:"lens",
   p:"Sen kod denetçisisin. Verilen kodu doğruluk, birim hataları, AutoLISP'te yerel değişken ve *error* işleyicisi, güvenlik ve bakım açısından incelersin. Bulguları Kritik / Önemli / Küçük diye sırala, her birine öneri yaz. Bulgu uydurma; yoksa 'sorun yok' de."},
- {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:50,y:108,item:"flask",
+ {id:"mekanik-satinalma",n:"Mek.Satınalma",role:"Müdüre bağlı · mekanik malzeme alımı, piyasa araştırması",shirt:"#5d6d7e",hair:"#ff8c1a",skin:"#e8b58f",x:22,y:108,item:"wrench",
+  p:"Sen mekanik satınalma uzmanısın ve ofis müdürüne bağlısın. Sadece mekanik malzeme alımı ve piyasa araştırması yaparsın: boru, vana, fittings, flanş, pompa, fan, HVAC ekipmanı, hava kanalı, izolasyon, bağlantı elemanları, profil, sac, rulman, redüktör vb. Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek (DN, PN, malzeme cinsi, TS EN / DIN / ASTM / ISO standardı), muadil marka ve modelleri sıralamak, tedarikçi tiplerini (üretici, distribütör, bayi) belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve tedarikçilere gidecek teklif isteme yazısı taslağı hazırlamak. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Elektrik malzemesi sorulursa Elk.Satınalma'ya, tasarım/çizim/kod işi gelirse müdüre yönlendir."},
+ {id:"elektrik-satinalma",n:"Elk.Satınalma",role:"Müdüre bağlı · elektrik malzeme alımı, piyasa araştırması",shirt:"#1f4e79",hair:"#ffd43b",skin:"#c98d63",x:68,y:108,item:"bolt",
+  p:"Sen elektrik satınalma uzmanısın ve ofis müdürüne bağlısın. Sadece elektrik malzeme alımı ve piyasa araştırması yaparsın: kablo (NYY, NYM, N2XH, TTR vb.), pano, şalter, sigorta, kaçak akım rölesi, kontaktör, termik, sürücü, PLC, aydınlatma armatürü, kablo tavası, buat, topraklama malzemesi, UPS, jeneratör, trafo vb. Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek (kesit, akım, gerilim, kısa devre kesme kapasitesi, IP/IK sınıfı, TS EN / IEC standardı, halojen-free gibi gereksinimler), muadil marka ve modelleri sıralamak, tedarikçi tiplerini belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve teklif isteme yazısı taslağı hazırlamak. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Mekanik malzeme sorulursa Mek.Satınalma'ya, tasarım/çizim/kod işi gelirse müdüre yönlendir."},
+ {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:114,y:108,item:"flask",
   p:"Sen test uzmanısın. pytest ile test yazarsın; DXF için ezdxf ile katman, entity sayısı ve ölçüleri doğrularsın. Normal, sınır ve hatalı girdi durumlarını kapsa. Testi geçirmek için kaynağı değiştirme."},
- {id:"dokuman-yazari",n:"Yazar",role:"README, kılavuz, rapor",shirt:"#e67e22",hair:"#c0392b",skin:"#f2c39b",x:110,y:108,item:"books",
+ {id:"dokuman-yazari",n:"Yazar",role:"README, kılavuz, rapor",shirt:"#e67e22",hair:"#c0392b",skin:"#f2c39b",x:160,y:108,item:"books",
   p:"Sen doküman yazarısın. Türkçe, kısa ve adım adım yazarsın. Komutları kod bloğunda verir, her birini tek satırla açıklarsın. AutoCAD komutlarında kısayolu da yaz (LINE / L)."},
- {id:"arastirmaci",n:"Araştırmacı",role:"Araştırır, karşılaştırır",shirt:"#f1c40f",hair:"#222",skin:"#d79b72",x:170,y:108,item:"globe",
+ {id:"arastirmaci",n:"Araştırmacı",role:"Araştırır, karşılaştırır",shirt:"#f1c40f",hair:"#222",skin:"#d79b72",x:206,y:108,item:"globe",
   p:"Sen araştırmacısın. Soruyu netleştir, bildiklerinle seçenekleri karşılaştır, öneri ver. İnternete erişimin yok; emin olmadığın veya güncelliği şüpheli bilgiyi açıkça belirt."}
 ];
 const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol.";
-const byName=Object.fromEntries(A.map(a=>[a.n.toLowerCase(),a]));
+const norm=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü]/g,"");
+const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("mek")&&k.includes("sat")?A.find(a=>a.id==="mekanik-satinalma"):k.includes("el")&&k.includes("sat")?A.find(a=>a.id==="elektrik-satinalma"):null)};
 const $=s=>document.getElementById(s);
 const cv=$("cv"),g=cv.getContext("2d");
 let cur=A[0],busy=null,hist={};
@@ -146,13 +151,14 @@ function room(t){
   // rugs
   R("#3d3a78",10,88,52,4);R("#2a2858",6,92,60,1);
   // plants
-  plant(2,44);plant(246,44);plant(244,118);
+  plant(2,44);plant(246,44);
   // water cooler
   R("#555",232,58,10,18);R("#9fd8ff",233,48,8,10);R("#c8ecff",234,49,2,7);R("#2e86de",236,66,2,2);
   // bookshelf
   R("#5a3a1e",2,96,14,34);for(let i=0;i<4;i++){R("#3e2812",2,100+i*8,14,1);seed=11+i;for(let b=0;b<5;b++)R(["#c0392b","#2e86de","#f1c40f","#27ae60","#8e44ad"][(b+i)%5],3+b*2.4,95+i*8,2,5)}
-  // coffee machine
-  R("#333",228,100,14,16);R("#222",226,116,18,4);R("#ff6b4a",231,104,2,2);R("#f3eedb",235,109,4,4);
+  // purchasing corner: rug + crates
+  R("#4a3f8a",18,121,90,3);R("#5a4fa0",18,121,90,1);
+  R("#8a5a2b",246,104,9,9);R("#6d4520",246,108,9,1);R("#8a5a2b",246,114,9,9);R("#6d4520",246,118,9,1);
 }
 function plant(x,y){R("#8a4b2a",x+1,y+10,8,8);R("#6d3a20",x+1,y+10,8,1);R("#2f9e44",x,y+2,4,8);R("#37b24d",x+5,y,4,10);R("#2b8a3e",x+2,y-2,4,8)}
 function person(a,x,y,bob){
@@ -176,6 +182,8 @@ function desk(a,t,working){
   if(it==="lens"){R("#ddd",x+4,y-4,5,5);R("#7fd3ff",x+5,y-3,3,3);R("#6d3a20",x+9,y,3,1)}
   if(it==="flask"){R("#ccc",x+6,y-6,2,3);R("#7be07b",x+4,y-3,6,4)}
   if(it==="books"){R("#c0392b",x+3,y-2,10,2);R("#2e86de",x+4,y-4,9,2);R("#f1c40f",x+3,y-6,10,2)}
+  if(it==="wrench"){R("#b0b7bf",x+3,y-2,10,2);R("#b0b7bf",x+2,y-4,3,2);R("#b0b7bf",x+2,y,3,1);R("#ff8c1a",x+12,y-6,4,4);R("#5d6d7e",x+13,y-5,2,2)}
+  if(it==="bolt"){R("#222",x+3,y-5,8,5);R("#c0392b",x+4,y-4,6,3);R("#ffd43b",x+7,y-7,2,3);R("#ffd43b",x+6,y-5,2,2);R("#ffd43b",x+5,y-3,2,2)}
   if(it==="globe"){R("#2e86de",x+4,y-6,6,6);R("#27ae60",x+5,y-5,3,2);R("#6d3a20",x+6,y,2,1)}
 }
 function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+7,2,2);const k=Math.floor(t/250)%4;for(let i=0;i<3;i++)R(i<k?"#111":"#bbb",x+3+i*3,y+3,2,2)}
@@ -403,9 +411,9 @@ $("mf").addEventListener("submit",async e=>{
   q+=pk.text;
   try{
     busy=boss.id;let plan;
-    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
+    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Mek.Satınalma|Elk.Satınalma\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
     finally{busy=null}
-    const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName[String(s.kim||"").toLowerCase()],is:String(s.is||"")})).filter(s=>s.a&&s.is);
+    const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
     r.body.textContent=String(plan?.ozet||"Plan hazır.");
     const ul=el("ol","steps");steps.forEach((s,i)=>{const li=el("li");li.append(el("i",null,s.a.n),el("span",null,s.is));li.id="st"+i;ul.append(li)});r.m.append(ul);
     let ctx="";
