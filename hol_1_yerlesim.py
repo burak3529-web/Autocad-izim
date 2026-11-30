@@ -23,47 +23,49 @@ DOSYA = "hol_1_yerlesim"
 # ------------------------------------------------------------ YERLEŞİM VERİSİ
 # (kod, ad, x, y, en(X), boy(Y), katman, kesinlik)  kesinlik: "" = fotoğrafta net, "?" = teyit edilecek
 ELEMANLAR = [
-    # odalar / kapalı hacimler
-    ("OF", "OFİS / USTA ODASI", 0, 1_800, 3_000, 3_500, "MIM-ODA", ""),
-    ("KB", "KAPALI KABİN", 0, 28_500, 3_800, 3_500, "MIM-ODA", "?"),
-    ("AK", "ASMA KAT (altı raf, üstü kafesli depo)", 10_200, 28_500, 4_800, 3_500, "MAK-DEPO", ""),
-    ("KF", "MALZEME / TAKIM KAFESİ (sarı tel)", 0, 5_300, 3_000, 6_200, "MAK-DEPO", ""),
-    ("TK", "TÜP KAFESİ", 0, 200, 800, 1_500, "GAZ-TUP", ""),
+    # odalar / kapalı hacimler (ölçüler sahadan verildi)
+    ("OF", "OFİS / USTA ODASI", 0, 0, 4_000, 5_000, "MIM-ODA", ""),
+    ("MA", "MEKANİK ATÖLYE", 0, 5_000, 5_000, 5_000, "MIM-ATOLYE", ""),
+    ("TA", "TÜP ALANI (kaynak tüpleri)", 4_000, 0, 1_200, 2_000, "GAZ-TUP", ""),
+    ("WC", "SOYUNMA ODASI + WC", 0, 25_800, 6_700, 6_200, "MIM-ODA", ""),
+    ("DA", "DİNLENME ALANI", 6_700, 25_800, 3_000, 6_200, "MIM-ODA", ""),
+    ("AK", "ASMA KAT (depo)", 14_300, 28_500, 2_700, 3_500, "MAK-DEPO", "?"),
     # makineler
-    ("M-01", "Sütunlu Matkap", 9_200, 300, 600, 700, "MAK-MAKINE", ""),
+    ("M-01", "Sütunlu Matkap", 10_300, 300, 600, 700, "MAK-MAKINE", ""),
     ("M-02", "Şerit Testere", 300, 16_300, 1_300, 1_500, "MAK-MAKINE", ""),
     ("M-03", "Makaralı Ünite", 12_300, 2_300, 3_500, 1_600, "MAK-MAKINE", "?"),
     ("M-04", "Hidrolik Ünite", 16_000, 2_000, 800, 1_000, "MAK-MAKINE", "?"),
     ("M-05", "Manometreli Test Tezgâhı", 15_800, 21_500, 1_200, 3_000, "MAK-MAKINE", "?"),
-    ("M-06", "Raf + Pnömatik Ünite / Kompresör", 0, 24_500, 1_600, 3_000, "MAK-MAKINE", "?"),
+    ("M-06", "Raf + Pnömatik Ünite", 0, 23_800, 1_600, 1_900, "MAK-MAKINE", "?"),
     # tezgâh / masa
-    ("T-01", "Tezgâh", 10_100, 200, 1_500, 800, "MAK-TEZGAH", ""),
-    ("T-02", "Çalışma Masası", 10_500, 8_000, 3_000, 900, "MAK-TEZGAH", ""),
+    ("T-01", "Tezgâh", 11_200, 200, 1_500, 800, "MAK-TEZGAH", ""),
+    ("T-02", "Çalışma Masası", 10_500, 11_800, 3_000, 900, "MAK-TEZGAH", ""),
     ("T-03", "Makaralı Sehpa", 500, 13_600, 600, 2_700, "MAK-TEZGAH", ""),
     ("T-04", "Testere Çıkış Masası", 700, 17_800, 700, 3_600, "MAK-TEZGAH", ""),
     # dolap / raf
     ("D-01", "Kimyasal Madde Dolapları", 0, 18_300, 600, 5_300, "MAK-DEPO", ""),
-    ("D-02", "Seyyar Takım Dolapları", 3_050, 9_500, 800, 2_800, "MAK-DEPO", ""),
+    ("D-02", "Seyyar Takım Dolapları", 1_000, 10_200, 2_800, 800, "MAK-DEPO", "?"),
     ("D-03", "Raf (kaynak kabloları)", 16_200, 7_000, 800, 3_000, "MAK-DEPO", ""),
-    ("D-04", "Raf", 15_200, 31_000, 1_800, 1_000, "MAK-DEPO", ""),
-    ("D-05", "Dolap", 2_800, 27_900, 1_000, 600, "MAK-DEPO", ""),
-    ("D-06", "Profil Arabaları", 1_700, 25_000, 2_000, 2_500, "MAK-DEPO", ""),
-    ("D-07", "Atık Kutuları", 3_050, 5_400, 500, 2_000, "MAK-DEPO", ""),
+    ("D-06", "Profil Arabaları", 1_800, 23_300, 2_000, 2_300, "MAK-DEPO", "?"),
+    ("D-07", "Atık Kutuları", 4_050, 2_200, 500, 2_000, "MAK-DEPO", "?"),
 ]
 ETIKET_YON = {"M-01": "ust", "M-04": "alt"}                     # küçük elemanlarda ad yazısının yeri
-KEPENKLER = [("A", 2_000, 6_500), ("E", 4_300, 8_700)]          # duvar, x1, x2
-ACIL_KAPILAR = [("A", 6_700, 7_700), ("E", 8_800, 9_800)]
-RUZGAR_KOLONU = [(8_500, 0)]                                   # A duvarı ortası (?)
+KEPENKLER = [("A", 5_200, 8_400), ("E", 9_900, 13_100)]        # duvar, x1, x2  (3200 mm)
+ACIL_KAPILAR = [("A", 8_500, 9_500), ("E", 13_200, 14_100)]
+RUZGAR_KOLONU = [(9_900, 0)]                                   # A duvarındaki ara kolon (?)
 ASPIRATORLER = [3_000, 9_500, 14_500, 21_000]                  # pencereli duvar, Y
-PRIZLER = [(8_500, 450), (16_650, 6_500)]
-YANGIN = [(3_250, 5_000)]
-PANO = [("P?", 16_550, 28_600, 450, 900)]
-KAYNAK_ALANI = (8_800, 6_000, 15_200, 23_500)
-YOL = (4_000, 8_200)                                           # ana yol X sınırları
+PRIZLER = [(9_900, 450), (16_650, 6_500)]
+YANGIN = [(4_350, 4_650)]
+PANO = [("P?", 16_550, 26_800, 450, 900)]
+KAYNAK_ALANI = (9_200, 4_500, 15_500, 14_000)
+FIKSTURLER = [(10_500, 5_200), (10_500, 8_800)]
+# ana yol: iki kepengi birleştiren sarı şerit (sol ve sağ kenar çizgileri)
+YOL_SOL = [(5_200, 0), (5_200, 14_000), (9_900, 18_500), (9_900, 32_000)]
+YOL_SAG = [(8_400, 0), (8_400, 14_000), (13_100, 18_500), (13_100, 32_000)]
 
 KATMANLAR = {
     "MIM-AKS": (1, "CENTER"), "MIM-KOLON": (8, "CONTINUOUS"), "MIM-DUVAR": (8, "CONTINUOUS"),
-    "MIM-PENCERE": (4, "CONTINUOUS"), "MIM-KAPI": (30, "CONTINUOUS"), "MIM-ODA": (8, "CONTINUOUS"),
+    "MIM-PENCERE": (4, "CONTINUOUS"), "MIM-KAPI": (30, "CONTINUOUS"), "MIM-ODA": (8, "CONTINUOUS"), "MIM-ATOLYE": (34, "CONTINUOUS"),
     "MIM-YOL": (40, "DASHED"), "MIM-BOLGE": (140, "DASHED"),
     "MAK-MAKINE": (5, "CONTINUOUS"), "MAK-TEZGAH": (94, "CONTINUOUS"), "MAK-DEPO": (32, "CONTINUOUS"),
     "GAZ-TUP": (30, "CONTINUOUS"), "ELK-TAVA": (6, "CONTINUOUS"), "ELK-PRIZ": (1, "CONTINUOUS"),
@@ -150,7 +152,7 @@ for d, a, b in KEPENKLER:
     y = -DUVAR / 2 if d == "A" else BOY + DUVAR / 2
     msp.add_line((a, y), (b, y), dxfattribs={"layer": "MIM-KAPI", "lineweight": 70})
     ty = -1_100 if d == "A" else BOY + 1_100
-    yazi(f"KEPENK ~{b - a} mm (?)", (a + b) / 2, ty, 260, "MIM-KAPI")
+    yazi(f"KEPENK {b - a} mm", (a + b) / 2, ty, 260, "MIM-KAPI")
 for d, a, b in ACIL_KAPILAR:
     if d == "A":
         msp.add_arc((a, 0), b - a, 0, 90, dxfattribs={"layer": "MIM-KAPI"})
@@ -162,16 +164,17 @@ for d, a, b in ACIL_KAPILAR:
         yazi("ACİL ÇIKIŞ", (a + b) / 2, BOY + 1_700, 220, "MIM-KAPI")
 
 # ------------------------------------------------------------ yol ve bölge
-for x in YOL:
-    msp.add_line((x, 0), (x, BOY), dxfattribs={"layer": "MIM-YOL", "lineweight": 50})
-yazi("ANA YOL (sarı şerit)", sum(YOL) / 2, 14_000, 330, "MIM-YOL", rot=90)
+for yol in (YOL_SOL, YOL_SAG):
+    msp.add_lwpolyline(yol, dxfattribs={"layer": "MIM-YOL", "lineweight": 50})
+yazi("ANA YOL (?)", 6_800, 9_000, 330, "MIM-YOL", rot=90)
+yazi("ANA YOL (?)", 11_500, 24_000, 330, "MIM-YOL", rot=90)
 x1, y1, x2, y2 = KAYNAK_ALANI
 kutu(x1, y1, x2, y2, "MIM-BOLGE")
 yazi("KAYNAK / İMALAT ÇALIŞMA ALANI", (x1 + x2) / 2, y2 - 700, 330, "MIM-BOLGE")
 yazi("(seyyar fikstür, masa ve kaynak makineleri)", (x1 + x2) / 2, y2 - 1_200, 230, "MIM-BOLGE")
-for fy in (13_000, 17_500):  # temsili kaynak fikstürleri
-    kutu(10_500, fy, 13_500, fy + 2_200, "MAK-TEZGAH", lt="DASHED")
-    yazi("fikstür (seyyar)", 12_000, fy + 1_100, 220, "MAK-TEZGAH")
+for fx, fy in FIKSTURLER:  # temsili kaynak fikstürleri
+    kutu(fx, fy, fx + 3_000, fy + 2_200, "MAK-TEZGAH", lt="DASHED")
+    yazi("fikstür (seyyar)", fx + 1_500, fy + 1_100, 220, "MAK-TEZGAH")
 
 # ------------------------------------------------------------ elemanlar
 for kod, ad, x, y, w, h, lay, kes in ELEMANLAR:
@@ -223,13 +226,24 @@ for x, y in YANGIN:
     yazi("YSC", x + 350, y, 180, "YANGIN", TA.MIDDLE_LEFT)
 
 # ------------------------------------------------------------ ölçüler
-olcu((0, BOY + k), (EN, BOY + k), (0, BOY + 1_900 + 700))
+olcu((0, BOY + k), (EN, BOY + k), (0, BOY + 3_200))
 for a, b in zip(AKS_Y, AKS_Y[1:]):
     olcu((-k, a), (-k, b), (-1_500, 0), 90)
 olcu((-k, 0), (-k, BOY), (-2_300, 0), 90)
-for d, a, b in KEPENKLER[:1]:
-    olcu((0, -DUVAR), (a, -DUVAR), (0, -2_400))
-    olcu((a, -DUVAR), (b, -DUVAR), (0, -2_400))
+# A duvarı: ofis - tüp alanı - kepenk
+ka = KEPENKLER[0]
+for p1, p2 in ((0, 4_000), (4_000, ka[1]), (ka[1], ka[2])):
+    olcu((p1, -DUVAR), (p2, -DUVAR), (0, -2_400))
+# E duvarı: soyunma/WC - dinlenme - kepenk
+ke = KEPENKLER[1]
+for p1, p2 in ((0, 6_700), (6_700, 9_700), (ke[1], ke[2])):
+    olcu((p1, BOY + DUVAR), (p2, BOY + DUVAR), (0, BOY + 2_300))
+# derinlikler (oda içinde)
+olcu((3_700, 0), (3_700, 5_000), (3_700, 0), 90)
+olcu((4_400, 5_000), (4_400, 10_000), (4_400, 0), 90)
+olcu((0, 6_000), (5_000, 6_000), (0, 6_000))
+olcu((6_300, 25_800), (6_300, BOY), (6_300, 0), 90)
+olcu((9_350, 25_800), (9_350, BOY), (9_350, 0), 90)
 
 # ------------------------------------------------------------ başlık, lejant, notlar
 yazi("HOL-1  MEVCUT DURUM YERLEŞİMİ  -  TASLAK", EN / 2, -5_000, 600)
@@ -241,7 +255,7 @@ yazi("LEJANT", LX, ly, 450, al=TA.MIDDLE_LEFT)
 for lay, ac in [("MIM-ODA", "Oda / kapalı hacim"), ("MAK-MAKINE", "Makine"), ("MAK-TEZGAH", "Tezgâh / masa"),
                 ("MAK-DEPO", "Dolap / raf / kafes"), ("GAZ-TUP", "Gaz tüpü"), ("MIM-YOL", "Yürüyüş / forklift yolu"),
                 ("MIM-BOLGE", "Çalışma bölgesi"), ("ELK-TAVA", "Kablo tavası"), ("ELK-PRIZ", "Priz kutusu"),
-                ("ELK-PANO", "Elektrik panosu"), ("MEK-ASPIRATOR", "Duvar aspiratörü"), ("YANGIN", "Yangın söndürücü")]:
+                ("MIM-ATOLYE", "Mekanik atölye"), ("ELK-PANO", "Elektrik panosu"), ("MEK-ASPIRATOR", "Duvar aspiratörü"), ("YANGIN", "Yangın söndürücü")]:
     ly -= 800
     msp.add_line((LX, ly), (LX + 2_000, ly), dxfattribs={"layer": lay, "lineweight": 50})
     yazi(f"{ac}   [{lay}]", LX + 2_400, ly, 260, al=TA.MIDDLE_LEFT)
