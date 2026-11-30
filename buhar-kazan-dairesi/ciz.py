@@ -298,7 +298,7 @@ txt("Riello RS 310", BX2 + 800, BYC - 180, 110)
 rect(BX2 + 700, BYC + 500, BX2 + 1400, BYC + 750, "DOGALGAZ")      # gaz kontrol hattı
 # kimyasal bidonları, yangın tüpü, numune soğutucu
 rect(8300, 150, 9900, 800, "EKIPMAN")
-txt("KD-01 kimyasal / dozaj", 9100, 475, 110)
+txt("kimyasal bidonları", 9100, 475, 110)
 circ(12050, 450, 150, "EKIPMAN"); txt("YT", 12050, 450, 90)
 rect(9300, 900, 9650, 1200); txt("NS-01", 9475, 1050, 80)
 
@@ -347,11 +347,11 @@ txt("giriş • P1 üretim + bypass • 2 kör • P2→degazör • P3→konden
 pl([(11750, SHY + 90), (11750, 6050), (11300, 6050), (11300, SHY + 150)], "BUHAR")
 txt("bypass", 11525, 6200, 80, layer="BUHAR")
 # P2 -> degazör (PRV)
-pl([(12900, SHY + 110), (12900, 6150), (15300, 6150), (15300, 2600)], "BUHAR")
+pl([(12900, SHY + 110), (12900, 6150), (16700, 6150), (16700, 2600)], "BUHAR")
 txt("P2 → PRV → degazör", 14200, 6330, 90, layer="BUHAR")
 # P3 -> kondens tankı
-pl([(13300, SHY - 110), (13300, 5500), (14400, 5500), (14400, 5000)], "BUHAR", **HID)
-txt("P3 → T-01", 13900, 5350, 80, layer="BUHAR")
+pl([(13300, SHY - 110), (13300, 5500), (15900, 5500), (15900, 5000)], "BUHAR", **HID)
+txt("P3 → T-01", 14900, 5650, 80, layer="BUHAR")
 
 # --- gaz hattı: çatıdan iniş, duvar boyunca, RMS duvarda, brülöre
 GY = 6330
@@ -364,8 +364,8 @@ valve(10450, GY, "h", "ball", 160)
 arrow(9300, 4800, "d", "DOGALGAZ")
 circ(9900, 5000, 180, "SINYAL"); txt("GD", 9900, 5000, 100, layer="SINYAL")
 
-# --- platform: degazör üstte, kondens tankı altta (eksen kazana dik)
-PX1, PX2, PY1, PY2 = 13800, 16800, 1100, 5900
+# --- platform: degazör üstte, kondens tankı altta; sağ duvar dibinde (flaş buhar / vent direkt duvar dışına)
+PX1, PX2, PY1, PY2 = 15200, 18200, 1100, 5900
 rect(PX1, PY1, PX2, PY2, "PLATFORM")
 hp = msp.add_hatch(color=30, dxfattribs={"layer": "PLATFORM"})
 hp.paths.add_polyline_path([P(PX1, PY1), P(PX2, PY1), P(PX2, PY2), P(PX1, PY2)], is_closed=True)
@@ -374,7 +374,7 @@ hp.rgb = (230, 200, 160)
 for xx in (PX1, PX2 - 150):
     for yy in (PY1, PY2 - 150):
         rect(xx, yy, xx + 150, yy + 150, "PLATFORM")
-DXC = 15300
+DXC = 16700
 rect(DXC - 900, 1500, DXC + 900, 5600)
 head(1500, DXC, 900, 300, -1, vertical=True)
 head(5600, DXC, 900, 300, 1, vertical=True)
@@ -383,26 +383,37 @@ txt("D-01 DEGAZÖR", DXC, 4300, 170)
 txt("(üstte, +3,00)", DXC, 4000, 120)
 rect(DXC - 1000, 1700, DXC + 1000, 5300, "GIZLI", **HID)
 txt("T-01 KONDENS TANKI (altta)", DXC, 3300, 110, layer="GIZLI")
-txt("PLATFORM +3,00", 16550, 3500, 120, layer="PLATFORM", rot=90)
-# merdiven (degazörün sağ ucu)
-for xx in (15800, 16400):
+txt("PLATFORM +3,00", PX1 + 250, 3500, 110, layer="PLATFORM", rot=90)
+# flaş buhar / vent hatları: duvardan dışarı
+pl([(DXC, 2200), (W + T + 900, 2200)], "HAVA_ATM"); arrow(W + T + 700, 2200, "r", "HAVA_ATM", 180)
+pl([(DXC + 1000, 3100), (W + T + 900, 3100)], "HAVA_ATM", **HID); arrow(W + T + 700, 3100, "r", "HAVA_ATM", 180)
+txt("degazör vent / flaş buhar → dışarı", W + T + 1000, 2200, 100, align=TA.MIDDLE_LEFT)
+txt("kondens tankı flaş buharı → dışarı", W + T + 1000, 3100, 100, align=TA.MIDDLE_LEFT)
+# merdiven (platformun sol ucu)
+for xx in (PX1 + 100, PX1 + 700):
     ln(xx, 300, xx, PY1, "PLATFORM")
 for yy in range(400, PY1, 150):
-    ln(15800, yy, 16400, yy, "PLATFORM")
-txt("MERDİVEN", 16550, 700, 110, align=TA.MIDDLE_LEFT, layer="PLATFORM")
+    ln(PX1 + 100, yy, PX1 + 700, yy, "PLATFORM")
+txt("MERDİVEN", PX1 + 400, 150, 90, layer="PLATFORM")
+# KD-01 dozaj: kondens tankı ile uzun duvar arasında
+rect(16200, 150, 17700, 800)
+txt("KD-01 DOZAJ", 16950, 560, 110)
+txt("(kondens tankı önü)", 16950, 330, 85)
+pl([(16200, 475), (15950, 475), (15950, 950)], "SINYAL")
 
 # --- pompa skidleri (degazör önünde)
+SKX = 13700
 for (y1, y2, tag, sub) in ((3700, 5300, "P-101A/B", "kondens"), (1500, 3100, "P-201A/B", "besleme")):
-    rect(12300, y1, 13300, y2)
+    rect(SKX, y1, SKX + 1000, y2)
     for yy in (y1 + 400, y2 - 400):
-        circ(12800, yy, 230)
-    rect(12350, (y1 + y2) / 2 - 90, 13250, (y1 + y2) / 2 + 90, "EKIPMAN")
-    txt(tag, 12200, (y1 + y2) / 2 + 100, 120, align=TA.MIDDLE_RIGHT)
-    txt(sub, 12200, (y1 + y2) / 2 - 120, 100, align=TA.MIDDLE_RIGHT)
-pl([(13300, 4500), (DXC - 900, 4500)], "KONDENS"); arrow(13900, 4500, "r", "KONDENS", 160)
-pl([(DXC - 900, 2300), (13300, 2300)], "BESLEME_SUYU"); arrow(13700, 2300, "l", "BESLEME_SUYU", 160)
+        circ(SKX + 500, yy, 230)
+    rect(SKX + 50, (y1 + y2) / 2 - 90, SKX + 950, (y1 + y2) / 2 + 90, "EKIPMAN")
+    txt(tag, SKX - 100, (y1 + y2) / 2 + 100, 120, align=TA.MIDDLE_RIGHT)
+    txt(sub, SKX - 100, (y1 + y2) / 2 - 120, 100, align=TA.MIDDLE_RIGHT)
+pl([(SKX + 1000, 4500), (DXC - 900, 4500)], "KONDENS"); arrow(15300, 4500, "r", "KONDENS", 160)
+pl([(DXC - 900, 2300), (SKX + 1000, 2300)], "BESLEME_SUYU"); arrow(15100, 2300, "l", "BESLEME_SUYU", 160)
 # besleme -> ekonomizer
-pl([(12300, 2300), (11900, 2300), (11900, 1300), (1600, 1300), (1600, BYC - 700)], "BESLEME_SUYU")
+pl([(SKX, 2300), (13300, 2300), (13300, 1300), (1600, 1300), (1600, BYC - 700)], "BESLEME_SUYU")
 arrow(6000, 1300, "l", "BESLEME_SUYU")
 txt("besleme suyu → ekonomizer", 6000, 1450, 100)
 
@@ -415,12 +426,11 @@ txt("MCC / Siemens HMI", 12900, -1050, 120)
 txt("kabini (panjurlu)", 12900, -1300, 100)
 
 # --- yumuşatma (konum varsayım)
-for xx in (17300, 17900):
-    circ(xx, 1000, 300)
-circ(17600, 2100, 350)
-txt("YS-01", 17600, 2600, 110)
-txt("(konum varsayım)", 17600, 2800, 90)
-pl([(17300, 1300), (17300, 1900), (16300, 1900)], "YUMUSAK_SU", **HID)
+for xx in (13950, 14500):
+    circ(xx, 750, 270)
+rect(14850, 400, 15100, 1000)
+txt("YS-01 (konum varsayım)", 14400, 1250, 90)
+pl([(14500, 1020), (14500, 1150), (15900, 1150), (15900, 1700)], "YUMUSAK_SU", **HID)
 
 # --- kesit işaretleri
 for xx in (-2400, W + T + 700):
@@ -432,7 +442,7 @@ for yy in (-2300, H + T + 700):
 dim((0, 0), (W, 0), (0, -3000))
 dim((0, 0), (0, H), (-3300, 0), angle=90)
 dim((BX1, BY1), (BX2, BY1), (0, 900))
-dim((BX2 + 1600, BYC), (12300, BYC), (0, BYC + 1300), text="<>")
+dim((BX2 + 1600, BYC), (13700, BYC), (0, BYC + 1300), text="<>")
 dim((PX1, PY2), (PX2, PY2), (0, 6250))
 
 txt("YERLEŞİM PLANI", W / 2, -4300, 420)
@@ -640,7 +650,7 @@ txt("~106 °C", 14700, DECK + 750, 130)
 pl([(13200, DECK + 3250), (13200, 8800)], "HAVA_ATM")
 valve(13200, 7300, "v", "gate", 150)
 arrow(13200, 8600, "u", "HAVA_ATM", 150)
-txt("vent (çatıdan)", 13350, 8500, 100, align=TA.MIDDLE_LEFT)
+txt("vent / flaş buhar → duvar dışına", 13350, 8500, 100, align=TA.MIDDLE_LEFT)
 relief(15500, DECK + 1800, 170)
 inst(16450, DECK + 2300, "PI", 15900, DECK + 1800)
 rect(16100, DECK + 300, 16180, DECK + 1700, "VANA")
@@ -899,7 +909,7 @@ rows = [
     ("RMS-01", "Gaz basınç düşürme / regülatör + filtre, duvarda", "1"),
     ("BT-01", "Blöf tankı (dip blöf)", "1"),
     ("YS-01", "Yumuşatma cihazı + tuz tankı (konum varsayım)", "1"),
-    ("KD-01", "Kimyasal dozaj / bidonlar", "1"),
+    ("KD-01", "Kimyasal dozaj ünitesi, kondens tankı ile uzun duvar arasında", "1"),
     ("GD-01", "Gaz alarm dedektörü + gaz selenoid vanası", "1"),
     ("MCC", "Kumanda panosu, Siemens SIMATIC HMI, panjurlu kabin", "1"),
 ]
@@ -955,8 +965,9 @@ notes = (
     "2. Kazan Omnikel 4 t/h, brülör Riello RS 310. Brülör degazör tarafına bakar;\\P"
     "    duman kanalı arkadan yatay çıkar, kazan arkasındaki dikey ekonomizerden geçer,\\P"
     "    arka duvardan dışarı çıkıp çelik kafes içindeki bacadan çatıya yükselir.\\P"
-    "3. Degazör, kondens tankının üstünde +3,00 platformdadır; eksenleri kazan eksenine diktir.\\P"
-    "    Merdiven ve degazör kubbesi MCC kabini tarafındadır.\\P"
+    "3. Degazör, kondens tankının üstünde +3,00 platformdadır; platform sağ duvarın dibindedir,\\P"
+    "    degazör vent / flaş buharı ve kondens tankı flaş buharı borularla direkt duvar dışına atılır.\\P"
+    "    Merdiven platformun sol ucunda; KD-01 dozaj kondens tankı ile uzun duvar arasındadır.\\P"
     "4. Pompalar iki skid üzerinde, dikey çok kademeli, 1 asıl + 1 yedek (eş yaşlandırma).\\P"
     "5. Buhar ana hattı kazan üstü manifolddan çıkar, duvar boyunca yüksek kottan\\P"
     "    degazör önündeki ayaklı kollektöre iner. Kollektör: giriş, P1 üretim hattı + bypass,\\P"
@@ -1002,7 +1013,7 @@ Frontend(RenderContext(doc), MatplotlibBackend(ax), config=cfg).draw_layout(msp,
 
 views = {
     "tumu": (-6500, -37000, 45500, 9000),
-    "plan": (-4600, -5300, 21500, 8000),
+    "plan": (-4600, -5300, 24000, 8000),
     "sema": (-6500, -19500, 29500, -6300),
     "bb":   (-2500, -34000, 9500, -22000),
     "akis": (11000, -36500, 29800, -20200),
