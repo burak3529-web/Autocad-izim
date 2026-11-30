@@ -299,12 +299,12 @@ txt("KD-01 kimyasal / dozaj", 9100, 475, 110)
 circ(10150, 450, 150, "EKIPMAN"); txt("YT", 10150, 450, 90)
 rect(10600, 900, 10950, 1250); txt("NS-01", 10775, 1400, 100)
 
-# --- ekonomizer (bina içi, kazan arkası) + kanal + dış baca (çelik kafes)
-rect(1800, BYC - 300, 2000, BYC + 300, "BACA")
-rect(600, BYC - 700, 1800, BYC + 700)
-pl([(600, BYC - 700), (1800, BYC + 700)], "EKIPMAN")
-pl([(600, BYC + 700), (1800, BYC - 700)], "EKIPMAN")
-txt("EKO-01", 1200, BYC + 900, 120)
+# --- ekonomizer: kazan arkasında yere oturan dikey kutu; kanal yatay girer/çıkar, duvardan dışarı
+rect(1700, BYC - 300, 2000, BYC + 300, "BACA")
+rect(600, BYC - 650, 1700, BYC + 650)
+pl([(600, BYC - 650), (1700, BYC + 650)], "EKIPMAN")
+pl([(600, BYC + 650), (1700, BYC - 650)], "EKIPMAN")
+txt("EKO-01", 1150, BYC + 850, 120)
 rect(-T, BYC - 300, 600, BYC + 300, "BACA")
 arrow(150, BYC, "l", "BACA", 180)
 rect(-1300, BYC - 500, -300, BYC + 500, "GIZLI", **HID)
@@ -312,6 +312,12 @@ pl([(-1300, BYC - 500), (-300, BYC + 500)], "GIZLI", **HID)
 circ(-800, BYC, 300, "BACA"); circ(-800, BYC, 360, "BACA")
 txt("B-01 BACA Ø600", -1400, BYC - 800, 120)
 txt("(dışarıda, çelik kafes)", -1400, BYC - 1000, 100)
+# kazan yan merdiveni (kazan üstüne çıkış)
+for yy in (1150, 1500):
+    ln(3000, yy, 4300, yy, "PLATFORM")
+for xx in range(3100, 4300, 200):
+    ln(xx, 1150, xx, 1500, "PLATFORM")
+txt("kazan üstü merdiveni", 3650, 1000, 90, layer="PLATFORM")
 # blöf tankı
 circ(900, 800, 400)
 txt("BT-01", 900, 800, 110)
@@ -442,8 +448,8 @@ for xx in (2800, 5200, 7600):
 rect(2400, 500, 8000, 2900)
 ln(2550, 500, 2550, 2900, "EKIPMAN"); ln(7850, 500, 7850, 2900, "EKIPMAN")
 pl([(2900, 1200), (7500, 1200), (7500, 1750), (2900, 1750)], "GIZLI", **HID)
-txt("K-01 BUHAR KAZANI (Omnikel)", 5200, 2350, 200)
-txt("4000 kg/h • işletme 6,3 bar / 167 °C", 5200, 2050, 140)
+txt("K-01 BUHAR KAZANI (Omnikel)", 6000, 2350, 190)
+txt("4000 kg/h • işletme 6,3 bar / 167 °C", 6000, 2050, 130)
 txt("ocak", 5200, 1470, 110, layer="GIZLI")
 rect(2000, 1100, 2400, 2900)                                        # duman sandığı
 # kazan üstü manifold + göstergeler + emniyet ventilleri
@@ -497,30 +503,30 @@ valve(15400, 6900, "h")
 txt("PRV-01 → degazör ısıtma", 14800, 7350, 120)
 arrow(17000, 6900, "r", "BUHAR")
 
-# --- ekonomizer (bina içi) + kanal + dış baca (çelik kafes)
-rect(1800, 2000, 2000, 2600, "BACA")
-rect(600, 1500, 1800, 3500)
-for yy in range(1700, 3400, 220):
-    pl([(650, yy), (1750, yy + 110)], "EKIPMAN")
-for xx in (650, 1750):
-    ln(xx, 0, xx, 1500, "EKIPMAN")
-txt("EKO-01", 1200, 3300, 120)
-txt("EKONOMİZER", 500, 2950, 105, align=TA.MIDDLE_RIGHT)
-txt("(bina içi)", 500, 2750, 95, align=TA.MIDDLE_RIGHT)
-inst(2600, 4300, "TI", 1800, 3400)
+# --- ekonomizer: kazan arkasında yere oturan dikey kutu
+#     duman: duman sandığı -> yatay kanal -> EKO (yandan girer / öbür yandan çıkar) -> yatay kanal -> duvar -> dış baca
+rect(1700, 2200, 2000, 2800, "BACA")
+rect(600, 100, 1700, 3500)
+rect(650, 0, 1650, 100)
+for xx in (850, 1150, 1450):
+    ln(xx, 300, xx, 3300, "GIZLI")
+txt("EKO-01", 1150, 3250, 120)
+txt("EKONOMİZER", 500, 3150, 105, align=TA.MIDDLE_RIGHT)
+txt("(bina içi)", 500, 2950, 95, align=TA.MIDDLE_RIGHT)
+inst(2600, 4300, "TI", 1700, 3300)
 txt("su 108 → 125 °C", 2800, 4300, 90, align=TA.MIDDLE_LEFT)
-arrow(1200, 2500, "u", "BACA", 200)
-rect(900, 3500, 1500, 3700, "BACA")
-rect(-1100, 3700, 1500, 4300, "BACA")
+arrow(1850, 2500, "l", "BACA", 180)
+rect(-1100, 2200, 600, 2800, "BACA")
 hw = msp.add_hatch(dxfattribs={"layer": "BACA"})
 hw.rgb = (235, 235, 235)
-hw.paths.add_polyline_path([P(-T, 3700), P(0, 3700), P(0, 4300), P(-T, 4300)], is_closed=True)
-arrow(600, 4000, "l", "BACA", 200)
-rect(-1100, 4300, -500, 9800, "BACA")
+hw.paths.add_polyline_path([P(-T, 2200), P(0, 2200), P(0, 2800), P(-T, 2800)], is_closed=True)
+arrow(300, 2500, "l", "BACA", 180)
+txt("duvar geçişi", -150, 2050, 80, layer="BACA")
+rect(-1100, 1600, -500, 9800, "BACA")
+pl([(-800, 1600), (-800, 1300)], "BLOF"); txt("drenaj", -700, 1350, 80, align=TA.MIDDLE_LEFT)
 pl([(-1250, 9900), (-350, 9900)], "BACA")
 pl([(-1250, 9900), (-800, 10200), (-350, 9900)], "BACA")
 ln(-800, 9800, -800, 9900, "BACA")
-# çelik kafes taşıyıcı
 for xx in (-1500, -100):
     ln(xx, 0, xx, 9500, "GIZLI")
 for zz in range(0, 9500, 1500):
@@ -528,19 +534,30 @@ for zz in range(0, 9500, 1500):
     ln(-1500, zz, -100, min(zz + 1500, 9500), "GIZLI")
 txt("B-01 BACA Ø600", -2000, 9300, 140, align=TA.MIDDLE_RIGHT)
 txt("çelik kafes taşıyıcılı", -2000, 9000, 110, align=TA.MIDDLE_RIGHT)
-for yy in (5500, 7000):
+for yy in (4500, 6500):
     arrow(-800, yy, "u", "BACA", 200)
 # eko çıkış -> kazan
-pl([(1800, 1750), (1920, 1750), (1920, 3000), (3000, 3000), (3000, 2900)], "BESLEME_SUYU")
+pl([(1700, 1750), (1880, 1750), (1880, 3000), (3000, 3000), (3000, 2900)], "BESLEME_SUYU")
 valve(3000, 2950, "v", "check", 90)
+# kazan üstü korkuluk + yan merdiven
+for xx in range(2700, 7801, 1300):
+    ln(xx, 2900, xx, 3900, "GIZLI")
+ln(2700, 3900, 7800, 3900, "GIZLI")
+pl([(3300, 0), (4100, 2900)], "PLATFORM"); pl([(3450, 0), (4250, 2900)], "PLATFORM")
+for zz in range(300, 2900, 300):
+    xa = 3300 + zz * 800 / 2900
+    ln(xa, zz, xa + 150, zz, "PLATFORM")
 
-# --- blöf tankı (eko altında)
-rect(850, 150, 1550, 1250)
-txt("BT-01", 1200, 850, 110); txt("blöf", 1200, 600, 95)
-pl([(2700, 500), (2700, 250), (2100, 250), (2100, 700), (1550, 700)], "BLOF")
-valve(2450, 250, "h", "ball", 130)
-txt("dip blöf", 2400, 470, 85)
-pl([(850, 1000), (450, 1000), (450, 1300)], "HAVA_ATM")
+# --- blöf tankı (önde)
+hbt = msp.add_hatch(dxfattribs={"layer": "EKIPMAN"})
+hbt.rgb = (255, 255, 255)
+hbt.paths.add_polyline_path([P(750, 150), P(1450, 150), P(1450, 1150), P(750, 1150)], is_closed=True)
+rect(750, 150, 1450, 1150)
+txt("BT-01", 1100, 800, 110); txt("blöf", 1100, 560, 95)
+pl([(2700, 500), (2700, 250), (2100, 250), (2100, 650), (1450, 650)], "BLOF")
+valve(2450, 250, "h", "sol", 130)
+txt("dip blöf (pnömatik)", 2400, 650, 80)
+pl([(750, 1000), (450, 1000), (450, 1300)], "HAVA_ATM")
 arrow(450, 1250, "u", "HAVA_ATM", 110)
 txt("ATM.", 350, 1300, 85, align=TA.MIDDLE_RIGHT)
 
@@ -646,8 +663,8 @@ OX = 0
 pl([(15100, 1350), (14200, 1350), (14200, 3800)], "BESLEME_SUYU")
 valve(14200, 2400, "v")
 arrow(14200, 3200, "u", "BESLEME_SUYU")
-hjump(14200, 2700, 3800, "BESLEME_SUYU", [13400, 11300])
-pl([(2700, 3800), (2700, 3200), (1800, 3200)], "BESLEME_SUYU")
+hjump(14200, 2700, 3800, "BESLEME_SUYU", [13400, 11300, 7000])
+pl([(2700, 3800), (1500, 3800), (1500, 3500)], "BESLEME_SUYU")
 arrow(6000, 3800, "l", "BESLEME_SUYU", 150)
 txt("besleme suyu ~106 °C → ekonomizer", 9300, 3950, 100)
 
@@ -754,7 +771,7 @@ TX = 30500
 rows = [
     ("K-01", "Buhar kazanı Omnikel, 3 geçişli alev-duman borulu, 4000 kg/h, 6 bar (HMI: 6,3 bar / 167 °C)", "1"),
     ("BR-01", "Doğalgaz brülörü Riello RS 310, modülasyonlu, fan motoru frekans invertörlü (VFD)", "1"),
-    ("EKO-01", "Ekonomizer, bina içinde kazan arkasında; besleme suyu 108 → 125 °C", "1"),
+    ("EKO-01", "Ekonomizer, kazan arkasında yere oturan dikey kutu; duman yatay girer/çıkar; su 108 → 125 °C", "1"),
     ("B-01", "Baca Ø600, bina dışında, çelik kafes taşıyıcılı, çatıdan min. +1,5 m", "1"),
     ("D-01", "Termal degazör (Omnikel), kubbeli, platform +3,00, ~106 °C", "1"),
     ("T-01", "Kondens tankı (Omnikel), degazörün altında, platform altı", "1"),
@@ -821,7 +838,8 @@ notes = (
     "1. Yerleşim, kazan dairesi fotoğraflarından çıkarılmıştır. Ölçüler tahminidir (mm);\\P"
     "    sahada ölçülerek düzeltilmelidir.\\P"
     "2. Kazan Omnikel 4 t/h, brülör Riello RS 310. Brülör degazör tarafına bakar;\\P"
-    "    ekonomizer kazan arkasında bina içindedir, baca bina dışında çelik kafes içinde çatıya çıkar.\\P"
+    "    duman kanalı arkadan yatay çıkar, kazan arkasındaki dikey ekonomizerden geçer,\\P"
+    "    arka duvardan dışarı çıkıp çelik kafes içindeki bacadan çatıya yükselir.\\P"
     "3. Degazör, kondens tankının üstünde +3,00 platformdadır; eksenleri kazan eksenine diktir.\\P"
     "    Merdiven ve degazör kubbesi MCC kabini tarafındadır.\\P"
     "4. Pompalar iki skid üzerinde, dikey çok kademeli, 1 asıl + 1 yedek (eş yaşlandırma).\\P"
