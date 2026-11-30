@@ -18,16 +18,22 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .sub{color:var(--dim);margin:0 0 14px;font-size:20px}
 .grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}}
-.scene{position:relative;width:100%;aspect-ratio:16/9;border:4px solid #000;box-shadow:0 0 0 4px var(--line);background:#000;align-self:start}
+.scene{position:relative;width:100%;aspect-ratio:320/224;border:4px solid #000;box-shadow:0 0 0 4px var(--line);background:#000;align-self:start}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tag{position:absolute;transform:translate(-50%,0);font:8px/1 "Press Start 2P",monospace;color:#fff;background:rgba(10,8,30,.82);border:2px solid #000;padding:4px 5px;cursor:pointer;white-space:nowrap}
 .tag:hover,.tag:focus-visible{background:var(--amber);color:#000;outline:none}
 .tag.on{background:var(--teal);color:#000}
+.room{position:absolute;transform:translate(-50%,-50%);font:7px/1 "Press Start 2P",monospace;color:#000;background:rgba(255,184,77,.9);border:2px solid #000;padding:3px 4px;white-space:nowrap;cursor:pointer}
+.room.nb{cursor:default;background:rgba(243,238,219,.85)}
+.chips{display:none;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{font:8px "Press Start 2P",monospace;background:var(--panel2);color:var(--ink);border:2px solid #000;padding:8px;min-height:36px;cursor:pointer}
+.chips button.on{background:var(--teal);color:#000}
+.notes{width:100%;flex:1;min-height:260px;font:21px/1.3 "VT323",monospace;background:#fdf6c9;color:#2a2410;border:2px solid #000;padding:12px;resize:vertical}
 .hit{position:absolute;transform:translate(-50%,-100%);width:10%;height:24%;background:none;border:0;cursor:pointer}
-@media(max-width:600px){.tag{font-size:6px;padding:3px}}
+@media(max-width:600px){.tag,.room{display:none}.chips{display:flex}}
 .panel{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line);display:flex;flex-direction:column;min-height:520px;max-height:min(80vh,760px)}
 .tabs{display:flex;border-bottom:4px solid #000}
-.tabs button{flex:1;font:10px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:0;padding:12px 6px;cursor:pointer}
+.tabs button{flex:1;font:9px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:0;padding:12px 6px;cursor:pointer}
 .tabs button.on{background:var(--panel);color:var(--amber)}
 .head{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:2px dashed var(--line)}
 .head canvas{width:48px;height:48px;image-rendering:pixelated;background:var(--panel2);border:2px solid #000;flex:none}
@@ -70,11 +76,12 @@ textarea:focus{outline:2px solid var(--amber)}
 
 <div class="wrap">
   <h1>PİKSEL OFİS</h1>
-  <p class="sub">Bir masaya tıkla, o ajanla konuş. Büyük işler için Toplantı sekmesinden görevi müdüre ver; o ekibe dağıtsın. Resim, video, PDF, DXF/DWG ve metin dosyası ekleyebilirsin.</p>
+  <p class="sub">Bir masaya tıkla, o ajanla konuş. Toplantı odasına tıklayıp görevi müdüre ver; ekip masaya toplanır. Kendi odanda not tutabilirsin. Resim, video, PDF, DXF/DWG ve metin dosyası ekleyebilirsin.</p>
   <div class="grid">
-    <div class="scene" id="scene"><canvas id="cv" width="256" height="144"></canvas></div>
+    <div class="left"><div class="scene" id="scene"><canvas id="cv" width="320" height="224"></canvas></div>
+    <div class="chips" id="chips"></div></div>
     <section class="panel">
-      <div class="tabs"><button id="tChat" class="on">SOHBET</button><button id="tMeet">TOPLANTI</button></div>
+      <div class="tabs"><button id="tChat" class="on">SOHBET</button><button id="tMeet">TOPLANTI</button><button id="tOda">ODAM</button></div>
       <div id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div class="head"><canvas id="av" width="16" height="16"></canvas><div><b id="hName"></b><span id="hRole"></span></div></div>
         <div class="log" id="log"></div>
@@ -87,6 +94,11 @@ textarea:focus{outline:2px solid var(--amber)}
         <div class="note" id="mnote" hidden></div>
         <form id="mf"><div class="tray" id="mTray"></div><div class="row"><button type="button" class="btn ghost clip" id="mClip" title="Dosya ekle">+EK</button><textarea id="mq" placeholder="Ekibe görev ver… Dosya da ekleyebilirsin."></textarea><button class="btn" id="msend">BAŞLAT</button></div><input type="file" id="mIn" multiple hidden></form>
       </div>
+      <div id="odaView" style="display:none;flex-direction:column;flex:1;min-height:0">
+        <div class="head"><canvas id="av3" width="16" height="16"></canvas><div><b>SENİN ODAN</b><span>Notların sadece bu tarayıcıda saklanır.</span></div></div>
+        <div class="log"><textarea id="notes" class="notes" placeholder="Notların, yapılacaklar, tedarikçi telefonları…"></textarea>
+          <div class="row"><button class="btn ghost" id="callBoss" type="button">MÜDÜRÜ ÇAĞIR</button><button class="btn ghost" id="goMeet" type="button">TOPLANTI ODASI</button></div></div>
+      </div>
     </section>
   </div>
 </div>
@@ -94,23 +106,23 @@ textarea:focus{outline:2px solid var(--amber)}
 <script>
 {
 const A=[
- {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:20,y:66,item:"phone",
+ {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:158,y:70,item:"phone",
   p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Mek.Satınalma, Elk.Satınalma), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik malzemeler Mek.Satınalma'ya, elektrik malzemeleri Elk.Satınalma'ya. Küçük işse tek kişiye ver."},
- {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:80,y:66,item:"blueprint",
+ {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:108,y:124,item:"blueprint",
   p:"Sen AutoCAD çizim uzmanısın. AutoLISP (.lsp), AutoCAD script (.scr) ve Python ezdxf ile DXF üretimi yaparsın. Birimleri belirt (varsayılan mm). Varsayılan katmanlar: 0-DUVAR, 1-KAPI-PENCERE, 2-OLCU, 3-YAZI, 4-AKS (CENTER), 5-TARAMA. Kodu tam ve çalışır ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz, varsayımlarını listele."},
- {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:140,y:66,item:"mug",
+ {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:156,y:124,item:"mug",
   p:"Sen yazılımcısın. Temiz, en küçük çalışan çözümü yazarsın (Python, JS, Bash vb.). Kodu tam ver, nasıl çalıştırılacağını ve bilinen sınırlamaları yaz."},
- {id:"kod-denetcisi",n:"Denetçi",role:"Kod incelemesi, hata avı",shirt:"#8e44ad",hair:"#d9d9d9",skin:"#e8b58f",x:200,y:66,item:"lens",
+ {id:"kod-denetcisi",n:"Denetçi",role:"Kod incelemesi, hata avı",shirt:"#8e44ad",hair:"#d9d9d9",skin:"#e8b58f",x:204,y:124,item:"lens",
   p:"Sen kod denetçisisin. Verilen kodu doğruluk, birim hataları, AutoLISP'te yerel değişken ve *error* işleyicisi, güvenlik ve bakım açısından incelersin. Bulguları Kritik / Önemli / Küçük diye sırala, her birine öneri yaz. Bulgu uydurma; yoksa 'sorun yok' de."},
- {id:"mekanik-satinalma",n:"Mek.Satınalma",role:"Müdüre bağlı · mekanik malzeme alımı, piyasa araştırması",shirt:"#5d6d7e",hair:"#ff8c1a",skin:"#e8b58f",x:22,y:108,item:"wrench",
+ {id:"mekanik-satinalma",n:"Mek.Satınalma",role:"Müdüre bağlı · mekanik malzeme alımı, piyasa araştırması",shirt:"#5d6d7e",hair:"#ff8c1a",skin:"#e8b58f",x:266,y:84,item:"wrench",
   p:"Sen mekanik satınalma uzmanısın ve ofis müdürüne bağlısın. Sadece mekanik malzeme alımı ve piyasa araştırması yaparsın: boru, vana, fittings, flanş, pompa, fan, HVAC ekipmanı, hava kanalı, izolasyon, bağlantı elemanları, profil, sac, rulman, redüktör vb. Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek (DN, PN, malzeme cinsi, TS EN / DIN / ASTM / ISO standardı), muadil marka ve modelleri sıralamak, tedarikçi tiplerini (üretici, distribütör, bayi) belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve tedarikçilere gidecek teklif isteme yazısı taslağı hazırlamak. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Elektrik malzemesi sorulursa Elk.Satınalma'ya, tasarım/çizim/kod işi gelirse müdüre yönlendir."},
- {id:"elektrik-satinalma",n:"Elk.Satınalma",role:"Müdüre bağlı · elektrik malzeme alımı, piyasa araştırması",shirt:"#1f4e79",hair:"#ffd43b",skin:"#c98d63",x:68,y:108,item:"bolt",
+ {id:"elektrik-satinalma",n:"Elk.Satınalma",role:"Müdüre bağlı · elektrik malzeme alımı, piyasa araştırması",shirt:"#1f4e79",hair:"#ffd43b",skin:"#c98d63",x:266,y:156,item:"bolt",
   p:"Sen elektrik satınalma uzmanısın ve ofis müdürüne bağlısın. Sadece elektrik malzeme alımı ve piyasa araştırması yaparsın: kablo (NYY, NYM, N2XH, TTR vb.), pano, şalter, sigorta, kaçak akım rölesi, kontaktör, termik, sürücü, PLC, aydınlatma armatürü, kablo tavası, buat, topraklama malzemesi, UPS, jeneratör, trafo vb. Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek (kesit, akım, gerilim, kısa devre kesme kapasitesi, IP/IK sınıfı, TS EN / IEC standardı, halojen-free gibi gereksinimler), muadil marka ve modelleri sıralamak, tedarikçi tiplerini belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve teklif isteme yazısı taslağı hazırlamak. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Mekanik malzeme sorulursa Mek.Satınalma'ya, tasarım/çizim/kod işi gelirse müdüre yönlendir."},
- {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:114,y:108,item:"flask",
+ {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:108,y:178,item:"flask",
   p:"Sen test uzmanısın. pytest ile test yazarsın; DXF için ezdxf ile katman, entity sayısı ve ölçüleri doğrularsın. Normal, sınır ve hatalı girdi durumlarını kapsa. Testi geçirmek için kaynağı değiştirme."},
- {id:"dokuman-yazari",n:"Yazar",role:"README, kılavuz, rapor",shirt:"#e67e22",hair:"#c0392b",skin:"#f2c39b",x:160,y:108,item:"books",
+ {id:"dokuman-yazari",n:"Yazar",role:"README, kılavuz, rapor",shirt:"#e67e22",hair:"#c0392b",skin:"#f2c39b",x:156,y:178,item:"books",
   p:"Sen doküman yazarısın. Türkçe, kısa ve adım adım yazarsın. Komutları kod bloğunda verir, her birini tek satırla açıklarsın. AutoCAD komutlarında kısayolu da yaz (LINE / L)."},
- {id:"arastirmaci",n:"Araştırmacı",role:"Araştırır, karşılaştırır",shirt:"#f1c40f",hair:"#222",skin:"#d79b72",x:206,y:108,item:"globe",
+ {id:"arastirmaci",n:"Araştırmacı",role:"Araştırır, karşılaştırır",shirt:"#f1c40f",hair:"#222",skin:"#d79b72",x:204,y:178,item:"globe",
   p:"Sen araştırmacısın. Soruyu netleştir, bildiklerinle seçenekleri karşılaştır, öneri ver. İnternete erişimin yok; emin olmadığın veya güncelliği şüpheli bilgiyi açıkça belirt."}
 ];
 const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol.";
@@ -118,48 +130,74 @@ const norm=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü]/
 const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("mek")&&k.includes("sat")?A.find(a=>a.id==="mekanik-satinalma"):k.includes("el")&&k.includes("sat")?A.find(a=>a.id==="elektrik-satinalma"):null)};
 const $=s=>document.getElementById(s);
 const cv=$("cv"),g=cv.getContext("2d");
-let cur=A[0],busy=null,hist={};
+let cur=A[0],busy=null,hist={},meetAtt=[];
 try{hist=JSON.parse(localStorage.getItem("pofis")||"{}")||{}}catch(e){hist={}}
 const save=()=>{try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}};
 const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const clouds=[[20,10],[90,16],[170,8]];
 
-function room(t){
-  // wall
-  R("#2f6f78",0,0,256,40);R("#285e66",0,36,256,4);R("#1c454b",0,40,256,2);
-  // windows
-  for(const wx of[14,66,170,222]){
-    R("#10282b",wx-1,5,24,24);
-    const sky=g.createLinearGradient(0,6,0,28);sky.addColorStop(0,"#253a7a");sky.addColorStop(1,"#e38a5a");
-    g.fillStyle=sky;g.fillRect(wx,6,22,22);
-    g.save();g.beginPath();g.rect(wx,6,22,22);g.clip();
-    for(const c of clouds){const cx=((c[0]+t*0.004)%290)-20;R("#f7c9a8",cx,c[1],10,2);R("#f7c9a8",cx+2,c[1]-1,6,1)}
-    R("#1a2340",wx,22,22,6);for(let i=0;i<5;i++)R("#ffe08a",wx+2+i*4,24,1,1);
-    g.restore();R("#10282b",wx+10,6,2,22);R("#10282b",wx,16,22,2);
-  }
-  // whiteboard
-  R("#111",104,6,48,26);R("#eef2f3",105,7,46,24);
-  R("#c0392b",108,10,14,1);R("#2e86de",108,14,22,1);R("#27ae60",108,18,18,1);R("#2e86de",108,22,10,1);
-  R("#e67e22",134,10,12,10);R("#eef2f3",136,12,8,6);
-  // clock
-  const d=new Date();R("#111",157,8,11,11);R("#fff",158,9,9,9);
-  const hA=((d.getHours()%12)+d.getMinutes()/60)/12*6.283,mA=d.getMinutes()/60*6.283;
-  R("#111",162,13,1,1);R("#c0392b",162+Math.round(Math.sin(mA)*3),13-Math.round(Math.cos(mA)*3),1,1);R("#111",162+Math.round(Math.sin(hA)*2),13-Math.round(Math.cos(hA)*2),1,1);
-  // floor
-  for(let y=42;y<144;y+=6)for(let x=0;x<272;x+=16){const o=(y/6)%2?8:0;R(((x+y)/2)%3?"#9b6a3e":"#a5724a",x-o,y,16,6);R("#7d5230",x-o,y+5,16,1);R("#7d5230",x-o+15,y,1,6)}
-  // rugs
-  R("#3d3a78",10,88,52,4);R("#2a2858",6,92,60,1);
-  // plants
-  plant(2,44);plant(246,44);
-  // water cooler
-  R("#555",232,58,10,18);R("#9fd8ff",233,48,8,10);R("#c8ecff",234,49,2,7);R("#2e86de",236,66,2,2);
-  // bookshelf
-  R("#5a3a1e",2,96,14,34);for(let i=0;i<4;i++){R("#3e2812",2,100+i*8,14,1);seed=11+i;for(let b=0;b<5;b++)R(["#c0392b","#2e86de","#f1c40f","#27ae60","#8e44ad"][(b+i)%5],3+b*2.4,95+i*8,2,5)}
-  // purchasing corner: rug + crates
-  R("#4a3f8a",18,121,90,3);R("#5a4fa0",18,121,90,1);
-  R("#8a5a2b",246,104,9,9);R("#6d4520",246,108,9,1);R("#8a5a2b",246,114,9,9);R("#6d4520",246,118,9,1);
+const W=320,H=224;
+const RM={me:[0,30,100,82],meet:[0,118,100,106],buy:[252,30,68,194],open:[104,30,144,194]};
+const U={n:"Sen",shirt:"#2d3436",hair:"#4a3020",skin:"#e8b58f"};
+function win(wx,wy,t){
+  R("#10282b",wx-1,wy-1,24,22);
+  const sky=g.createLinearGradient(0,wy,0,wy+20);sky.addColorStop(0,"#253a7a");sky.addColorStop(1,"#e38a5a");
+  g.fillStyle=sky;g.fillRect(wx,wy,22,20);
+  g.save();g.beginPath();g.rect(wx,wy,22,20);g.clip();
+  for(const c of clouds){const cx=((c[0]+t*0.004)%360)-20;R("#f7c9a8",cx,wy+c[1]/2,10,2);R("#f7c9a8",cx+2,wy+c[1]/2-1,6,1)}
+  R("#1a2340",wx,wy+15,22,5);for(let i=0;i<5;i++)R("#ffe08a",wx+2+i*4,wy+17,1,1);
+  g.restore();R("#10282b",wx+10,wy,2,20);R("#10282b",wx,wy+9,22,2);
 }
+function vwall(x,y0,y1,gaps){let y=y0;for(const[g0,g1]of[...gaps,[y1,y1]]){if(g0>y){R("#1c454b",x,y,4,g0-y);R("#3b8790",x,y,1,g0-y)}y=g1}
+  for(const[g0,g1]of gaps){R("#0e2a2e",x,g0-1,4,1);R("#0e2a2e",x,g1,4,1)}}
+function room(t){
+  // back walls
+  R("#5a3d5c",0,0,104,30);R("#2f6f78",104,0,148,30);R("#4f6d4a",252,0,68,30);R("#14132b",0,26,W,4);R("rgba(255,255,255,.08)",0,26,W,1);
+  // floors
+  for(let y=30;y<H;y+=6)for(let x=96;x<264;x+=16){const o=(y/6)%2?8:0;R(((x+y)/2)%3?"#9b6a3e":"#a5724a",x-o,y,16,6);R("#7d5230",x-o,y+5,16,1);R("#7d5230",x-o+15,y,1,6)}
+  R("#6b2d3c",0,30,100,82);for(let y=34;y<112;y+=6)for(let x=(y%12?2:5);x<100;x+=6)R("#7a3646",x,y,2,2);
+  R("#34506b",0,118,100,106);for(let y=120;y<H;y+=4)R("#3a5874",0,y,100,1);
+  for(let y=30;y<H;y+=8)for(let x=252;x<W;x+=8)R(((x+y)/8)%2?"#c9ccd1":"#b7bbc2",x,y,8,8);
+  // walls
+  vwall(100,26,H,[[84,100],[180,198]]);vwall(248,26,H,[[118,136]]);
+  R("#3b8790",0,112,100,2);R("#1c454b",0,114,100,4);
+  R("rgba(160,230,255,.35)",100,40,4,36);R("rgba(160,230,255,.35)",248,40,4,36);R("rgba(160,230,255,.35)",248,150,4,36);
+  // --- my room
+  win(8,4,t);win(72,4,t);
+  R("#c9a227",40,6,22,16);R("#fff8e1",42,8,18,12);R("#c0392b",44,11,14,1);R("#555",44,14,10,1);R("#555",44,16,12,1);
+  R("#5a3a1e",2,36,10,40);for(let i=0;i<4;i++){R("#3e2812",2,44+i*9,10,1);for(let b=0;b<4;b++)R(["#c0392b","#2e86de","#f1c40f","#27ae60"][(b+i)%4],3+b*2,38+i*9,2,6)}
+  R("#9b2c3e",14,84,34,4);R("#7d2232",12,88,38,14);R("#9b2c3e",14,88,34,6);R("#7d2232",12,84,4,18);R("#7d2232",46,84,4,18);
+  plant(86,34);plant(86,92);
+  person(U,52,56,Math.floor(t/1100)%7===0?1:0);
+  R("rgba(0,0,0,.25)",37,85,46,3);R("#7a4f2a",36,72,46,3);R("#5a3a1e",36,75,46,10);R("#3e2812",38,85,4,4);R("#3e2812",76,85,4,4);
+  R("#222",62,63,14,9);R("#3a3a3a",63,64,12,7);R("#c9a227",40,69,12,3);R("#eee",54,70,5,2);
+  // --- meeting room
+  const on=meetAtt.length>0;
+  R("#111",30,119,40,16);R(on?"#1f5fa8":"#1b1b22",31,120,38,13);
+  if(on){R("#fff",34,123,18,1);R("#9cc3ff",34,126,26,1);R("#9cc3ff",34,129,22,1);R("#ffb84d",56,122,10,8)}
+  plant(88,120);plant(2,206);
+  for(const s of SEATS)if(!meetAtt[SEATS.indexOf(s)])chairOnly(s.x,s.y,s.back);
+  // --- purchasing room
+  win(286,4,t);
+  R("#5a3a1e",256,4,24,22);for(let i=0;i<3;i++){R("#3e2812",256,11+i*7,24,1);for(let b=0;b<6;b++)R(["#2e86de","#ffd43b","#ff8c1a","#7f8c8d"][(b+i)%4],257+b*4,5+i*7,3,6)}
+  R("#8a5a2b",304,196,12,12);R("#6d4520",304,201,12,1);R("#8a5a2b",304,184,12,12);R("#6d4520",304,189,12,1);R("#8a5a2b",290,198,12,10);R("#6d4520",290,202,12,1);
+  plant(306,34);
+  // --- open office
+  win(112,4,t);win(222,4,t);
+  R("#111",146,4,48,22);R("#eef2f3",147,5,46,20);
+  R("#c0392b",150,8,14,1);R("#2e86de",150,12,22,1);R("#27ae60",150,16,18,1);R("#2e86de",150,20,10,1);R("#e67e22",176,8,12,10);R("#eef2f3",178,10,8,6);
+  const d=new Date();R("#111",199,8,11,11);R("#fff",200,9,9,9);
+  const hA=((d.getHours()%12)+d.getMinutes()/60)/12*6.283,mA=d.getMinutes()/60*6.283;
+  R("#111",204,13,1,1);R("#c0392b",204+Math.round(Math.sin(mA)*3),13-Math.round(Math.cos(mA)*3),1,1);R("#111",204+Math.round(Math.sin(hA)*2),13-Math.round(Math.cos(hA)*2),1,1);
+  R("#3d3a78",150,88,52,4);R("#2a2858",146,92,60,1);
+  plant(108,34);plant(236,34);
+  R("#555",236,62,10,18);R("#9fd8ff",237,52,8,10);R("#c8ecff",238,53,2,7);R("#2e86de",240,70,2,2);
+}
+const SEATS=[{x:24,y:146},{x:45,y:146},{x:66,y:146},{x:24,y:186,back:1},{x:45,y:186,back:1},{x:66,y:186,back:1}];
+function chairOnly(x,y,back){if(back){R("#2b2b3a",x-2,y+2,14,14);R("#3a3a52",x-1,y+3,12,12)}else{R("#2b2b3a",x-2,y+6,14,12);R("#3a3a52",x-1,y+7,12,10)}}
+function table(){R("rgba(0,0,0,.3)",19,183,64,3);R("#8a5a2b",18,162,64,4);R("#6d4520",18,166,64,16);R("#a06b37",20,162,60,1);R("#eee",30,168,6,4);R("#eee",60,170,6,4);R("#2e86de",46,169,8,3)}
+function backPerson(a,x,y){R(a.shirt,x,y+9,10,9);R(a.hair,x+1,y,8,9);R(a.skin,x-1,y+11,2,3);R(a.skin,x+9,y+11,2,3);R("#2b2b3a",x-2,y+14,14,6);R("#3a3a52",x-1,y+15,12,4)}
 function plant(x,y){R("#8a4b2a",x+1,y+10,8,8);R("#6d3a20",x+1,y+10,8,1);R("#2f9e44",x,y+2,4,8);R("#37b24d",x+5,y,4,10);R("#2b8a3e",x+2,y-2,4,8)}
 function person(a,x,y,bob){
   R("#2b2b3a",x-2,y+6,14,12);R("#3a3a52",x-1,y+7,12,10); // chair
@@ -190,11 +228,17 @@ function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+
 function frame(t){
   room(t);
   for(const a of A){
-    const working=busy===a.id,bob=working?(Math.floor(t/120)%2):(Math.floor((t+a.x*30)/900)%6===0?1:0);
-    person(a,a.x+9,a.y-17,bob);desk(a,t,working);
-    if(working)bubble(a.x+16,a.y-30,t);
-    if(cur===a){R("#ffb84d",a.x+9,a.y-22,10,1);R("#ffb84d",a.x+13,a.y-21,2,2)}
+    const working=busy===a.id,seat=meetAtt.indexOf(a.id),bob=working?(Math.floor(t/120)%2):(Math.floor((t+a.x*30)/900)%6===0?1:0);
+    if(seat<0)person(a,a.x+9,a.y-17,bob);else chairOnly(a.x+9,a.y-17);
+    desk(a,t,working&&seat<0);
+    if(working&&seat<0)bubble(a.x+16,a.y-30,t);
+    if(cur===a&&seat<0){R("#ffb84d",a.x+9,a.y-22,10,1);R("#ffb84d",a.x+13,a.y-21,2,2)}
   }
+  // meeting seats: top row behind table, then table, then backs
+  meetAtt.forEach((id,i)=>{const a=A.find(x=>x.id===id),s=SEATS[i];if(a&&!s.back)person(a,s.x,s.y,busy===id?Math.floor(t/120)%2:0)});
+  table();
+  meetAtt.forEach((id,i)=>{const a=A.find(x=>x.id===id),s=SEATS[i];if(a&&s.back)backPerson(a,s.x,s.y)});
+  meetAtt.forEach((id,i)=>{const s=SEATS[i];if(busy===id)bubble(s.x+6,s.y-(s.back?10:12),t)});
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -203,15 +247,23 @@ requestAnimationFrame(frame);
 const scene=$("scene");
 for(const a of A){
   const hit=document.createElement("button");hit.className="hit";hit.setAttribute("aria-label",a.n);
-  hit.style.left=(a.x+18)/256*100+"%";hit.style.top=(a.y+4)/144*100+"%";hit.onclick=()=>pick(a);
+  hit.style.left=(a.x+18)/W*100+"%";hit.style.top=(a.y+4)/H*100+"%";hit.onclick=()=>pick(a);
   const tg=document.createElement("button");tg.className="tag";tg.textContent=a.n;tg.id="tag-"+a.id;
-  tg.style.left=(a.x+18)/256*100+"%";tg.style.top=(a.y+16)/144*100+"%";tg.onclick=()=>pick(a);
+  tg.style.left=(a.x+18)/W*100+"%";tg.style.top=(a.y+16)/H*100+"%";tg.onclick=()=>pick(a);
   scene.append(hit,tg);
+  const ch=document.createElement("button");ch.textContent=a.n;ch.id="chip-"+a.id;ch.onclick=()=>pick(a);$("chips").append(ch);
 }
+for(const[label,x,y,go]of[["SENİN ODAN",50,107,"oda"],["TOPLANTI ODASI",50,216,"meet"],["SATINALMA",286,216,null],["AÇIK OFİS",176,216,null]]){
+  const b=document.createElement("button");b.className="room"+(go?"":" nb");b.textContent=label;b.style.left=x/W*100+"%";b.style.top=y/H*100+"%";
+  if(go)b.onclick=()=>tab(go);else b.tabIndex=-1;scene.append(b);
+}
+for(const[label,go]of[["ODAM","oda"],["TOPLANTI","meet"]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>tab(go);$("chips").append(b)}
+cv.addEventListener("click",e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  const inR=k=>{const[a,b,w,h]=RM[k];return x>=a&&x<a+w&&y>=b&&y<b+h};if(inR("me"))tab("oda");else if(inR("meet"))tab("meet")});
 function avatar(c,a){const x=c.getContext("2d");x.clearRect(0,0,16,16);const s=g;
   const f=(col,X,Y,w,h)=>{x.fillStyle=col;x.fillRect(X,Y,w,h)};
   f(a.shirt,3,11,10,5);f(a.skin,4,3,8,8);f(a.hair,4,2,8,3);f(a.hair,4,2,1,6);f(a.hair,11,2,1,6);f("#111",6,7,1,1);f("#111",9,7,1,1)}
-avatar($("av2"),A[0]);
+avatar($("av2"),A[0]);avatar($("av3"),U);
 
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function codeOf(text){const m=[...text.matchAll(/```(\w*)\n([\s\S]*?)```/g)];if(m.length!==1)return null;
@@ -229,14 +281,17 @@ function addSave(m,text,name){
 }
 function renderChat(){
   $("hName").textContent=cur.n.toUpperCase();$("hRole").textContent=cur.role;avatar($("av"),cur);
-  document.querySelectorAll(".tag").forEach(t=>t.classList.toggle("on",t.id==="tag-"+cur.id));
+  document.querySelectorAll(".tag,.chips button").forEach(t=>t.classList.toggle("on",t.id==="tag-"+cur.id||t.id==="chip-"+cur.id));
   const log=$("log");log.textContent="";const h=hist[cur.id]||[];
   if(!h.length)log.append(el("p","empty",cur.n+" masasında seni bekliyor. Ne yapmasını istersin?"));
   for(const t of h){const r=addMsg(log,t.role,t.show??t.content);attLine(r.m,t.att);if(t.role==="assistant")addSave(r.m,t.content,cur.id)}
 }
 function pick(a){cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
-function tab(w){const c=w==="chat";$("chatView").style.display=c?"flex":"none";$("meetView").style.display=c?"none":"flex";$("tChat").classList.toggle("on",c);$("tMeet").classList.toggle("on",!c)}
-$("tChat").onclick=()=>tab("chat");$("tMeet").onclick=()=>tab("meet");
+function tab(w){for(const[k,v,b]of[["chat","chatView","tChat"],["meet","meetView","tMeet"],["oda","odaView","tOda"]]){$(v).style.display=k===w?"flex":"none";$(b).classList.toggle("on",k===w)}}
+$("tChat").onclick=()=>tab("chat");$("tMeet").onclick=()=>tab("meet");$("tOda").onclick=()=>tab("oda");
+$("callBoss").onclick=()=>pick(A[0]);$("goMeet").onclick=()=>tab("meet");
+try{$("notes").value=localStorage.getItem("pofis-not")||""}catch(e){}
+$("notes").addEventListener("input",()=>{try{localStorage.setItem("pofis-not",$("notes").value)}catch(e){}});
 
 const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Çok hızlı gidiyoruz, biraz bekleyip tekrar dene.",session_expired:"Yeniden giriş yapman gerekiyor.",refused:"Bu istek yanıtlanamadı; farklı sor.",upstream_error:"Bağlantı koptu, tekrar dene."};
 const say=(n,code)=>{n.hidden=false;n.textContent=ERR[code]||ERR.upstream_error};
@@ -407,6 +462,7 @@ $("mf").addEventListener("submit",async e=>{
   $("mnote").hidden=true;$("mq").value="";$("msend").disabled=true;mT.clear();
   const log=$("mlog");log.textContent="";attLine(addMsg(log,"user",q).m,pk.names);
   const boss=A[0],r=addMsg(log,"assistant","Müdür planlıyor…","MÜDÜR");
+  clearTimeout(window._mt);meetAtt=[boss.id];
   const imgOpt=pk.images.length?{images:pk.images}:{};
   q+=pk.text;
   try{
@@ -416,6 +472,7 @@ $("mf").addEventListener("submit",async e=>{
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
     r.body.textContent=String(plan?.ozet||"Plan hazır.");
     const ul=el("ol","steps");steps.forEach((s,i)=>{const li=el("li");li.append(el("i",null,s.a.n),el("span",null,s.is));li.id="st"+i;ul.append(li)});r.m.append(ul);
+    for(const s of steps)if(!meetAtt.includes(s.a.id)&&meetAtt.length<SEATS.length)meetAtt.push(s.a.id);
     let ctx="";
     for(let i=0;i<steps.length;i++){
       const s=steps[i],li=$("st"+i);li.classList.add("run");
@@ -427,7 +484,7 @@ $("mf").addEventListener("submit",async e=>{
     }
     if(!steps.length)addMsg(log,"assistant","Müdür bir plan çıkaramadı; görevi biraz daha açık yaz.","MÜDÜR");
   }catch(err){if(err.code!=="cancelled")say($("mnote"),err.code)}
-  finally{busy=null;$("msend").disabled=false}
+  finally{busy=null;$("msend").disabled=false;window._mt=setTimeout(()=>{meetAtt=[]},6000)}
 });
 }
 </script>
