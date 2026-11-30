@@ -44,7 +44,9 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .msg.u{align-self:flex-end;background:#3b3577}
 .msg.a{align-self:flex-start;background:#26244f}
 .msg .who{display:block;font:8px "Press Start 2P",monospace;color:var(--amber);margin-bottom:6px}
-.msg .save{font:8px "Press Start 2P",monospace;margin-top:8px;background:none;color:var(--teal);border:2px solid var(--teal);padding:4px 6px;cursor:pointer}
+.exp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.exp .st{font-size:17px;color:var(--dim)}
+.msg .save{font:8px "Press Start 2P",monospace;min-height:30px;background:none;color:var(--teal);border:2px solid var(--teal);padding:4px 6px;cursor:pointer}
 .empty{color:var(--dim);margin:auto;text-align:center;max-width:30ch}
 form{display:flex;flex-direction:column;gap:8px;padding:12px;border-top:4px solid #000;position:relative}
 form.drag::after{content:"BIRAK";position:absolute;inset:0;display:grid;place-items:center;background:rgba(63,208,192,.85);color:#000;font:12px "Press Start 2P",monospace}
@@ -103,6 +105,7 @@ textarea:focus{outline:2px solid var(--amber)}
   </div>
 </div>
 
+<script src="cikti.js"></script>
 <script>
 {
 const A=[
@@ -125,7 +128,7 @@ const A=[
  {id:"arastirmaci",n:"Araştırmacı",role:"Araştırır, karşılaştırır",shirt:"#f1c40f",hair:"#222",skin:"#d79b72",x:204,y:178,item:"globe",
   p:"Sen araştırmacısın. Soruyu netleştir, bildiklerinle seçenekleri karşılaştır, öneri ver. İnternete erişimin yok; emin olmadığın veya güncelliği şüpheli bilgiyi açıkça belirt."}
 ];
-const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol.";
+const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol. Cevabının altında WORD, EXCEL, PDF ve DXF indirme butonları var; kullanıcı dosya isterse \"oluşturamam\" deme. Tablo gereken her şeyi (malzeme listesi, karşılaştırma, metraj, fiyat) markdown tablosu olarak yaz ki Excel/Word/PDF'e düzgün aktarılsın. Başlıklar için # kullan. Çizim isteğinde ölçüleri ve koordinatları net yaz (varsayılan mm) ki DXF'e dönüştürülebilsin.";
 const norm=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü]/g,"");
 const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("mek")&&k.includes("sat")?A.find(a=>a.id==="mekanik-satinalma"):k.includes("el")&&k.includes("sat")?A.find(a=>a.id==="elektrik-satinalma"):null)};
 const $=s=>document.getElementById(s);
@@ -266,18 +269,42 @@ function avatar(c,a){const x=c.getContext("2d");x.clearRect(0,0,16,16);const s=g
 avatar($("av2"),A[0]);avatar($("av3"),U);
 
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function codeOf(text){const m=[...text.matchAll(/```(\w*)\n([\s\S]*?)```/g)];if(m.length!==1)return null;
-  const ext={lisp:"lsp",autolisp:"lsp",lsp:"lsp",python:"py",py:"py",scr:"scr",bash:"sh",sh:"sh",js:"js",javascript:"js",json:"json",markdown:"md",md:"md"}[m[0][1].toLowerCase()]||"txt";return{code:m[0][2],ext}}
 let downloads=null;
 function addMsg(log,role,text,who){
   const m=el("div","msg "+(role==="user"?"u":"a"));if(who)m.append(el("span","who",who));
   const body=el("div",null,text);m.append(body);log.append(m);log.scrollTop=log.scrollHeight;
   return {m,body};
 }
+const slug=s=>String(s).toLocaleLowerCase("tr").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"cikti";
+const stamp=()=>new Date().toISOString().slice(0,10);
+const titleOf=(text,who)=>{const h=Cikti.parse(text).find(b=>b.t==="h");return h?Cikti.plain(h.s).slice(0,80):who+" çıktısı"};
+const DXF_PROMPT='Aşağıdaki metindeki çizimi/planı DXF\'e çevrilecek JSON\'a dönüştür. Koordinatlar sayısal, Y yukarı. Metinde koordinat yoksa verilen ölçülerden makul bir yerleşim kur (orijin 0,0 sol alt). Sadece JSON dön:\n{"birim":"mm","katmanlar":[{"ad":"0-DUVAR","renk":7},{"ad":"1-KAPI-PENCERE","renk":2},{"ad":"2-OLCU","renk":3},{"ad":"3-YAZI","renk":4},{"ad":"4-AKS","renk":1,"cizgi":"CENTER"}],"nesneler":[{"tip":"cizgi","katman":"0-DUVAR","p1":[0,0],"p2":[5000,0]},{"tip":"polyline","katman":"0-DUVAR","noktalar":[[0,0],[5000,0],[5000,4000]],"kapali":true},{"tip":"daire","katman":"0-DUVAR","merkez":[100,100],"r":50},{"tip":"yay","katman":"1-KAPI-PENCERE","merkez":[0,0],"r":900,"a1":0,"a2":90},{"tip":"yazi","katman":"3-YAZI","p":[2000,2000],"h":200,"metin":"SALON"},{"tip":"olcu","katman":"2-OLCU","p1":[0,0],"p2":[5000,0],"ofset":-600}]}\nrenk AutoCAD renk numarasıdır (1 kırmızı, 2 sarı, 3 yeşil, 4 cyan, 5 mavi, 6 magenta, 7 beyaz). Duvar kalınlığı varsa iç ve dış hatları ayrı çiz, kapı açılışlarını yay ile göster, ana ölçüleri olcu ile ver.\n\nMETİN:\n';
+const XLS_PROMPT='Aşağıdaki metindeki bilgileri Excel tablosuna dönüştür. İlk satır başlık olsun, sayıları sayı olarak yaz (binlik ayırıcı yok, ondalık nokta). Mantıklı ise birden fazla sayfa kullan. Sadece JSON dön: {"sayfalar":[{"ad":"Sayfa adı","satirlar":[["Başlık1","Başlık2"],["değer",12.5]]}]}\n\nMETİN:\n';
+async function giveFile(name,data,st){
+  if(!downloads){st.textContent="indirme bu görünümde yok";return}
+  try{await downloads.save({filename:name,data});st.textContent="indirildi: "+name}
+  catch(e){st.textContent=e.code==="declined"?"vazgeçildi":e.code==="rate_limited"?"bir indirme zaten açık, bekle":"indirilemedi ("+(e.code||"hata")+")"}
+}
 function addSave(m,text,name){
-  if(!downloads)return;const b=el("button","save","KAYDET");
-  b.onclick=async()=>{const c=codeOf(text);try{await downloads.save({filename:c?name+"."+c.ext:name+".md",data:c?c.code:text})}catch(e){b.textContent="KAYDEDİLMEDİ"}};
-  m.append(b);
+  if(m.querySelector(".exp"))return;
+  const bar=el("div","exp"),st=el("span","st"),base=slug(name)+"-"+stamp(),title=titleOf(text,name);
+  const mk=(lbl,fn,tip)=>{const b=el("button","save",lbl);b.type="button";b.title=tip;b.onclick=async()=>{bar.querySelectorAll("button").forEach(x=>x.disabled=true);st.textContent="hazırlanıyor…";try{await fn()}catch(e){st.textContent=e.code==="not_granted"?"Claude izni yok":e.message||e.code||"hata"}finally{bar.querySelectorAll("button").forEach(x=>x.disabled=false)}};bar.append(b)};
+  mk("WORD",()=>giveFile(base+".docx",Cikti.docx(text,title),st),"Word belgesi (.docx)");
+  mk("PDF",async()=>giveFile(base+".pdf",await Cikti.pdf(text,title),st),"PDF belgesi");
+  mk("EXCEL",async()=>{
+    let sheets=Cikti.tablesOf(text).map((t,i)=>({ad:"Tablo "+(i+1),satirlar:t.rows}));
+    if(!sheets.length){if(!sample)throw new Error("tablo yok");st.textContent="tablo çıkarılıyor…";const j=await sample.json(XLS_PROMPT+text.slice(0,60000),{modelTier:"quick",cache:false});sheets=(j?.sayfalar||[]).filter(x=>Array.isArray(x?.satirlar)&&x.satirlar.length)}
+    if(!sheets.length)throw new Error("Bu cevapta tabloya dönecek veri yok");
+    await giveFile(base+".xlsx",Cikti.xlsx(sheets),st)},"Excel tablosu (.xlsx)");
+  mk("DXF",async()=>{
+    const raw=Cikti.codeBlocks(text).find(c=>c.ext==="dxf"&&/SECTION/.test(c.s));let d;
+    if(raw)d={text:raw.s,count:1};else{if(!sample)throw new Error("Claude yok");st.textContent="çizim DXF'e çevriliyor…";busy=busy||"cizim-uzmani";
+      try{const spec=await sample.json(DXF_PROMPT+text.slice(0,60000),{cache:false});d=Cikti.dxf(spec)}finally{if(busy==="cizim-uzmani")busy=null}}
+    if(!d.count)throw new Error("Bu cevapta çizilecek geometri bulunamadı");
+    await giveFile(base+"-dxf.zip",Cikti.zip([{name:base+".dxf",data:d.text}]),st)},"AutoCAD DXF (zip içinde)");
+  const codes=Cikti.codeBlocks(text).filter(c=>c.ext!=="dxf");
+  if(codes.length)mk("KOD",()=>giveFile(base+"-kod.zip",Cikti.zip(codes.map((c,i)=>({name:base+(codes.length>1?"-"+(i+1):"")+"."+c.ext,data:c.s}))),st),"Kod dosyaları (.lsp/.scr/.py, zip içinde)");
+  bar.append(st);m.append(bar);
 }
 function renderChat(){
   $("hName").textContent=cur.n.toUpperCase();$("hRole").textContent=cur.role;avatar($("av"),cur);
@@ -343,14 +370,14 @@ function parseDxf(src){
     const c=+L[i].trim(),v=L[i+1].trim();
     if(c===0){
       if(v==="SECTION"){sec="?";continue}if(v==="ENDSEC"){sec="";e=null;continue}
-      if(sec==="ENTITIES"){e={t:v,pts:[]};ents.push(e)}else if(sec==="TABLES"&&v==="LAYER"){e={t:"LAYER"}}else e=null;continue}
+      if(sec==="ENTITIES"){const lp=ents[ents.length-1];if(v==="VERTEX"&&lp&&lp.t==="POLYLINE"){if(!lp.hv){lp.pts.length=0;lp.hv=1}e={t:"V",pts:lp.pts}}else if(v==="SEQEND"){e=null}else{e={t:v,pts:[]};ents.push(e)}}else if(sec==="TABLES"&&v==="LAYER"){e={t:"LAYER"}}else e=null;continue}
     if(c===2&&sec==="?"){sec=v;continue}
     if(sec==="HEADER"){if(c===9)hv=v;else if(hv==="$INSUNITS"&&c===70)hdr.u=+v;else if(hv==="$ACADVER"&&c===1)hdr.ver=v;continue}
     if(!e)continue;
     if(e.t==="LAYER"&&c===2){layers.add(v);continue}
-    if(c===8)e.l=v;else if(c===10)e.pts.push([+v,0]);else if(c===20&&e.pts.length)e.pts[e.pts.length-1][1]=+v;
+    if(c===8){if(e.t!=="V")e.l=v}else if(c===10)e.pts.push([+v,0]);else if(c===20&&e.pts.length)e.pts[e.pts.length-1][1]=+v;
     else if(c===11)e.p2=[+v,0];else if(c===21&&e.p2)e.p2[1]=+v;else if(c===40)e.r=+v;else if(c===50)e.a1=+v;else if(c===51)e.a2=+v;
-    else if(c===70)e.f=+v;else if((c===1||c===3)&&/TEXT/.test(e.t))e.s=(e.s||"")+v;
+    else if(c===70){if(e.t!=="V")e.f=+v}else if((c===1||c===3)&&/TEXT/.test(e.t))e.s=(e.s||"")+v.replace(/\\U\+([0-9A-Fa-f]{4})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
   }
   return{ents,layers:[...layers],hdr};
 }
@@ -375,7 +402,7 @@ async function doDxf(file,it){
   x.lineWidth=2.5;
   for(const e of ents){x.strokeStyle=x.fillStyle=col(e.l);x.beginPath();
     if(e.t==="LINE"&&e.pts[0]&&e.p2){x.moveTo(...P(...e.pts[0]));x.lineTo(...P(...e.p2))}
-    else if((e.t==="LWPOLYLINE")&&e.pts.length){e.pts.forEach((p,i)=>x[i?"lineTo":"moveTo"](...P(...p)));if(e.f&1)x.closePath()}
+    else if((e.t==="LWPOLYLINE"||e.t==="POLYLINE")&&e.pts.length){e.pts.forEach((p,i)=>x[i?"lineTo":"moveTo"](...P(...p)));if(e.f&1)x.closePath()}
     else if(e.t==="CIRCLE"&&e.pts[0]){const[cx,cy]=P(...e.pts[0]);x.arc(cx,cy,e.r*sc,0,7)}
     else if(e.t==="ARC"&&e.pts[0]){const[cx,cy]=P(...e.pts[0]);x.arc(cx,cy,e.r*sc,-e.a1*Math.PI/180,-e.a2*Math.PI/180,true)}
     else if(/TEXT/.test(e.t)&&e.pts[0]&&e.s){const[tx,ty]=P(...e.pts[0]);x.font=Math.max(10,Math.min(40,(e.r||2.5)*sc))+"px sans-serif";x.fillText(e.s.replace(/\\P/g," ").slice(0,60),tx,ty);continue}
@@ -438,7 +465,7 @@ async function ask(a,turns,onText,images){
   try{return (await sample([{role:"user",content:a.p+COMMON},...turns],opt)).text}
   finally{busy=null}
 }
-const attLine=(m,names)=>{if(names)m.append(el("span","att","EK: "+names))};
+function attLine(m,names){if(names)m.append(el("span","att","EK: "+names))}
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();let q=$("q").value.trim();if(!sample||busy)return;
   if(fT.busy()){say($("note"),"");$("note").textContent="Ekler hâlâ işleniyor, birazdan tekrar bas.";return}
@@ -483,6 +510,8 @@ $("mf").addEventListener("submit",async e=>{
       const h=hist[s.a.id]=(hist[s.a.id]||[]).slice(-16);h.push({role:"user",content:"[Toplantı] "+s.is},{role:"assistant",content:text});save();
     }
     if(!steps.length)addMsg(log,"assistant","Müdür bir plan çıkaramadı; görevi biraz daha açık yaz.","MÜDÜR");
+    else{const fin=addMsg(log,"assistant","Toplantı bitti. Tüm ekibin çıktısını tek dosya olarak indirebilirsin.","TOPLANTI RAPORU");
+      addSave(fin.m,"# Toplantı Raporu\n\n**Görev:** "+q.split("\n\n[EKLER]")[0]+"\n\n**Hedef:** "+String(plan?.ozet||"")+ctx.replace(/\n### /g,"\n## "),"toplanti")}
   }catch(err){if(err.code!=="cancelled")say($("mnote"),err.code)}
   finally{busy=null;$("msend").disabled=false;window._mt=setTimeout(()=>{meetAtt=[]},6000)}
 });

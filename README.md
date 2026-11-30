@@ -31,6 +31,9 @@ kod-denetcisi son değişiklikleri incelesin
 Ajan adı vermezseniz Claude, işe en uygun ajanı açıklamalarına bakarak kendisi seçer.
 Mevcut ajanları görmek için `/agents` komutunu kullanın.
 
+## Piksel ofis çıktıları
+`ofis/` arayüzünde her cevabın altında **WORD** (.docx), **PDF**, **EXCEL** (.xlsx), **DXF** (zip içinde) ve **KOD** (zip) butonları vardır. Dosyalar tarayıcıda üretilir (`ofis/cikti.js`). DXF çıktısı AutoCAD R12 formatındadır; katmanlar ve renkler korunur.
+
 ## Yeni ajan eklemek
 `.claude/agents/` altına yeni bir `.md` dosyası ekleyin:
 

@@ -1,0 +1,238 @@
+// Piksel Ofis — çıktı üretici: Word (.docx), Excel (.xlsx), PDF, DXF (zip içinde), kod (zip).
+// Harici kütüphane yok; hepsi tarayıcıda üretilir.
+window.Cikti = (() => {
+  const enc = new TextEncoder();
+  const u8 = s => typeof s === "string" ? enc.encode(s) : s;
+  const xe = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+
+  // ---------- ZIP (store, sıkıştırmasız) ----------
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(files) {
+    const parts = [], cen = []; let off = 0;
+    const d = new Date(), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    for (const f of files) {
+      const name = u8(f.name), data = u8(f.data), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+      h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+      c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + data.length;
+    }
+    const csize = cen.reduce((n, p) => n + p.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(e.buffer)]);
+  }
+
+  // ---------- Markdown → bloklar ----------
+  const isRow = l => /^\s*\|.*\|\s*$/.test(l);
+  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  function parse(md) {
+    const L = String(md).replace(/\r/g, "").split("\n"), out = []; let para = [];
+    const flush = () => { if (para.length) { out.push({ t: "p", s: para.join(" ") }); para = []; } };
+    for (let i = 0; i < L.length; i++) {
+      const l = L[i];
+      let m;
+      if ((m = l.match(/^\s*```(\w*)/))) { flush(); const lang = m[1], buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); out.push({ t: "code", lang, s: buf.join("\n") }); continue; }
+      if (isRow(l)) { flush(); const rows = []; while (i < L.length && isRow(L[i])) { const c = cells(L[i]); if (!c.every(x => /^:?-{2,}:?$/.test(x))) rows.push(c); i++; } i--; out.push({ t: "table", rows }); continue; }
+      if ((m = l.match(/^(#{1,6})\s+(.*)/))) { flush(); out.push({ t: "h", lv: m[1].length, s: m[2] }); continue; }
+      if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(l)) { flush(); out.push({ t: "hr" }); continue; }
+      if ((m = l.match(/^(\s*)([-*•]|\d+[.)])\s+(.*)/))) { flush(); out.push({ t: "li", num: /\d/.test(m[2]) ? m[2] : null, lv: Math.min(3, Math.floor(m[1].length / 2)), s: m[3] }); continue; }
+      if (!l.trim()) { flush(); continue; }
+      para.push(l.trim());
+    }
+    flush(); return out;
+  }
+  // **kalın** parçaları
+  const runs = s => String(s).replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)").split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(p => /^\*\*.*\*\*$/.test(p) ? { b: 1, s: p.slice(2, -2) } : { s: p.replace(/(^|\W)[*_]([^*_]+)[*_](?=\W|$)/g, "$1$2") });
+  const plain = s => runs(s).map(r => r.s).join("");
+
+  // ---------- Word ----------
+  function docx(md, title) {
+    const B = parse(md);
+    const r = (s, o = {}) => runs(s).map(x => `<w:r><w:rPr>${o.font ? `<w:rFonts w:ascii="${o.font}" w:hAnsi="${o.font}" w:cs="${o.font}"/>` : ""}${x.b || o.b ? "<w:b/>" : ""}${o.color ? `<w:color w:val="${o.color}"/>` : ""}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ""}</w:rPr><w:t xml:space="preserve">${xe(x.s)}</w:t></w:r>`).join("");
+    const p = (inner, pPr = "") => `<w:p><w:pPr>${pPr}</w:pPr>${inner}</w:p>`;
+    const bd = `<w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(k => `<w:${k} w:val="single" w:sz="4" w:color="999999"/>`).join("")}</w:tblBorders>`;
+    let body = p(r(title, { b: 1, sz: 36, color: "1F1D42" }), '<w:spacing w:after="120"/>') + p(r(new Date().toLocaleDateString("tr-TR"), { sz: 18, color: "777777" }), '<w:spacing w:after="240"/>');
+    for (const b of B) {
+      if (b.t === "h") body += p(r(b.s, { b: 1, sz: [0, 32, 28, 24, 22, 22, 22][b.lv], color: "1F4E79" }), '<w:keepNext/><w:spacing w:before="240" w:after="80"/>');
+      else if (b.t === "p") body += p(r(b.s), '<w:spacing w:after="120"/>');
+      else if (b.t === "li") body += p(r((b.num || "•") + "\t") + r(b.s), `<w:tabs><w:tab w:val="left" w:pos="${560 + b.lv * 360}"/></w:tabs><w:ind w:left="${560 + b.lv * 360}" w:hanging="300"/><w:spacing w:after="60"/>`);
+      else if (b.t === "hr") body += p("", '<w:pBdr><w:bottom w:val="single" w:sz="6" w:color="999999"/></w:pBdr>');
+      else if (b.t === "code") body += b.s.split("\n").map(l => p(r(l || " ", { font: "Consolas", sz: 18 }), '<w:shd w:val="clear" w:fill="F2F2F2"/><w:spacing w:after="0"/>')).join("") + p("");
+      else if (b.t === "table") {
+        const n = Math.max(...b.rows.map(x => x.length));
+        body += `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${bd}<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${"<w:gridCol/>".repeat(n)}</w:tblGrid>` +
+          b.rows.map((row, i) => `<w:tr>${i === 0 ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${Array.from({ length: n }, (_, j) => `<w:tc><w:tcPr>${i === 0 ? '<w:shd w:val="clear" w:fill="DCE6F1"/>' : ""}</w:tcPr>${p(r(row[j] || "", { b: i === 0, sz: 20 }), '<w:spacing w:after="0"/>')}</w:tc>`).join("")}</w:tr>`).join("") + "</w:tbl>" + p("");
+      }
+    }
+    const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>`;
+    return zip([
+      { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>` },
+      { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>` },
+      { name: "word/_rels/document.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: "word/document.xml", data: doc },
+      { name: "word/styles.xml", data: styles }
+    ]);
+  }
+
+  // ---------- Excel ----------
+  const tablesOf = md => parse(md).filter(b => b.t === "table" && b.rows.length > 1);
+  const num = v => { const s = String(v).trim().replace(/\s?(TL|₺|USD|EUR|\$|€|%|adet|m|mm|kg)$/i, ""); if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) return +s.replace(/\./g, "").replace(",", "."); if (/^-?\d+(,\d+)?$/.test(s)) return +s.replace(",", "."); if (/^-?\d+\.\d+$/.test(s)) return +s; return null; };
+  const colName = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  function xlsx(sheets) {
+    const used = new Set();
+    sheets = sheets.map((sh, i) => { let n = String(sh.ad || "Sayfa" + (i + 1)).replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31).trim() || "Sayfa" + (i + 1); while (used.has(n.toLowerCase())) n = n.slice(0, 28) + "_" + i; used.add(n.toLowerCase()); return { ad: n, rows: sh.satirlar || [] }; });
+    const sheetXml = sh => {
+      const n = Math.max(1, ...sh.rows.map(r => r.length)), w = Array.from({ length: n }, (_, j) => Math.min(60, Math.max(8, ...sh.rows.map(r => String(r[j] ?? "").length + 2))));
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x, j) => `<col min="${j + 1}" max="${j + 1}" width="${x}" customWidth="1"/>`).join("")}</cols><sheetData>` +
+        sh.rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => { const ref = colName(j) + (i + 1), nv = i ? num(plain(v ?? "")) : null; return nv !== null && isFinite(nv) ? `<c r="${ref}"${i ? "" : ' s="1"'}><v>${nv}</v></c>` : `<c r="${ref}" t="inlineStr"${i ? "" : ' s="1"'}><is><t xml:space="preserve">${xe(plain(v ?? ""))}</t></is></c>`; }).join("")}</row>`).join("") +
+        `</sheetData>${sh.rows.length > 1 ? `<autoFilter ref="A1:${colName(n - 1)}${sh.rows.length}"/>` : ""}</worksheet>`;
+    };
+    const files = [
+      { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
+      { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.ad)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>${sheets.map((s, i) => s.rows.length > 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.ad.replace(/'/g, "''"))}'!$A$1:$${colName(Math.max(1, ...s.rows.map(r => r.length)) - 1)}$${s.rows.length}</definedName></definedNames>` : "").join("").replace(/<\/definedNames><definedNames>/g, "")}</workbook>` },
+      { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+      ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s) }))
+    ];
+    return zip(files);
+  }
+
+  // ---------- PDF (sayfalar tuvalde çizilir, JPEG olarak gömülür; Türkçe karakterler korunur) ----------
+  async function pdf(md, title) {
+    const B = parse(md), PW = 1240, PH = 1754, M = 100, CW = PW - 2 * M, pages = [];
+    let c, x, y;
+    const SANS = "Arial, Helvetica, sans-serif", MONO = "Consolas, 'Courier New', monospace";
+    const newPage = () => { c = document.createElement("canvas"); c.width = PW; c.height = PH; x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, PW, PH); x.textBaseline = "top"; pages.push(c); y = M; };
+    const need = h => { if (y + h > PH - M) newPage(); };
+    const font = (sz, b, mono) => { x.font = `${b ? "bold " : ""}${sz}px ${mono ? MONO : SANS}`; };
+    // satırlara böl (kalın parçalarla)
+    const wrap = (s, sz, maxW, bAll) => {
+      const words = []; for (const r of runs(s)) for (const w of r.s.split(/(\s+)/)) if (w) words.push({ w, b: r.b || bAll });
+      const lines = [[]]; let lw = 0;
+      for (const t of words) { font(sz, t.b); const ww = x.measureText(t.w).width; if (lw + ww > maxW && lines[lines.length - 1].length && t.w.trim()) { lines.push([]); lw = 0; } if (!lines[lines.length - 1].length && !t.w.trim()) continue; lines[lines.length - 1].push(t); lw += ww; }
+      return lines;
+    };
+    const drawLines = (lines, sz, x0, lh, color = "#1a1a1a") => { for (const ln of lines) { need(lh); let xx = x0; for (const t of ln) { font(sz, t.b); x.fillStyle = color; x.fillText(t.w, xx, y); xx += x.measureText(t.w).width; } y += lh; } };
+    newPage();
+    font(44, 1); x.fillStyle = "#1F1D42"; drawLines(wrap(title, 44, CW, 1), 44, M, 54, "#1F1D42");
+    font(22); x.fillStyle = "#777"; x.fillText(new Date().toLocaleDateString("tr-TR") + " · Piksel Ofis", M, y + 4); y += 44;
+    x.fillStyle = "#1F4E79"; x.fillRect(M, y, CW, 3); y += 28;
+    for (const b of B) {
+      if (b.t === "h") { const sz = [0, 36, 31, 27, 25, 25, 25][b.lv]; y += 14; need(sz * 2.4); drawLines(wrap(b.s, sz, CW, 1), sz, M, sz * 1.3, "#1F4E79"); y += 8; }
+      else if (b.t === "p") { drawLines(wrap(b.s, 24, CW), 24, M, 34); y += 14; }
+      else if (b.t === "li") { const ind = M + 30 + b.lv * 30; need(34); font(24, !!b.num); x.fillStyle = "#1a1a1a"; x.fillText(b.num || "•", ind - 26, y); drawLines(wrap(b.s, 24, CW - (ind - M) - 10), 24, ind + 8, 34); y += 4; }
+      else if (b.t === "hr") { need(20); x.fillStyle = "#bbb"; x.fillRect(M, y + 8, CW, 2); y += 24; }
+      else if (b.t === "code") {
+        font(19, 0, 1); const lines = []; for (const raw of b.s.split("\n")) { let l = raw.replace(/\t/g, "  "); while (x.measureText(l).width > CW - 30) { let k = l.length; while (k > 1 && x.measureText(l.slice(0, k)).width > CW - 30) k--; lines.push(l.slice(0, k)); l = l.slice(k); } lines.push(l); }
+        y += 4; for (const l of lines) { need(26); x.fillStyle = "#f2f2f2"; x.fillRect(M, y, CW, 26); font(19, 0, 1); x.fillStyle = "#222"; x.fillText(l, M + 15, y + 3); y += 26; } y += 18;
+      } else if (b.t === "table") {
+        const n = Math.max(...b.rows.map(r => r.length)), sz = n > 6 ? 17 : 20, lh = sz * 1.35, pad = 8;
+        font(sz); const want = Array.from({ length: n }, (_, j) => Math.max(...b.rows.map((r, i) => { font(sz, !i); return x.measureText(plain(r[j] || "")).width; })) + 2 * pad);
+        const minW = Array.from({ length: n }, (_, j) => Math.min(CW / 3, Math.max(40, ...b.rows.map((r, i) => { font(sz, !i); return Math.max(0, ...plain(r[j] || "").split(/\s+/).map(w => x.measureText(w).width)); })) + 2 * pad));
+        const minT = minW.reduce((a, v) => a + v, 0), extra = want.map((v, j) => Math.max(0, v - minW[j])), exT = extra.reduce((a, v) => a + v, 0) || 1;
+        const ws = minT >= CW ? minW.map(v => v * CW / minT) : minW.map((v, j) => v + extra[j] / exT * Math.min(CW - minT, exT));
+        const norm = CW / ws.reduce((a, v) => a + v, 0); for (let j = 0; j < n; j++) ws[j] *= norm;
+        const drawRow = (r, head) => {
+          const wr = ws.map((w, j) => wrap(r[j] || "", sz, w - 2 * pad, head)), h = Math.max(1, ...wr.map(l => l.length)) * lh + 2 * pad;
+          need(h); let xx = M;
+          if (head) { x.fillStyle = "#DCE6F1"; x.fillRect(M, y, CW, h); }
+          for (let j = 0; j < n; j++) { let yy = y + pad; for (const ln of wr[j]) { let tx = xx + pad; for (const t of ln) { font(sz, t.b); x.fillStyle = "#1a1a1a"; x.fillText(t.w, tx, yy); tx += x.measureText(t.w).width; } yy += lh; } x.strokeStyle = "#999"; x.lineWidth = 1; x.strokeRect(xx + .5, y + .5, ws[j], h); xx += ws[j]; }
+          y += h;
+        };
+        b.rows.forEach((r, i) => { if (i && y + lh * 2 + 16 > PH - M) { newPage(); drawRow(b.rows[0], 1); } drawRow(r, !i); });
+        y += 20;
+      }
+    }
+    pages.forEach((p, i) => { const g = p.getContext("2d"); g.font = "18px " + SANS; g.fillStyle = "#999"; g.textBaseline = "alphabetic"; g.fillText((i + 1) + " / " + pages.length, PW - M - 60, PH - 50); });
+    // PDF birleştir
+    const jpgs = await Promise.all(pages.map(p => new Promise(ok => p.toBlob(b => b.arrayBuffer().then(a => ok(new Uint8Array(a))), "image/jpeg", .9))));
+    const chunks = [], offs = []; let len = 0;
+    const put = d => { d = u8(d); chunks.push(d); len += d.length; };
+    put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    const obj = (id, body, stream) => { offs[id] = len; put(id + " 0 obj\n" + body + "\n"); if (stream) { put("stream\n"); put(stream); put("\nendstream\n"); } put("endobj\n"); };
+    const np = pages.length, kids = [];
+    for (let i = 0; i < np; i++) kids.push((3 + i * 3) + " 0 R");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${np} >>`);
+    for (let i = 0; i < np; i++) {
+      const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2, cs = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+      obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
+      obj(cid, `<< /Length ${cs.length} >>`, cs);
+      obj(iid, `<< /Type /XObject /Subtype /Image /Width ${PW} /Height ${PH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgs[i].length} >>`, jpgs[i]);
+    }
+    const n = 3 + np * 3, xref = len;
+    put(`xref\n0 ${n}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+    put(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return new Blob(chunks, { type: "application/pdf" });
+  }
+
+  // ---------- DXF (R12 / AC1009) ----------
+  const ACI = { beyaz: 7, siyah: 7, kirmizi: 1, "kırmızı": 1, sari: 2, "sarı": 2, yesil: 3, "yeşil": 3, cyan: 4, camgobegi: 4, mavi: 5, magenta: 6, mor: 6, gri: 8, turuncu: 30, kahverengi: 34 };
+  const dtext = s => String(s).replace(/[^\x20-\x7e]/g, ch => "\\U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"));
+  const f = v => (Math.round((+v || 0) * 1e6) / 1e6).toString();
+  function dxf(spec) {
+    const ents = Array.isArray(spec?.nesneler) ? spec.nesneler : [], lay = new Map();
+    for (const l of spec?.katmanlar || []) if (l && l.ad) lay.set(String(l.ad), { c: typeof l.renk === "number" ? l.renk : ACI[String(l.renk || "").toLowerCase()] || 7, lt: /center|aks/i.test(l.cizgi || l.ad) ? "CENTER" : /dash|kesik|gizli/i.test(l.cizgi || "") ? "DASHED" : "CONTINUOUS" });
+    const L = [], P = (...a) => { for (let i = 0; i < a.length; i += 2) L.push(a[i], a[i + 1]); };
+    let x0 = 1 / 0, y0 = 1 / 0, x1 = -1 / 0, y1 = -1 / 0; const grow = p => { if (Array.isArray(p) && isFinite(+p[0]) && isFinite(+p[1])) { x0 = Math.min(x0, +p[0]); y0 = Math.min(y0, +p[1]); x1 = Math.max(x1, +p[0]); y1 = Math.max(y1, +p[1]); } };
+    const body = [], E = (...a) => body.push(...a);
+    const layerOf = e => { const n = String(e.katman || "0"); if (!lay.has(n)) lay.set(n, { c: 7, lt: "CONTINUOUS" }); return n; };
+    let count = 0;
+    for (const e of ents) {
+      const t = String(e?.tip || "").toLowerCase(), ly = layerOf(e);
+      if (/cizgi|çizgi|line/.test(t) && e.p1 && e.p2) { E(0, "LINE", 8, ly, 10, f(e.p1[0]), 20, f(e.p1[1]), 30, 0, 11, f(e.p2[0]), 21, f(e.p2[1]), 31, 0); grow(e.p1); grow(e.p2); count++; }
+      else if (/poly|dikdortgen|dikdörtgen|rect/.test(t)) {
+        let pts = e.noktalar; if (!pts && e.p1 && e.p2) pts = [[e.p1[0], e.p1[1]], [e.p2[0], e.p1[1]], [e.p2[0], e.p2[1]], [e.p1[0], e.p2[1]]];
+        if (Array.isArray(pts) && pts.length > 1) { const closed = e.kapali ?? /dikd|rect/.test(t); E(0, "POLYLINE", 8, ly, 66, 1, 10, 0, 20, 0, 30, 0, 70, closed ? 1 : 0); for (const p of pts) { E(0, "VERTEX", 8, ly, 10, f(p[0]), 20, f(p[1]), 30, 0); grow(p); } E(0, "SEQEND", 8, ly); count++; }
+      }
+      else if (/daire|circle/.test(t) && e.merkez && e.r) { E(0, "CIRCLE", 8, ly, 10, f(e.merkez[0]), 20, f(e.merkez[1]), 30, 0, 40, f(e.r)); grow([e.merkez[0] - e.r, e.merkez[1] - e.r]); grow([+e.merkez[0] + +e.r, +e.merkez[1] + +e.r]); count++; }
+      else if (/yay|arc/.test(t) && e.merkez && e.r) { E(0, "ARC", 8, ly, 10, f(e.merkez[0]), 20, f(e.merkez[1]), 30, 0, 40, f(e.r), 50, f(e.a1 ?? 0), 51, f(e.a2 ?? 90)); grow([e.merkez[0] - e.r, e.merkez[1] - e.r]); grow([+e.merkez[0] + +e.r, +e.merkez[1] + +e.r]); count++; }
+      else if (/yazi|yazı|text/.test(t) && e.p && e.metin != null) { E(0, "TEXT", 8, ly, 10, f(e.p[0]), 20, f(e.p[1]), 30, 0, 40, f(e.h || 250), 1, dtext(e.metin), 50, f(e.aci || 0)); grow(e.p); count++; }
+      else if (/olcu|ölçü|dim/.test(t) && e.p1 && e.p2) {
+        // ölçü: çizgi + uç işaretleri + yazı (patlatılmış ölçü)
+        const [ax, ay] = e.p1.map(Number), [bx, by] = e.p2.map(Number), o = +(e.ofset ?? 500), dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+        const A = [ax + nx * o, ay + ny * o], Bp = [bx + nx * o, by + ny * o], h = +(e.h || Math.max(100, d / 40)), tk = h * .6;
+        E(0, "LINE", 8, ly, 10, f(ax), 20, f(ay), 30, 0, 11, f(A[0] + nx * tk), 21, f(A[1] + ny * tk), 31, 0);
+        E(0, "LINE", 8, ly, 10, f(bx), 20, f(by), 30, 0, 11, f(Bp[0] + nx * tk), 21, f(Bp[1] + ny * tk), 31, 0);
+        E(0, "LINE", 8, ly, 10, f(A[0]), 20, f(A[1]), 30, 0, 11, f(Bp[0]), 21, f(Bp[1]), 31, 0);
+        for (const q of [A, Bp]) E(0, "LINE", 8, ly, 10, f(q[0] - (dx / d - nx) * tk / 1.4), 20, f(q[1] - (dy / d - ny) * tk / 1.4), 30, 0, 11, f(q[0] + (dx / d - nx) * tk / 1.4), 21, f(q[1] + (dy / d - ny) * tk / 1.4), 31, 0);
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI, a2 = ang > 90 || ang < -90 ? ang + 180 : ang, mx = (A[0] + Bp[0]) / 2 + nx * h * .4, my = (A[1] + Bp[1]) / 2 + ny * h * .4;
+        E(0, "TEXT", 8, ly, 10, f(mx), 20, f(my), 30, 0, 40, f(h), 1, dtext(e.metin ?? (Math.round(d * 100) / 100).toString()), 50, f(a2), 72, 1, 11, f(mx), 21, f(my), 31, 0);
+        grow(e.p1); grow(e.p2); grow(A); grow(Bp); count++;
+      }
+    }
+    if (!isFinite(x0)) { x0 = y0 = 0; x1 = y1 = 1000; }
+    const units = { mm: 4, cm: 5, m: 6, "inç": 1, inch: 1 }[String(spec?.birim || "mm").toLowerCase()] ?? 4;
+    P(0, "SECTION", 2, "HEADER", 9, "$ACADVER", 1, "AC1009", 9, "$INSUNITS", 70, units, 9, "$EXTMIN", 10, f(x0), 20, f(y0), 30, 0, 9, "$EXTMAX", 10, f(x1), 20, f(y1), 30, 0, 9, "$LIMMIN", 10, f(x0), 20, f(y0), 9, "$LIMMAX", 10, f(x1), 20, f(y1), 9, "$LTSCALE", 40, f(Math.max(1, Math.max(x1 - x0, y1 - y0) / 400)), 0, "ENDSEC");
+    P(0, "SECTION", 2, "TABLES");
+    P(0, "TABLE", 2, "LTYPE", 70, 3,
+      0, "LTYPE", 2, "CONTINUOUS", 70, 0, 3, "Solid line", 72, 65, 73, 0, 40, 0,
+      0, "LTYPE", 2, "CENTER", 70, 0, 3, "Center ____ _ ____", 72, 65, 73, 4, 40, 2, 49, 1.25, 49, -0.25, 49, 0.25, 49, -0.25,
+      0, "LTYPE", 2, "DASHED", 70, 0, 3, "Dashed __ __", 72, 65, 73, 2, 40, 0.75, 49, 0.5, 49, -0.25, 0, "ENDTAB");
+    if (!lay.has("0")) lay.set("0", { c: 7, lt: "CONTINUOUS" });
+    P(0, "TABLE", 2, "LAYER", 70, lay.size); for (const [n, v] of lay) P(0, "LAYER", 2, dtext(n).replace(/[<>\/\\":;?*|=`]/g, "_"), 70, 0, 62, v.c, 6, v.lt); P(0, "ENDTAB");
+    P(0, "TABLE", 2, "STYLE", 70, 1, 0, "STYLE", 2, "STANDARD", 70, 0, 40, 0, 41, 1, 50, 0, 71, 0, 42, 2.5, 3, "txt", 4, "", 0, "ENDTAB");
+    P(0, "ENDSEC", 0, "SECTION", 2, "ENTITIES");
+    // katman adlarını tablo ile aynı biçime getir
+    for (let i = 0; i < body.length; i += 2) if (body[i] === 8) body[i + 1] = dtext(body[i + 1]).replace(/[<>\/\\":;?*|=`]/g, "_");
+    L.push(...body); P(0, "ENDSEC", 0, "EOF");
+    let out = ""; for (let i = 0; i < L.length; i += 2) out += String(L[i]).padStart(3, " ") + "\r\n" + L[i + 1] + "\r\n";
+    return { text: out, count };
+  }
+
+  // ---------- kod blokları ----------
+  const EXT = { lisp: "lsp", autolisp: "lsp", lsp: "lsp", python: "py", py: "py", scr: "scr", bash: "sh", sh: "sh", js: "js", javascript: "js", json: "json", markdown: "md", md: "md", csv: "csv", dxf: "dxf", vba: "bas", vb: "bas", sql: "sql", html: "html", xml: "xml" };
+  const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim()).map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
+
+  return { zip, parse, docx, xlsx, tablesOf, pdf, dxf, codeBlocks, plain };
+})();
