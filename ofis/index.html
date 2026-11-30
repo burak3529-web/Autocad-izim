@@ -40,7 +40,20 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .msg .who{display:block;font:8px "Press Start 2P",monospace;color:var(--amber);margin-bottom:6px}
 .msg .save{font:8px "Press Start 2P",monospace;margin-top:8px;background:none;color:var(--teal);border:2px solid var(--teal);padding:4px 6px;cursor:pointer}
 .empty{color:var(--dim);margin:auto;text-align:center;max-width:30ch}
-form{display:flex;gap:8px;padding:12px;border-top:4px solid #000}
+form{display:flex;flex-direction:column;gap:8px;padding:12px;border-top:4px solid #000;position:relative}
+form.drag::after{content:"BIRAK";position:absolute;inset:0;display:grid;place-items:center;background:rgba(63,208,192,.85);color:#000;font:12px "Press Start 2P",monospace}
+.row{display:flex;gap:8px}
+.tray{display:flex;flex-wrap:wrap;gap:6px}
+.tray:empty{display:none}
+.chip{display:flex;align-items:center;gap:6px;background:#0f0e24;border:2px solid var(--line);padding:3px 4px 3px 3px;max-width:100%;font-size:18px}
+.chip img{width:34px;height:34px;object-fit:cover;image-rendering:auto;border:1px solid #000;flex:none}
+.chip .k{font:7px/1 "Press Start 2P",monospace;background:var(--panel2);color:var(--amber);width:34px;height:34px;display:grid;place-items:center;flex:none}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:16ch}
+.chip .st{color:var(--dim);font-size:16px;white-space:nowrap}
+.chip .st.err{color:#ff7b7b;white-space:normal}
+.chip button{background:none;border:0;color:var(--dim);font:16px monospace;cursor:pointer;padding:0 4px;min-height:28px}
+.att{display:block;font-size:17px;color:var(--teal);margin-top:6px}
+.clip{padding:0 10px}
 textarea{flex:1;font:20px/1.2 "VT323",monospace;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:8px;resize:none;height:64px}
 textarea:focus{outline:2px solid var(--amber)}
 .btn{font:10px "Press Start 2P",monospace;background:var(--amber);color:#000;border:0;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3);padding:0 14px;cursor:pointer;min-height:44px}
@@ -57,7 +70,7 @@ textarea:focus{outline:2px solid var(--amber)}
 
 <div class="wrap">
   <h1>PİKSEL OFİS</h1>
-  <p class="sub">Bir masaya tıkla, o ajanla konuş. Büyük işler için Toplantı sekmesinden görevi müdüre ver; o ekibe dağıtsın.</p>
+  <p class="sub">Bir masaya tıkla, o ajanla konuş. Büyük işler için Toplantı sekmesinden görevi müdüre ver; o ekibe dağıtsın. Resim, video, PDF, DXF/DWG ve metin dosyası ekleyebilirsin.</p>
   <div class="grid">
     <div class="scene" id="scene"><canvas id="cv" width="256" height="144"></canvas></div>
     <section class="panel">
@@ -66,13 +79,13 @@ textarea:focus{outline:2px solid var(--amber)}
         <div class="head"><canvas id="av" width="16" height="16"></canvas><div><b id="hName"></b><span id="hRole"></span></div></div>
         <div class="log" id="log"></div>
         <div class="note" id="note" hidden></div>
-        <form id="f"><textarea id="q" placeholder="Mesajını yaz… (Enter gönderir)"></textarea><button class="btn" id="send">YAZ</button></form>
+        <form id="f"><div class="tray" id="fTray"></div><div class="row"><button type="button" class="btn ghost clip" id="fClip" title="Dosya ekle">+EK</button><textarea id="q" placeholder="Mesajını yaz… Dosyaları buraya sürükle ya da yapıştır."></textarea><button class="btn" id="send">YAZ</button></div><input type="file" id="fIn" multiple hidden></form>
       </div>
       <div id="meetView" style="display:none;flex-direction:column;flex:1;min-height:0">
         <div class="head"><canvas id="av2" width="16" height="16"></canvas><div><b>TOPLANTI ODASI</b><span>Müdür işi böler, ajanlar sırayla çalışır.</span></div></div>
         <div class="log" id="mlog"><p class="empty">Örnek: “5x4 m'lik bir oda planını DXF olarak çizecek Python scripti hazırlayın, test edin ve kısa bir kullanım notu yazın.”</p></div>
         <div class="note" id="mnote" hidden></div>
-        <form id="mf"><textarea id="mq" placeholder="Ekibe görev ver…"></textarea><button class="btn" id="msend">BAŞLAT</button></form>
+        <form id="mf"><div class="tray" id="mTray"></div><div class="row"><button type="button" class="btn ghost clip" id="mClip" title="Dosya ekle">+EK</button><textarea id="mq" placeholder="Ekibe görev ver… Dosya da ekleyebilirsin."></textarea><button class="btn" id="msend">BAŞLAT</button></div><input type="file" id="mIn" multiple hidden></form>
       </div>
     </section>
   </div>
@@ -211,7 +224,7 @@ function renderChat(){
   document.querySelectorAll(".tag").forEach(t=>t.classList.toggle("on",t.id==="tag-"+cur.id));
   const log=$("log");log.textContent="";const h=hist[cur.id]||[];
   if(!h.length)log.append(el("p","empty",cur.n+" masasında seni bekliyor. Ne yapmasını istersin?"));
-  for(const t of h){const r=addMsg(log,t.role,t.content);if(t.role==="assistant")addSave(r.m,t.content,cur.id)}
+  for(const t of h){const r=addMsg(log,t.role,t.show??t.content);attLine(r.m,t.att);if(t.role==="assistant")addSave(r.m,t.content,cur.id)}
 }
 function pick(a){cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
 function tab(w){const c=w==="chat";$("chatView").style.display=c?"flex":"none";$("meetView").style.display=c?"none":"flex";$("tChat").classList.toggle("on",c);$("tMeet").classList.toggle("on",!c)}
@@ -225,34 +238,172 @@ let sample=null;
   renderChat()})();
 renderChat();
 
+// ---------- attachments ----------
+const TXT_MAX=40000;
+const toBlob=(c,t="image/jpeg")=>new Promise(ok=>c.toBlob(ok,t,.85));
+const addScript=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("PDF okuyucu yüklenemedi"));document.head.append(s)});
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+let pdfReady=null;
+const loadPdf=()=>pdfReady||=addScript(PDFJS+"pdf.min.js").then(()=>addScript(PDFJS+"pdf.worker.min.js")).then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js"});
+async function doPdf(file,it){
+  await loadPdf();
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  let text="";for(let p=1;p<=pdf.numPages&&text.length<TXT_MAX;p++){const tc=await (await pdf.getPage(p)).getTextContent();text+="\n[Sayfa "+p+"]\n"+tc.items.map(i=>i.str+(i.hasEOL?"\n":" ")).join("")}
+  const n=Math.min(pdf.numPages,4);
+  for(let p=1;p<=n;p++){const pg=await pdf.getPage(p);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(2,1400/v0.width)});
+    const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:vp}).promise;it.images.push(await toBlob(c));it.labels.push(it.name+" sayfa "+p)}
+  it.kind="PDF";it.text=pdf.numPages+" sayfa. İlk "+n+" sayfa görsel olarak eklendi."+(text.trim()?"\nMetin:\n"+text.slice(0,TXT_MAX):"\n(Metin katmanı yok; taranmış olabilir, görsellere bak.)");
+}
+async function doVideo(file,it){
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(file);
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error("Bu video biçimi tarayıcıda açılamıyor (MP4/WebM dene)"))});
+  const d=v.duration,n=isFinite(d)&&d>0?6:1,ts=[];
+  for(let i=0;i<n;i++){const t=n>1?d*(i+.5)/n:0;if(n>1){v.currentTime=t;await new Promise(ok=>v.onseeked=ok)}
+    const w=Math.min(960,v.videoWidth||960),h=Math.round(w*(v.videoHeight||540)/(v.videoWidth||960));
+    const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
+    it.images.push(await toBlob(c));it.labels.push(it.name+" "+t.toFixed(1)+". sn");ts.push(t.toFixed(1))}
+  URL.revokeObjectURL(v.src);it.kind="VİDEO";
+  it.text="Video, "+(isFinite(d)?d.toFixed(1)+" sn, ":"")+v.videoWidth+"x"+v.videoHeight+". Ses dinlenemez; şu saniyelerden kareler eklendi: "+ts.join(", ");
+}
+async function doImage(file,it){
+  let b=file;
+  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){
+    const img=new Image();img.src=URL.createObjectURL(file);await img.decode().catch(()=>{throw new Error("Bu resim biçimi açılamadı")});
+    const c=document.createElement("canvas");c.width=img.naturalWidth||1200;c.height=img.naturalHeight||900;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);b=await toBlob(c,"image/png")}
+  it.images.push(b);it.labels.push(it.name);it.kind="RESİM";it.text="Resim olarak eklendi.";
+}
+const UNITS={0:"birimsiz",1:"inç",2:"feet",4:"mm",5:"cm",6:"m"};
+function parseDxf(src){
+  const L=src.split(/\r?\n/),ents=[],layers=new Set(),hdr={};let sec="",e=null,hv="";
+  for(let i=0;i+1<L.length;i+=2){
+    const c=+L[i].trim(),v=L[i+1].trim();
+    if(c===0){
+      if(v==="SECTION"){sec="?";continue}if(v==="ENDSEC"){sec="";e=null;continue}
+      if(sec==="ENTITIES"){e={t:v,pts:[]};ents.push(e)}else if(sec==="TABLES"&&v==="LAYER"){e={t:"LAYER"}}else e=null;continue}
+    if(c===2&&sec==="?"){sec=v;continue}
+    if(sec==="HEADER"){if(c===9)hv=v;else if(hv==="$INSUNITS"&&c===70)hdr.u=+v;else if(hv==="$ACADVER"&&c===1)hdr.ver=v;continue}
+    if(!e)continue;
+    if(e.t==="LAYER"&&c===2){layers.add(v);continue}
+    if(c===8)e.l=v;else if(c===10)e.pts.push([+v,0]);else if(c===20&&e.pts.length)e.pts[e.pts.length-1][1]=+v;
+    else if(c===11)e.p2=[+v,0];else if(c===21&&e.p2)e.p2[1]=+v;else if(c===40)e.r=+v;else if(c===50)e.a1=+v;else if(c===51)e.a2=+v;
+    else if(c===70)e.f=+v;else if((c===1||c===3)&&/TEXT/.test(e.t))e.s=(e.s||"")+v;
+  }
+  return{ents,layers:[...layers],hdr};
+}
+async function doDxf(file,it){
+  const {ents,layers,hdr}=parseDxf(await file.text());
+  let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;const grow=(x,y)=>{if(isFinite(x)&&isFinite(y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}};
+  const types={},byL={},texts=[];
+  for(const e of ents){types[e.t]=(types[e.t]||0)+1;byL[e.l||"0"]=(byL[e.l||"0"]||0)+1;
+    if(e.r&&e.pts[0]){grow(e.pts[0][0]-e.r,e.pts[0][1]-e.r);grow(e.pts[0][0]+e.r,e.pts[0][1]+e.r)}else e.pts.forEach(p=>grow(...p));
+    if(e.p2)grow(...e.p2);if(e.s&&texts.length<80)texts.push(e.s.replace(/\\P/g," "))}
+  const u=UNITS[hdr.u]||"bilinmiyor",w=x1-x0,h=y1-y0;
+  it.text="DXF "+(hdr.ver||"")+", birim: "+u+", "+ents.length+" nesne.\nSınırlar: "+(isFinite(w)?w.toFixed(2)+" x "+h.toFixed(2)+" ("+x0.toFixed(1)+","+y0.toFixed(1)+" → "+x1.toFixed(1)+","+y1.toFixed(1)+")":"yok")+
+    "\nNesne türleri: "+Object.entries(types).map(([k,n])=>k+" "+n).join(", ")+
+    "\nKatmanlar (nesne sayısı): "+[...new Set([...layers,...Object.keys(byL)])].map(k=>k+" "+(byL[k]||0)).join(", ")+
+    (texts.length?"\nYazılar: "+texts.join(" | "):"")+
+    (types.INSERT?"\nNot: blok (INSERT) içerikleri açılmadı; önizlemede görünmez.":"");
+  it.kind="DXF";
+  if(!isFinite(w))return;
+  const S=1400,sc=(S-40)/Math.max(w,h||1,1e-9),cw=Math.max(200,Math.round(w*sc+40)),ch=Math.max(200,Math.round(h*sc+40));
+  const c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cw,ch);
+  const P=(px,py)=>[20+(px-x0)*sc,ch-20-(py-y0)*sc],col=l=>{let k=0;for(const ch of String(l))k=k*31+ch.charCodeAt(0)|0;return"hsl("+(Math.abs(k)%360)+" 70% 35%)"};
+  x.lineWidth=2.5;
+  for(const e of ents){x.strokeStyle=x.fillStyle=col(e.l);x.beginPath();
+    if(e.t==="LINE"&&e.pts[0]&&e.p2){x.moveTo(...P(...e.pts[0]));x.lineTo(...P(...e.p2))}
+    else if((e.t==="LWPOLYLINE")&&e.pts.length){e.pts.forEach((p,i)=>x[i?"lineTo":"moveTo"](...P(...p)));if(e.f&1)x.closePath()}
+    else if(e.t==="CIRCLE"&&e.pts[0]){const[cx,cy]=P(...e.pts[0]);x.arc(cx,cy,e.r*sc,0,7)}
+    else if(e.t==="ARC"&&e.pts[0]){const[cx,cy]=P(...e.pts[0]);x.arc(cx,cy,e.r*sc,-e.a1*Math.PI/180,-e.a2*Math.PI/180,true)}
+    else if(/TEXT/.test(e.t)&&e.pts[0]&&e.s){const[tx,ty]=P(...e.pts[0]);x.font=Math.max(10,Math.min(40,(e.r||2.5)*sc))+"px sans-serif";x.fillText(e.s.replace(/\\P/g," ").slice(0,60),tx,ty);continue}
+    x.stroke()}
+  it.images.push(await toBlob(c,"image/png"));it.labels.push(it.name+" önizleme");
+}
+const DWGV={AC1015:"AutoCAD 2000",AC1018:"AutoCAD 2004",AC1021:"AutoCAD 2007",AC1024:"AutoCAD 2010",AC1027:"AutoCAD 2013",AC1032:"AutoCAD 2018+"};
+async function doDwg(file,it){
+  const v=new TextDecoder().decode(new Uint8Array(await file.slice(0,6).arrayBuffer()));
+  it.kind="DWG";it.warn="DWG içi okunamaz; AutoCAD'de DXF veya PDF olarak kaydedip ekle";
+  it.text="DWG dosyası ("+(DWGV[v]||v)+", "+(file.size/1024).toFixed(0)+" KB). İçeriği tarayıcıda okunamadı; sadece adı ve sürümü biliniyor.";
+}
+async function processFile(file,it){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(ext==="dxf")return doDxf(file,it);
+  if(ext==="dwg")return doDwg(file,it);
+  if(ext==="pdf"||file.type==="application/pdf")return doPdf(file,it);
+  if(file.type.startsWith("image/")||ext==="svg")return doImage(file,it);
+  if(file.type.startsWith("video/"))return doVideo(file,it);
+  if(file.size>5e6)throw new Error("Bu dosya türü okunamıyor");
+  const t=await file.text();if(/\u0000/.test(t.slice(0,2000)))throw new Error("İkili dosya; okunamıyor");
+  it.kind=ext.toUpperCase().slice(0,4)||"METİN";it.text=t.slice(0,TXT_MAX)+(t.length>TXT_MAX?"\n…(kısaltıldı)":"");
+}
+function makeTray(formId,trayId,inId,clipId,taId){
+  const items=[],tr=$(trayId),form=$(formId),inp=$(inId);
+  const render=()=>{tr.textContent="";for(const it of items){const c=el("div","chip");
+    if(it.thumb){const im=el("img");im.src=it.thumb;im.alt="";c.append(im)}else c.append(el("span","k",it.kind||"…"));
+    c.append(el("span","nm",it.name));const st=el("span","st"+(it.err||it.warn?" err":""),it.err||it.warn||(it.busy?"işleniyor…":it.images.length?it.images.length+" görsel":"hazır"));c.append(st);
+    const x=el("button",null,"×");x.type="button";x.setAttribute("aria-label",it.name+" kaldır");x.onclick=()=>{items.splice(items.indexOf(it),1);render()};c.append(x);tr.append(c)}};
+  const add=files=>{for(const f of files){const it={name:f.name||"yapıştırılan",kind:"",text:"",images:[],labels:[],busy:true};items.push(it);render();
+    processFile(f,it).catch(e=>{it.err=e.message||"okunamadı"}).finally(async()=>{it.busy=false;if(it.images[0])it.thumb=URL.createObjectURL(it.images[0]);render()})}};
+  $(clipId).onclick=()=>inp.click();inp.onchange=()=>{add([...inp.files]);inp.value=""};
+  form.addEventListener("dragover",e=>{e.preventDefault();form.classList.add("drag")});
+  form.addEventListener("dragleave",()=>form.classList.remove("drag"));
+  form.addEventListener("drop",e=>{e.preventDefault();form.classList.remove("drag");add([...e.dataTransfer.files])});
+  $(taId).addEventListener("paste",e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();add(fs)}});
+  return{items,busy:()=>items.some(i=>i.busy),clear(){items.length=0;render()}};
+}
+const fT=makeTray("f","fTray","fIn","fClip","q"),mT=makeTray("mf","mTray","mIn","mClip","mq");
+let maxImg=null;
+async function pack(tray){
+  if(maxImg===null){const lim=await sample.limits().catch(()=>null);maxImg=lim?.images?.maxCount||0}
+  const ok=tray.items.filter(i=>!i.err&&!i.busy);if(!ok.length)return{text:"",images:[],names:""};
+  const imgs=[],labels=[];let added=true;
+  for(let k=0;added&&imgs.length<maxImg;k++){added=false;for(const it of ok)if(it.images[k]&&imgs.length<maxImg){imgs.push(it.images[k]);labels.push(it.labels[k]);added=true}}
+  const all=ok.reduce((n,i)=>n+i.images.length,0);
+  let text="\n\n[EKLER]\n"+ok.map(i=>"--- "+i.name+" ("+i.kind+") ---\n"+i.text).join("\n\n");
+  if(imgs.length)text+="\n\nEkli görseller sırasıyla: "+labels.join("; ");
+  if(all>imgs.length)text+="\n("+(all-imgs.length)+" görsel sınır nedeniyle gönderilmedi.)";
+  return{text,images:imgs,names:ok.map(i=>i.name).join(", ")};
+}
+const CAP=20000,cap=s=>s.length>CAP?s.slice(0,CAP)+"\n…(kısaltıldı)":s;
+
 function enterSends(ta,form){ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}})}
 enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
 
-async function ask(a,turns,onText){
+async function ask(a,turns,onText,images){
   busy=a.id;
-  try{return (await sample([{role:"user",content:a.p+COMMON},...turns],{cache:false,onText})).text}
+  const opt={cache:false,onText};if(images?.length)opt.images=images;
+  try{return (await sample([{role:"user",content:a.p+COMMON},...turns],opt)).text}
   finally{busy=null}
 }
+const attLine=(m,names)=>{if(names)m.append(el("span","att","EK: "+names))};
 $("f").addEventListener("submit",async e=>{
-  e.preventDefault();const q=$("q").value.trim();if(!q||!sample||busy)return;
-  const a=cur;$("note").hidden=true;$("q").value="";$("send").disabled=true;
-  const h=hist[a.id]=(hist[a.id]||[]).slice(-16);h.push({role:"user",content:q});save();
-  const log=$("log");log.querySelector(".empty")?.remove();addMsg(log,"user",q);
-  const r=addMsg(log,"assistant","Düşünüyor…");
-  try{const text=await ask(a,h,({text})=>{r.body.textContent=text;log.scrollTop=log.scrollHeight});
+  e.preventDefault();let q=$("q").value.trim();if(!sample||busy)return;
+  if(fT.busy()){say($("note"),"");$("note").textContent="Ekler hâlâ işleniyor, birazdan tekrar bas.";return}
+  const pk=await pack(fT);if(!q&&!pk.names)return;if(!q)q="Ekteki dosyalara bak ve ne gördüğünü özetle.";
+  const a=cur;$("note").hidden=true;$("q").value="";$("send").disabled=true;fT.clear();
+  const h=hist[a.id]=(hist[a.id]||[]).slice(-16);
+  const turns=[...h.map(t=>({role:t.role,content:cap(t.content)})),{role:"user",content:q+pk.text}];
+  h.push({role:"user",content:cap(q+pk.text),show:q,att:pk.names});save();
+  const log=$("log");log.querySelector(".empty")?.remove();attLine(addMsg(log,"user",q).m,pk.names);
+  const r=addMsg(log,"assistant",pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…");
+  try{const text=await ask(a,turns,({text})=>{r.body.textContent=text;log.scrollTop=log.scrollHeight},pk.images);
     h.push({role:"assistant",content:text});save();addSave(r.m,text,a.id)}
   catch(err){r.body.textContent=err.text||"…";if(err.code!=="cancelled")say($("note"),err.code);h.pop();save()}
   finally{$("send").disabled=false}
 });
 
 $("mf").addEventListener("submit",async e=>{
-  e.preventDefault();const q=$("mq").value.trim();if(!q||!sample||busy)return;
-  $("mnote").hidden=true;$("mq").value="";$("msend").disabled=true;
-  const log=$("mlog");log.textContent="";addMsg(log,"user",q);
+  e.preventDefault();let q=$("mq").value.trim();if(!sample||busy)return;
+  if(mT.busy()){$("mnote").hidden=false;$("mnote").textContent="Ekler hâlâ işleniyor, birazdan tekrar bas.";return}
+  const pk=await pack(mT);if(!q&&!pk.names)return;if(!q)q="Ekteki dosyaları incele ve ne yapılması gerektiğini planla.";
+  $("mnote").hidden=true;$("mq").value="";$("msend").disabled=true;mT.clear();
+  const log=$("mlog");log.textContent="";attLine(addMsg(log,"user",q).m,pk.names);
   const boss=A[0],r=addMsg(log,"assistant","Müdür planlıyor…","MÜDÜR");
+  const imgOpt=pk.images.length?{images:pk.images}:{};
+  q+=pk.text;
   try{
     busy=boss.id;let plan;
-    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false})}
+    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
     finally{busy=null}
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName[String(s.kim||"").toLowerCase()],is:String(s.is||"")})).filter(s=>s.a&&s.is);
     r.body.textContent=String(plan?.ozet||"Plan hazır.");
@@ -262,7 +413,7 @@ $("mf").addEventListener("submit",async e=>{
       const s=steps[i],li=$("st"+i);li.classList.add("run");
       const out=addMsg(log,"assistant","Çalışıyor…",s.a.n.toUpperCase());
       const prompt="Ekip görevi: "+q+"\n\nSenin işin: "+s.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları:\n"+ctx.slice(-12000):"");
-      const text=await ask(s.a,[{role:"user",content:prompt}],({text})=>{out.body.textContent=text;log.scrollTop=log.scrollHeight});
+      const text=await ask(s.a,[{role:"user",content:prompt}],({text})=>{out.body.textContent=text;log.scrollTop=log.scrollHeight},pk.images);
       addSave(out.m,text,s.a.id);ctx+="\n\n### "+s.a.n+"\n"+text;li.classList.remove("run");li.classList.add("ok");
       const h=hist[s.a.id]=(hist[s.a.id]||[]).slice(-16);h.push({role:"user",content:"[Toplantı] "+s.is},{role:"assistant",content:text});save();
     }
