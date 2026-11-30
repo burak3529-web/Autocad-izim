@@ -1,0 +1,274 @@
+<title>Piksel Ofis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool with a game skin
+   IDEA a top-down 16-bit office floor where every worker is a real agent you can walk up to
+   PICTURE the office floor itself, drawn pixel by pixel, agents typing at their desks
+   COLOUR fixed night-shift palette: deep indigo UI, warm wood floor, teal walls, amber accent
+   TYPE Press Start 2P for names, VT323 for talk
+   LAYOUT laptop: office left, chat panel right; phone: office on top, panel below */
+:root{color-scheme:dark;--bg:#14132b;--panel:#1f1d42;--panel2:#2a2858;--ink:#f3eedb;--dim:#a9a4cf;--amber:#ffb84d;--teal:#3fd0c0;--line:#3d3a78}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.25 "VT323",ui-monospace,monospace;overflow-x:clip}
+.wrap{padding-block:18px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
+.sub{color:var(--dim);margin:0 0 14px;font-size:20px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}}
+.scene{position:relative;width:100%;aspect-ratio:16/9;border:4px solid #000;box-shadow:0 0 0 4px var(--line);background:#000;align-self:start}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.tag{position:absolute;transform:translate(-50%,0);font:8px/1 "Press Start 2P",monospace;color:#fff;background:rgba(10,8,30,.82);border:2px solid #000;padding:4px 5px;cursor:pointer;white-space:nowrap}
+.tag:hover,.tag:focus-visible{background:var(--amber);color:#000;outline:none}
+.tag.on{background:var(--teal);color:#000}
+.hit{position:absolute;transform:translate(-50%,-100%);width:10%;height:24%;background:none;border:0;cursor:pointer}
+@media(max-width:600px){.tag{font-size:6px;padding:3px}}
+.panel{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line);display:flex;flex-direction:column;min-height:520px;max-height:min(80vh,760px)}
+.tabs{display:flex;border-bottom:4px solid #000}
+.tabs button{flex:1;font:10px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:0;padding:12px 6px;cursor:pointer}
+.tabs button.on{background:var(--panel);color:var(--amber)}
+.head{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:2px dashed var(--line)}
+.head canvas{width:48px;height:48px;image-rendering:pixelated;background:var(--panel2);border:2px solid #000;flex:none}
+.head b{font:11px/1.5 "Press Start 2P",monospace;display:block;color:var(--teal)}
+.head span{color:var(--dim);font-size:19px}
+.log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;border:2px solid #000;max-width:94%}
+.msg.u{align-self:flex-end;background:#3b3577}
+.msg.a{align-self:flex-start;background:#26244f}
+.msg .who{display:block;font:8px "Press Start 2P",monospace;color:var(--amber);margin-bottom:6px}
+.msg .save{font:8px "Press Start 2P",monospace;margin-top:8px;background:none;color:var(--teal);border:2px solid var(--teal);padding:4px 6px;cursor:pointer}
+.empty{color:var(--dim);margin:auto;text-align:center;max-width:30ch}
+form{display:flex;gap:8px;padding:12px;border-top:4px solid #000}
+textarea{flex:1;font:20px/1.2 "VT323",monospace;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:8px;resize:none;height:64px}
+textarea:focus{outline:2px solid var(--amber)}
+.btn{font:10px "Press Start 2P",monospace;background:var(--amber);color:#000;border:0;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3);padding:0 14px;cursor:pointer;min-height:44px}
+.btn:active{box-shadow:inset 4px 4px 0 rgba(0,0,0,.3)}
+.btn.ghost{background:var(--panel2);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:18px;color:var(--dim);padding:0 12px 10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{display:flex;gap:8px;align-items:baseline;background:#26244f;border:2px solid #000;padding:6px 8px}
+.steps li i{font:8px "Press Start 2P",monospace;font-style:normal;color:var(--teal);flex:none}
+.steps li.run{border-color:var(--amber)}
+.steps li.ok i::after{content:" ✔";color:#7be07b}
+</style>
+
+<div class="wrap">
+  <h1>PİKSEL OFİS</h1>
+  <p class="sub">Bir masaya tıkla, o ajanla konuş. Büyük işler için Toplantı sekmesinden görevi müdüre ver; o ekibe dağıtsın.</p>
+  <div class="grid">
+    <div class="scene" id="scene"><canvas id="cv" width="256" height="144"></canvas></div>
+    <section class="panel">
+      <div class="tabs"><button id="tChat" class="on">SOHBET</button><button id="tMeet">TOPLANTI</button></div>
+      <div id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div class="head"><canvas id="av" width="16" height="16"></canvas><div><b id="hName"></b><span id="hRole"></span></div></div>
+        <div class="log" id="log"></div>
+        <div class="note" id="note" hidden></div>
+        <form id="f"><textarea id="q" placeholder="Mesajını yaz… (Enter gönderir)"></textarea><button class="btn" id="send">YAZ</button></form>
+      </div>
+      <div id="meetView" style="display:none;flex-direction:column;flex:1;min-height:0">
+        <div class="head"><canvas id="av2" width="16" height="16"></canvas><div><b>TOPLANTI ODASI</b><span>Müdür işi böler, ajanlar sırayla çalışır.</span></div></div>
+        <div class="log" id="mlog"><p class="empty">Örnek: “5x4 m'lik bir oda planını DXF olarak çizecek Python scripti hazırlayın, test edin ve kısa bir kullanım notu yazın.”</p></div>
+        <div class="note" id="mnote" hidden></div>
+        <form id="mf"><textarea id="mq" placeholder="Ekibe görev ver…"></textarea><button class="btn" id="msend">BAŞLAT</button></form>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const A=[
+ {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:20,y:66,item:"phone",
+  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı), riskleri ve açık soruları belirt. Küçük işse tek kişiye ver."},
+ {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:80,y:66,item:"blueprint",
+  p:"Sen AutoCAD çizim uzmanısın. AutoLISP (.lsp), AutoCAD script (.scr) ve Python ezdxf ile DXF üretimi yaparsın. Birimleri belirt (varsayılan mm). Varsayılan katmanlar: 0-DUVAR, 1-KAPI-PENCERE, 2-OLCU, 3-YAZI, 4-AKS (CENTER), 5-TARAMA. Kodu tam ve çalışır ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz, varsayımlarını listele."},
+ {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:140,y:66,item:"mug",
+  p:"Sen yazılımcısın. Temiz, en küçük çalışan çözümü yazarsın (Python, JS, Bash vb.). Kodu tam ver, nasıl çalıştırılacağını ve bilinen sınırlamaları yaz."},
+ {id:"kod-denetcisi",n:"Denetçi",role:"Kod incelemesi, hata avı",shirt:"#8e44ad",hair:"#d9d9d9",skin:"#e8b58f",x:200,y:66,item:"lens",
+  p:"Sen kod denetçisisin. Verilen kodu doğruluk, birim hataları, AutoLISP'te yerel değişken ve *error* işleyicisi, güvenlik ve bakım açısından incelersin. Bulguları Kritik / Önemli / Küçük diye sırala, her birine öneri yaz. Bulgu uydurma; yoksa 'sorun yok' de."},
+ {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:50,y:108,item:"flask",
+  p:"Sen test uzmanısın. pytest ile test yazarsın; DXF için ezdxf ile katman, entity sayısı ve ölçüleri doğrularsın. Normal, sınır ve hatalı girdi durumlarını kapsa. Testi geçirmek için kaynağı değiştirme."},
+ {id:"dokuman-yazari",n:"Yazar",role:"README, kılavuz, rapor",shirt:"#e67e22",hair:"#c0392b",skin:"#f2c39b",x:110,y:108,item:"books",
+  p:"Sen doküman yazarısın. Türkçe, kısa ve adım adım yazarsın. Komutları kod bloğunda verir, her birini tek satırla açıklarsın. AutoCAD komutlarında kısayolu da yaz (LINE / L)."},
+ {id:"arastirmaci",n:"Araştırmacı",role:"Araştırır, karşılaştırır",shirt:"#f1c40f",hair:"#222",skin:"#d79b72",x:170,y:108,item:"globe",
+  p:"Sen araştırmacısın. Soruyu netleştir, bildiklerinle seçenekleri karşılaştır, öneri ver. İnternete erişimin yok; emin olmadığın veya güncelliği şüpheli bilgiyi açıkça belirt."}
+];
+const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol.";
+const byName=Object.fromEntries(A.map(a=>[a.n.toLowerCase(),a]));
+const $=s=>document.getElementById(s);
+const cv=$("cv"),g=cv.getContext("2d");
+let cur=A[0],busy=null,hist={};
+try{hist=JSON.parse(localStorage.getItem("pofis")||"{}")||{}}catch(e){hist={}}
+const save=()=>{try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}};
+const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const clouds=[[20,10],[90,16],[170,8]];
+
+function room(t){
+  // wall
+  R("#2f6f78",0,0,256,40);R("#285e66",0,36,256,4);R("#1c454b",0,40,256,2);
+  // windows
+  for(const wx of[14,66,170,222]){
+    R("#10282b",wx-1,5,24,24);
+    const sky=g.createLinearGradient(0,6,0,28);sky.addColorStop(0,"#253a7a");sky.addColorStop(1,"#e38a5a");
+    g.fillStyle=sky;g.fillRect(wx,6,22,22);
+    g.save();g.beginPath();g.rect(wx,6,22,22);g.clip();
+    for(const c of clouds){const cx=((c[0]+t*0.004)%290)-20;R("#f7c9a8",cx,c[1],10,2);R("#f7c9a8",cx+2,c[1]-1,6,1)}
+    R("#1a2340",wx,22,22,6);for(let i=0;i<5;i++)R("#ffe08a",wx+2+i*4,24,1,1);
+    g.restore();R("#10282b",wx+10,6,2,22);R("#10282b",wx,16,22,2);
+  }
+  // whiteboard
+  R("#111",104,6,48,26);R("#eef2f3",105,7,46,24);
+  R("#c0392b",108,10,14,1);R("#2e86de",108,14,22,1);R("#27ae60",108,18,18,1);R("#2e86de",108,22,10,1);
+  R("#e67e22",134,10,12,10);R("#eef2f3",136,12,8,6);
+  // clock
+  const d=new Date();R("#111",157,8,11,11);R("#fff",158,9,9,9);
+  const hA=((d.getHours()%12)+d.getMinutes()/60)/12*6.283,mA=d.getMinutes()/60*6.283;
+  R("#111",162,13,1,1);R("#c0392b",162+Math.round(Math.sin(mA)*3),13-Math.round(Math.cos(mA)*3),1,1);R("#111",162+Math.round(Math.sin(hA)*2),13-Math.round(Math.cos(hA)*2),1,1);
+  // floor
+  for(let y=42;y<144;y+=6)for(let x=0;x<272;x+=16){const o=(y/6)%2?8:0;R(((x+y)/2)%3?"#9b6a3e":"#a5724a",x-o,y,16,6);R("#7d5230",x-o,y+5,16,1);R("#7d5230",x-o+15,y,1,6)}
+  // rugs
+  R("#3d3a78",10,88,52,4);R("#2a2858",6,92,60,1);
+  // plants
+  plant(2,44);plant(246,44);plant(244,118);
+  // water cooler
+  R("#555",232,58,10,18);R("#9fd8ff",233,48,8,10);R("#c8ecff",234,49,2,7);R("#2e86de",236,66,2,2);
+  // bookshelf
+  R("#5a3a1e",2,96,14,34);for(let i=0;i<4;i++){R("#3e2812",2,100+i*8,14,1);seed=11+i;for(let b=0;b<5;b++)R(["#c0392b","#2e86de","#f1c40f","#27ae60","#8e44ad"][(b+i)%5],3+b*2.4,95+i*8,2,5)}
+  // coffee machine
+  R("#333",228,100,14,16);R("#222",226,116,18,4);R("#ff6b4a",231,104,2,2);R("#f3eedb",235,109,4,4);
+}
+function plant(x,y){R("#8a4b2a",x+1,y+10,8,8);R("#6d3a20",x+1,y+10,8,1);R("#2f9e44",x,y+2,4,8);R("#37b24d",x+5,y,4,10);R("#2b8a3e",x+2,y-2,4,8)}
+function person(a,x,y,bob){
+  R("#2b2b3a",x-2,y+6,14,12);R("#3a3a52",x-1,y+7,12,10); // chair
+  R(a.shirt,x,y+9+bob,10,9);R("rgba(0,0,0,.2)",x,y+16+bob,10,2);
+  R(a.skin,x+1,y+1+bob,8,8);R(a.hair,x+1,y+bob,8,3);R(a.hair,x+1,y+bob,1,6);R(a.hair,x+8,y+bob,1,6);
+  R("#111",x+3,y+5+bob,1,1);R("#111",x+6,y+5+bob,1,1);
+  R(a.skin,x-1,y+12+bob,2,3);R(a.skin,x+9,y+12+bob,2,3);
+}
+function desk(a,t,working){
+  const x=a.x,y=a.y;
+  R("rgba(0,0,0,.25)",x+1,y+12,36,3);
+  R("#c99a5f",x,y,36,3);R("#a8783f",x,y+3,36,8);R("#7d5230",x+2,y+11,3,4);R("#7d5230",x+31,y+11,3,4);
+  // monitor back
+  R("#222",x+20,y-10,13,9);R("#3a3a3a",x+21,y-9,11,7);R("#222",x+25,y-1,3,2);
+  if(working&&Math.floor(t/150)%2)R("#3fd0c0",x+20,y-11,13,1);
+  const it=a.item;
+  if(it==="phone"){R("#111",x+4,y-2,7,3);R("#c0392b",x+5,y-3,5,1)}
+  if(it==="blueprint"){R("#2e5ea8",x+2,y-1,14,3);R("#9cc3ff",x+4,y,10,1)}
+  if(it==="mug"){R("#eee",x+5,y-4,4,4);R("#eee",x+9,y-3,1,2);if(Math.floor(t/400)%2)R("#ccc",x+6,y-7,1,2)}
+  if(it==="lens"){R("#ddd",x+4,y-4,5,5);R("#7fd3ff",x+5,y-3,3,3);R("#6d3a20",x+9,y,3,1)}
+  if(it==="flask"){R("#ccc",x+6,y-6,2,3);R("#7be07b",x+4,y-3,6,4)}
+  if(it==="books"){R("#c0392b",x+3,y-2,10,2);R("#2e86de",x+4,y-4,9,2);R("#f1c40f",x+3,y-6,10,2)}
+  if(it==="globe"){R("#2e86de",x+4,y-6,6,6);R("#27ae60",x+5,y-5,3,2);R("#6d3a20",x+6,y,2,1)}
+}
+function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+7,2,2);const k=Math.floor(t/250)%4;for(let i=0;i<3;i++)R(i<k?"#111":"#bbb",x+3+i*3,y+3,2,2)}
+function frame(t){
+  room(t);
+  for(const a of A){
+    const working=busy===a.id,bob=working?(Math.floor(t/120)%2):(Math.floor((t+a.x*30)/900)%6===0?1:0);
+    person(a,a.x+9,a.y-17,bob);desk(a,t,working);
+    if(working)bubble(a.x+16,a.y-30,t);
+    if(cur===a){R("#ffb84d",a.x+9,a.y-22,10,1);R("#ffb84d",a.x+13,a.y-21,2,2)}
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// tags over the scene
+const scene=$("scene");
+for(const a of A){
+  const hit=document.createElement("button");hit.className="hit";hit.setAttribute("aria-label",a.n);
+  hit.style.left=(a.x+18)/256*100+"%";hit.style.top=(a.y+4)/144*100+"%";hit.onclick=()=>pick(a);
+  const tg=document.createElement("button");tg.className="tag";tg.textContent=a.n;tg.id="tag-"+a.id;
+  tg.style.left=(a.x+18)/256*100+"%";tg.style.top=(a.y+16)/144*100+"%";tg.onclick=()=>pick(a);
+  scene.append(hit,tg);
+}
+function avatar(c,a){const x=c.getContext("2d");x.clearRect(0,0,16,16);const s=g;
+  const f=(col,X,Y,w,h)=>{x.fillStyle=col;x.fillRect(X,Y,w,h)};
+  f(a.shirt,3,11,10,5);f(a.skin,4,3,8,8);f(a.hair,4,2,8,3);f(a.hair,4,2,1,6);f(a.hair,11,2,1,6);f("#111",6,7,1,1);f("#111",9,7,1,1)}
+avatar($("av2"),A[0]);
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function codeOf(text){const m=[...text.matchAll(/```(\w*)\n([\s\S]*?)```/g)];if(m.length!==1)return null;
+  const ext={lisp:"lsp",autolisp:"lsp",lsp:"lsp",python:"py",py:"py",scr:"scr",bash:"sh",sh:"sh",js:"js",javascript:"js",json:"json",markdown:"md",md:"md"}[m[0][1].toLowerCase()]||"txt";return{code:m[0][2],ext}}
+let downloads=null;
+function addMsg(log,role,text,who){
+  const m=el("div","msg "+(role==="user"?"u":"a"));if(who)m.append(el("span","who",who));
+  const body=el("div",null,text);m.append(body);log.append(m);log.scrollTop=log.scrollHeight;
+  return {m,body};
+}
+function addSave(m,text,name){
+  if(!downloads)return;const b=el("button","save","KAYDET");
+  b.onclick=async()=>{const c=codeOf(text);try{await downloads.save({filename:c?name+"."+c.ext:name+".md",data:c?c.code:text})}catch(e){b.textContent="KAYDEDİLMEDİ"}};
+  m.append(b);
+}
+function renderChat(){
+  $("hName").textContent=cur.n.toUpperCase();$("hRole").textContent=cur.role;avatar($("av"),cur);
+  document.querySelectorAll(".tag").forEach(t=>t.classList.toggle("on",t.id==="tag-"+cur.id));
+  const log=$("log");log.textContent="";const h=hist[cur.id]||[];
+  if(!h.length)log.append(el("p","empty",cur.n+" masasında seni bekliyor. Ne yapmasını istersin?"));
+  for(const t of h){const r=addMsg(log,t.role,t.content);if(t.role==="assistant")addSave(r.m,t.content,cur.id)}
+}
+function pick(a){cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
+function tab(w){const c=w==="chat";$("chatView").style.display=c?"flex":"none";$("meetView").style.display=c?"none":"flex";$("tChat").classList.toggle("on",c);$("tMeet").classList.toggle("on",!c)}
+$("tChat").onclick=()=>tab("chat");$("tMeet").onclick=()=>tab("meet");
+
+const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Çok hızlı gidiyoruz, biraz bekleyip tekrar dene.",session_expired:"Yeniden giriş yapman gerekiyor.",refused:"Bu istek yanıtlanamadı; farklı sor.",upstream_error:"Bağlantı koptu, tekrar dene."};
+const say=(n,code)=>{n.hidden=false;n.textContent=ERR[code]||ERR.upstream_error};
+let sample=null;
+(async()=>{try{sample=await claude.use("sample");downloads=await claude.use("downloads")}catch(e){}
+  if(!sample){for(const n of["note","mnote"]){$(n).hidden=false;$(n).textContent="Ajanların konuşabilmesi için bu sayfayı claude.ai içinde aç."}}
+  renderChat()})();
+renderChat();
+
+function enterSends(ta,form){ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}})}
+enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
+
+async function ask(a,turns,onText){
+  busy=a.id;
+  try{return (await sample([{role:"user",content:a.p+COMMON},...turns],{cache:false,onText})).text}
+  finally{busy=null}
+}
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();const q=$("q").value.trim();if(!q||!sample||busy)return;
+  const a=cur;$("note").hidden=true;$("q").value="";$("send").disabled=true;
+  const h=hist[a.id]=(hist[a.id]||[]).slice(-16);h.push({role:"user",content:q});save();
+  const log=$("log");log.querySelector(".empty")?.remove();addMsg(log,"user",q);
+  const r=addMsg(log,"assistant","Düşünüyor…");
+  try{const text=await ask(a,h,({text})=>{r.body.textContent=text;log.scrollTop=log.scrollHeight});
+    h.push({role:"assistant",content:text});save();addSave(r.m,text,a.id)}
+  catch(err){r.body.textContent=err.text||"…";if(err.code!=="cancelled")say($("note"),err.code);h.pop();save()}
+  finally{$("send").disabled=false}
+});
+
+$("mf").addEventListener("submit",async e=>{
+  e.preventDefault();const q=$("mq").value.trim();if(!q||!sample||busy)return;
+  $("mnote").hidden=true;$("mq").value="";$("msend").disabled=true;
+  const log=$("mlog");log.textContent="";addMsg(log,"user",q);
+  const boss=A[0],r=addMsg(log,"assistant","Müdür planlıyor…","MÜDÜR");
+  try{
+    busy=boss.id;let plan;
+    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false})}
+    finally{busy=null}
+    const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName[String(s.kim||"").toLowerCase()],is:String(s.is||"")})).filter(s=>s.a&&s.is);
+    r.body.textContent=String(plan?.ozet||"Plan hazır.");
+    const ul=el("ol","steps");steps.forEach((s,i)=>{const li=el("li");li.append(el("i",null,s.a.n),el("span",null,s.is));li.id="st"+i;ul.append(li)});r.m.append(ul);
+    let ctx="";
+    for(let i=0;i<steps.length;i++){
+      const s=steps[i],li=$("st"+i);li.classList.add("run");
+      const out=addMsg(log,"assistant","Çalışıyor…",s.a.n.toUpperCase());
+      const prompt="Ekip görevi: "+q+"\n\nSenin işin: "+s.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları:\n"+ctx.slice(-12000):"");
+      const text=await ask(s.a,[{role:"user",content:prompt}],({text})=>{out.body.textContent=text;log.scrollTop=log.scrollHeight});
+      addSave(out.m,text,s.a.id);ctx+="\n\n### "+s.a.n+"\n"+text;li.classList.remove("run");li.classList.add("ok");
+      const h=hist[s.a.id]=(hist[s.a.id]||[]).slice(-16);h.push({role:"user",content:"[Toplantı] "+s.is},{role:"assistant",content:text});save();
+    }
+    if(!steps.length)addMsg(log,"assistant","Müdür bir plan çıkaramadı; görevi biraz daha açık yaz.","MÜDÜR");
+  }catch(err){if(err.code!=="cancelled")say($("mnote"),err.code)}
+  finally{busy=null;$("msend").disabled=false}
+});
+}
+</script>
