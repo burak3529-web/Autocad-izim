@@ -801,6 +801,81 @@ txt("B-B GÖRÜNÜŞÜ - DEGAZÖR TARAFI", 3250, -1350, 300)
 txt("(fotoğraf 1 yönü, ölçeksiz)", 3250, -1800, 160)
 
 # ===================================================================
+#  3b) PROSES AKIŞ DİYAGRAMI (blok)
+# ===================================================================
+OX, OY = 17000, -34500
+BW, BHh = 2900, 1150
+
+
+def box(cx, cy, t1, t2="", layer="EKIPMAN", w=BW):
+    rect(cx - w / 2, cy - BHh / 2, cx + w / 2, cy + BHh / 2, layer)
+    txt(t1, cx, cy + (180 if t2 else 0), 150)
+    if t2:
+        txt(t2, cx, cy - 200, 105)
+
+
+def flow(pts, layer, label=None, lx=None, ly=None, align=TA.MIDDLE_CENTER, h=95):
+    pl(pts, layer)
+    (x1, y1), (x2, y2) = pts[-2], pts[-1]
+    d = "r" if x2 > x1 else "l" if x2 < x1 else "u" if y2 > y1 else "d"
+    ax_, ay_ = x2 - {"r": 130, "l": -130}.get(d, 0), y2 - {"u": 130, "d": -130}.get(d, 0)
+    arrow(ax_, ay_, d, layer, 200)
+    if label:
+        txt(label, lx, ly, h, align=align, layer="YAZI")
+
+
+# bloklar
+box(3800, 12000, "ŞEBEKE SUYU")
+box(7600, 12000, "YS-01 YUMUŞATMA", "sertlik alınır")
+box(7600, 9600, "T-01 KONDENS TANKI", "atmosferik, ön ısıtmalı")
+box(7600, 7200, "P-101A/B", "kondens pompaları (1+1)")
+box(7600, 4800, "D-01 DEGAZÖR", "~0,3 bar • ~106 °C")
+box(7600, 2400, "P-201A/B", "besleme pompaları (1+1)")
+box(3800, 2400, "EKO-01 EKONOMİZER", "su 108 → 125 °C")
+box(0, 4800, "K-01 BUHAR KAZANI", "Omnikel 4 t/h")
+box(0, 2400, "BR-01 BRÜLÖR", "Riello RS 310 + VFD")
+box(0, 200, "RMS-01 + GAZ HATTI", "regülatör • selenoid • GD")
+box(0, 7200, "SH-01 KOLLEKTÖR", "6,3 bar • 167 °C")
+box(3800, 9600, "ÜRETİM (P1)", "buhar tüketicileri")
+box(3800, 4800, "PRV-01", "6 → ~0,3 bar", w=2200)
+box(3800, 200, "B-01 BACA", "çatıdan atmosfere")
+box(-3800, 4800, "BT-01 BLÖF TANKI", "dip blöf (pnömatik)")
+box(6500, 800, "KD-01", "kimyasal dozaj", w=1700)
+
+# su / kondens hattı
+flow([(5250, 12000), (6150, 12000)], "YUMUSAK_SU")
+flow([(7600, 11425), (7600, 10175)], "YUMUSAK_SU", "takviye (yumuşak) su", 7750, 10800, TA.MIDDLE_LEFT)
+flow([(7600, 9025), (7600, 7775)], "KONDENS", "kondens", 7750, 8400, TA.MIDDLE_LEFT)
+flow([(7600, 6625), (7600, 5375)], "KONDENS", "", )
+flow([(7600, 4225), (7600, 2975)], "BESLEME_SUYU", "~106 °C, O₂'si alınmış su", 7750, 3600, TA.MIDDLE_LEFT)
+flow([(6150, 2400), (5250, 2400)], "BESLEME_SUYU", "~10 bar", 5700, 2580)
+flow([(5900, 1375), (5900, 2400)], "SINYAL")
+flow([(2350, 2400), (1800, 2400), (1800, 4500), (1450, 4500)], "BESLEME_SUYU", "125 °C", 1950, 3450, TA.MIDDLE_LEFT)
+# buhar
+flow([(0, 5375), (0, 6625)], "BUHAR", "FT-01 ~2100 kg/h", 150, 6000, TA.MIDDLE_LEFT)
+flow([(0, 7775), (0, 9600), (2350, 9600)], "BUHAR", "P1 (+ bypass)", 1100, 9780)
+flow([(1450, 7000), (3800, 7000), (3800, 5375)], "BUHAR", "P2", 2600, 7180)
+flow([(4900, 4800), (6150, 4800)], "BUHAR", "ısıtma / degazasyon buharı", 5500, 5000, h=85)
+flow([(1450, 7400), (5600, 7400), (5600, 9400), (6150, 9400)], "BUHAR", "P3 - ön ısıtma buharı", 3800, 7580)
+flow([(5250, 9800), (6150, 9800)], "KONDENS", "kondens dönüşü", 5700, 10150, h=85)
+# vent
+flow([(9050, 4900), (10600, 4900)], "HAVA_ATM", "vent → atm. (O₂, CO₂)", 10700, 4900, TA.MIDDLE_LEFT)
+# gaz + baca gazı
+flow([(0, 775), (0, 1825)], "DOGALGAZ", "doğalgaz ~300 Sm³/h", 150, 1300, TA.MIDDLE_LEFT)
+flow([(0, 2975), (0, 4225)], "DOGALGAZ", "yanma", 150, 3600, TA.MIDDLE_LEFT)
+flow([(1450, 5100), (2600, 5100), (2600, 2975)], "BACA", "baca gazı", 2650, 5250, TA.MIDDLE_LEFT, 85)
+flow([(3800, 1825), (3800, 775)], "BACA", "soğumuş baca gazı", 3950, 1300, TA.MIDDLE_LEFT, 85)
+# blöf
+flow([(-1450, 4800), (-2350, 4800)], "BLOF", "dip + yüzey blöf", -1900, 5150, h=75)
+flow([(-3800, 4225), (-3800, 3200)], "BLOF", "soğutulup kanala", -3650, 3700, TA.MIDDLE_LEFT, 85)
+
+txt("PROSES AKIŞ DİYAGRAMI - BUHAR KAZANI", 3800, 13500, 320)
+txt("su → buhar → üretim → kondens döngüsü", 3800, 13050, 160)
+txt("P3: kollektörden kondens tankına ÖN ISITMA buharı (direkt enjeksiyon) - tank suyunu ısıtır,", 3800, -900, 120)
+txt("O₂/CO₂'nin bir kısmını önceden atar, degazörün buhar yükünü azaltır.", 3800, -1150, 120)
+OX, OY = 0, 0
+
+# ===================================================================
 #  4) EKİPMAN LİSTESİ, LEJANT, NOTLAR, ANTET
 # ===================================================================
 OX, OY = 0, 0
@@ -882,7 +957,7 @@ notes = (
     "4. Pompalar iki skid üzerinde, dikey çok kademeli, 1 asıl + 1 yedek (eş yaşlandırma).\\P"
     "5. Buhar ana hattı kazan üstü manifolddan çıkar, duvar boyunca yüksek kottan\\P"
     "    degazör önündeki ayaklı kollektöre iner. Kollektör: giriş, P1 üretim hattı + bypass,\\P"
-    "    P2 degazöre (PRV), P3 kondens tankına, 2 yedek kör flanş, drenaj ayağı, 2 PI + PS.\\P"
+    "    P2 degazöre (PRV), P3 kondens tankına (ön ısıtma buharı), 2 yedek kör flanş, drenaj ayağı, 2 PI + PS.\\P"
     "6. Gaz hattı aynı duvar boyunca gelir; RMS regülatör duvardadır. Gaz alarmı selenoidi kapatır.\\P"
     "7. HMI işletme değerleri: 6,3 bar, 167 °C, ~2100 kg/h, iletkenlik ~1100 µS/cm.\\P"
     "8. Emniyet ventili ve vent tahliyeleri bina dışına verilmelidir.\\P"
@@ -923,10 +998,11 @@ cfg = Configuration(background_policy=BackgroundPolicy.WHITE,
 Frontend(RenderContext(doc), MatplotlibBackend(ax), config=cfg).draw_layout(msp, finalize=True)
 
 views = {
-    "tumu": (-6500, -34000, 45500, 9000),
+    "tumu": (-6500, -37000, 45500, 9000),
     "plan": (-4600, -5300, 21500, 8000),
     "sema": (-6500, -19500, 29500, -6300),
     "bb":   (-2500, -34000, 9500, -22000),
+    "akis": (11000, -36500, 29800, -20200),
 }
 with PdfPages(OUT + ".pdf") as pdf:
     for name, (x1, y1, x2, y2) in views.items():
