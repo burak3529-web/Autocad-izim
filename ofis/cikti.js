@@ -234,5 +234,5 @@ window.Cikti = (() => {
   const EXT = { lisp: "lsp", autolisp: "lsp", lsp: "lsp", python: "py", py: "py", scr: "scr", bash: "sh", sh: "sh", js: "js", javascript: "js", json: "json", markdown: "md", md: "md", csv: "csv", dxf: "dxf", vba: "bas", vb: "bas", sql: "sql", html: "html", xml: "xml" };
   const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim()).map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
 
-  return { zip, parse, docx, xlsx, tablesOf, pdf, dxf, codeBlocks, plain };
+  return { zip, parse, runs, docx, xlsx, tablesOf, pdf, dxf, codeBlocks, plain };
 })();

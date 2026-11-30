@@ -1,13 +1,13 @@
 <title>Piksel Ofis</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool with a game skin
    IDEA a top-down 16-bit office floor where every worker is a real agent you can walk up to
    PICTURE the office floor itself, drawn pixel by pixel, agents typing at their desks
    COLOUR fixed night-shift palette: deep indigo UI, warm wood floor, teal walls, amber accent
-   TYPE Press Start 2P for names, VT323 for talk
+   TYPE Press Start 2P for labels, IBM Plex Sans for reading, VT323 for small chrome
    LAYOUT laptop: office left, chat panel right; phone: office on top, panel below */
 :root{color-scheme:dark;--bg:#14132b;--panel:#1f1d42;--panel2:#2a2858;--ink:#f3eedb;--dim:#a9a4cf;--amber:#ffb84d;--teal:#3fd0c0;--line:#3d3a78}
 *{box-sizing:border-box;min-width:0}
@@ -15,63 +15,86 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.25 "VT323",ui-monospace,monospace;overflow-x:clip}
 .wrap{padding-block:18px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
 h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
-.sub{color:var(--dim);margin:0 0 14px;font-size:20px}
+.sub{color:var(--dim);margin:0 0 16px;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;max-width:80ch}
 .grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}}
-.scene{position:relative;width:100%;aspect-ratio:320/224;border:4px solid #000;box-shadow:0 0 0 4px var(--line);background:#000;align-self:start}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) minmax(400px,1fr);align-items:start}.panel{position:sticky;top:12px;height:calc(100svh - 24px);max-height:900px}}
+@media(min-width:1240px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(460px,1fr)}}
+.scene{container-type:inline-size;position:relative;width:100%;aspect-ratio:320/224;border:4px solid #000;box-shadow:0 0 0 4px var(--line);background:#000;align-self:start}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.tag{position:absolute;transform:translate(-50%,0);font:8px/1 "Press Start 2P",monospace;color:#fff;background:rgba(10,8,30,.82);border:2px solid #000;padding:4px 5px;cursor:pointer;white-space:nowrap}
+.tag{position:absolute;transform:translate(-50%,0);font:clamp(5px,1.15cqw,9px)/1 "Press Start 2P",monospace;color:#fff;background:rgba(10,8,30,.82);border:2px solid #000;padding:.5em .6em;cursor:pointer;white-space:nowrap}
 .tag:hover,.tag:focus-visible{background:var(--amber);color:#000;outline:none}
 .tag.on{background:var(--teal);color:#000}
-.room{position:absolute;transform:translate(-50%,-50%);font:7px/1 "Press Start 2P",monospace;color:#000;background:rgba(255,184,77,.9);border:2px solid #000;padding:3px 4px;white-space:nowrap;cursor:pointer}
+.room{position:absolute;transform:translate(-50%,-50%);font:clamp(5px,1cqw,8px)/1 "Press Start 2P",monospace;color:#000;background:rgba(255,184,77,.9);border:2px solid #000;padding:.45em .55em;white-space:nowrap;cursor:pointer}
 .room.nb{cursor:default;background:rgba(243,238,219,.85)}
 .chips{display:none;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chips button{font:8px "Press Start 2P",monospace;background:var(--panel2);color:var(--ink);border:2px solid #000;padding:8px;min-height:36px;cursor:pointer}
+.chips button{font:9px "Press Start 2P",monospace;background:var(--panel2);color:var(--ink);border:2px solid #000;padding:8px;min-height:36px;cursor:pointer}
 .chips button.on{background:var(--teal);color:#000}
-.notes{width:100%;flex:1;min-height:260px;font:21px/1.3 "VT323",monospace;background:#fdf6c9;color:#2a2410;border:2px solid #000;padding:12px;resize:vertical}
+.notes{width:100%;flex:1;min-height:260px;font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif;background:#fdf6c9;color:#2a2410;border:2px solid #000;padding:12px;resize:vertical}
 .hit{position:absolute;transform:translate(-50%,-100%);width:10%;height:24%;background:none;border:0;cursor:pointer}
 @media(max-width:600px){.tag,.room{display:none}.chips{display:flex}}
-.panel{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line);display:flex;flex-direction:column;min-height:520px;max-height:min(80vh,760px)}
+.panel{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line);display:flex;flex-direction:column;height:min(78svh,760px);min-height:480px}
 .tabs{display:flex;border-bottom:4px solid #000}
-.tabs button{flex:1;font:9px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:0;padding:12px 6px;cursor:pointer}
+.tabs button{flex:1;font:10px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:0;padding:15px 6px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
 .tabs button.on{background:var(--panel);color:var(--amber)}
-.head{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:2px dashed var(--line)}
-.head canvas{width:48px;height:48px;image-rendering:pixelated;background:var(--panel2);border:2px solid #000;flex:none}
-.head b{font:11px/1.5 "Press Start 2P",monospace;display:block;color:var(--teal)}
-.head span{color:var(--dim);font-size:19px}
-.log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;border:2px solid #000;max-width:94%}
-.msg.u{align-self:flex-end;background:#3b3577}
-.msg.a{align-self:flex-start;background:#26244f}
-.msg .who{display:block;font:8px "Press Start 2P",monospace;color:var(--amber);margin-bottom:6px}
-.exp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
-.exp .st{font-size:17px;color:var(--dim)}
-.msg .save{font:8px "Press Start 2P",monospace;min-height:30px;background:none;color:var(--teal);border:2px solid var(--teal);padding:4px 6px;cursor:pointer}
-.empty{color:var(--dim);margin:auto;text-align:center;max-width:30ch}
+.head{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:2px dashed var(--line)}
+.head canvas{width:44px;height:44px;image-rendering:pixelated;background:var(--panel2);border:2px solid #000;flex:none}
+.head b{font:12px/1.6 "Press Start 2P",monospace;display:block;color:var(--teal)}
+.head span{color:var(--dim);font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+.log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;scrollbar-color:var(--line) transparent}
+.msg{overflow-wrap:anywhere;padding:12px 14px;border:2px solid #000;font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+.msg.u{align-self:flex-end;background:#3b3577;max-width:85%;white-space:pre-wrap}
+.msg.a{align-self:stretch;background:#24224b}
+.msg .who{display:block;font:9px "Press Start 2P",monospace;color:var(--amber);margin-bottom:10px}
+.md>*{margin:0 0 10px}.md>*:last-child{margin-bottom:0}
+.md h3{font:700 18px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--amber);margin-top:16px}.md h4{font:700 16px/1.35 "IBM Plex Sans",system-ui,sans-serif;color:var(--teal);margin-top:14px}.md h5{font:600 15px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
+.md>h3:first-child,.md>h4:first-child{margin-top:0}
+.md strong{color:#fff;font-weight:700}
+.md ul,.md ol{padding-left:22px}.md li{margin:3px 0}.md li::marker{color:var(--teal)}
+.md hr{border:0;border-top:1px dashed var(--line);margin:14px 0}
+.md code{font:13px "IBM Plex Mono",ui-monospace,monospace;background:#15143a;padding:1px 5px;border:1px solid var(--line)}
+.md .tw{overflow-x:auto;border:1px solid var(--line)}
+.md table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+.md th,.md td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.md th{background:#2f2c66;color:var(--amber);font-weight:600;white-space:nowrap}
+.md tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+.md td{min-width:6em}
+.md td.n{min-width:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.md .cb{position:relative;background:#0f0e24;border:1px solid var(--line)}
+.md .cb .lang{position:absolute;top:0;left:0;font:8px "Press Start 2P",monospace;color:var(--dim);padding:6px 8px}
+.md .cb button{position:absolute;top:4px;right:4px;font:8px "Press Start 2P",monospace;background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:5px 7px;cursor:pointer}
+.md pre{margin:0;padding:28px 12px 12px;overflow-x:auto;font:13px/1.5 "IBM Plex Mono",ui-monospace,monospace;color:#d8f5ef;white-space:pre}
+.exp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.exp .st{font:13px "IBM Plex Sans",system-ui,sans-serif;color:var(--dim)}
+.msg .save{font:9px "Press Start 2P",monospace;min-height:32px;background:none;color:var(--teal);border:2px solid var(--teal);padding:4px 6px;cursor:pointer}
+.empty{color:var(--dim);margin:auto;text-align:center;max-width:34ch;font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+.msg .save:hover{background:var(--teal);color:#000}
 form{display:flex;flex-direction:column;gap:8px;padding:12px;border-top:4px solid #000;position:relative}
 form.drag::after{content:"BIRAK";position:absolute;inset:0;display:grid;place-items:center;background:rgba(63,208,192,.85);color:#000;font:12px "Press Start 2P",monospace}
 .row{display:flex;gap:8px}
 .tray{display:flex;flex-wrap:wrap;gap:6px}
 .tray:empty{display:none}
-.chip{display:flex;align-items:center;gap:6px;background:#0f0e24;border:2px solid var(--line);padding:3px 4px 3px 3px;max-width:100%;font-size:18px}
+.chip{display:flex;align-items:center;gap:6px;background:#0f0e24;border:2px solid var(--line);padding:3px 4px 3px 3px;max-width:100%;font:13px "IBM Plex Sans",system-ui,sans-serif}
 .chip img{width:34px;height:34px;object-fit:cover;image-rendering:auto;border:1px solid #000;flex:none}
 .chip .k{font:7px/1 "Press Start 2P",monospace;background:var(--panel2);color:var(--amber);width:34px;height:34px;display:grid;place-items:center;flex:none}
 .chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:16ch}
-.chip .st{color:var(--dim);font-size:16px;white-space:nowrap}
+.chip .st{color:var(--dim);font-size:12px;white-space:nowrap}
 .chip .st.err{color:#ff7b7b;white-space:normal}
 .chip button{background:none;border:0;color:var(--dim);font:16px monospace;cursor:pointer;padding:0 4px;min-height:28px}
-.att{display:block;font-size:17px;color:var(--teal);margin-top:6px}
+.att{display:block;font:13px "IBM Plex Sans",system-ui,sans-serif;color:var(--teal);margin-top:6px}
 .clip{padding:0 10px}
-textarea{flex:1;font:20px/1.2 "VT323",monospace;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:8px;resize:none;height:64px}
+textarea{flex:1;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:10px 12px;resize:none;height:66px;max-height:180px}
+textarea::placeholder{color:#7d78a8}
 textarea:focus{outline:2px solid var(--amber)}
 .btn{font:10px "Press Start 2P",monospace;background:var(--amber);color:#000;border:0;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3);padding:0 14px;cursor:pointer;min-height:44px}
 .btn:active{box-shadow:inset 4px 4px 0 rgba(0,0,0,.3)}
 .btn.ghost{background:var(--panel2);color:var(--ink)}
 .btn:disabled{opacity:.5;cursor:default}
-.note{font-size:18px;color:var(--dim);padding:0 12px 10px}
+.note{font:13px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:#ffcf8a;padding:0 14px 10px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.steps li{display:flex;gap:8px;align-items:baseline;background:#26244f;border:2px solid #000;padding:6px 8px}
-.steps li i{font:8px "Press Start 2P",monospace;font-style:normal;color:var(--teal);flex:none}
+.steps{margin-top:10px!important}
+.steps li{display:flex;gap:10px;align-items:baseline;background:#1b1940;border:2px solid #000;padding:8px 10px;font-size:14px}
+.steps li i{font:9px "Press Start 2P",monospace;font-style:normal;color:var(--teal);flex:none}
 .steps li.run{border-color:var(--amber)}
 .steps li.ok i::after{content:" ✔";color:#7be07b}
 </style>
@@ -270,9 +293,25 @@ avatar($("av2"),A[0]);avatar($("av3"),U);
 
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 let downloads=null;
+function inl(parent,s){for(const r of Cikti.runs(s)){parent.append(r.b?el("strong",null,r.s):document.createTextNode(r.s))}}
+const isNum=s=>/^[-+]?[\d.,]+\s?(TL|₺|USD|EUR|€|\$|%|adet|m|mm|kg|m²|m³)?$/i.test(String(s).trim());
+function md(box,text){
+  box.textContent="";let list=null,lk="";
+  for(const b of Cikti.parse(text)){
+    if(b.t!=="li")list=null;
+    if(b.t==="h")inl(box.appendChild(el(b.lv<=2?"h3":b.lv===3?"h4":"h5")),b.s);
+    else if(b.t==="p")inl(box.appendChild(el("p")),b.s);
+    else if(b.t==="li"){const k=(b.num?"ol":"ul")+b.lv;if(!list||lk!==k){list=box.appendChild(el(b.num?"ol":"ul"));if(b.lv)list.style.marginLeft=b.lv*18+"px";lk=k}inl(list.appendChild(el("li")),b.s)}
+    else if(b.t==="hr")box.append(el("hr"));
+    else if(b.t==="code"){const w=el("div","cb");if(b.lang)w.append(el("span","lang",b.lang));const c=el("button",null,"KOPYALA");c.type="button";
+      c.onclick=async()=>{try{await navigator.clipboard.writeText(b.s);c.textContent="KOPYALANDI"}catch(e){c.textContent="SEÇ+KOPYALA"}setTimeout(()=>c.textContent="KOPYALA",1500)};
+      w.append(c,el("pre",null,b.s));box.append(w)}
+    else if(b.t==="table"){const w=el("div","tw"),t=el("table");b.rows.forEach((row,i)=>{const tr=el("tr");row.forEach(c=>{const td=el(i?"td":"th");if(i&&isNum(Cikti.plain(c)))td.className="n";inl(td,c);tr.append(td)});t.append(tr)});w.append(t);box.append(w)}
+  }
+}
 function addMsg(log,role,text,who){
   const m=el("div","msg "+(role==="user"?"u":"a"));if(who)m.append(el("span","who",who));
-  const body=el("div",null,text);m.append(body);log.append(m);log.scrollTop=log.scrollHeight;
+  const body=el("div",role==="user"?null:"md");if(role==="user")body.textContent=text;else md(body,text);m.append(body);log.append(m);log.scrollTop=log.scrollHeight;
   return {m,body};
 }
 const slug=s=>String(s).toLocaleLowerCase("tr").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"cikti";
@@ -456,7 +495,8 @@ async function pack(tray){
 }
 const CAP=20000,cap=s=>s.length>CAP?s.slice(0,CAP)+"\n…(kısaltıldı)":s;
 
-function enterSends(ta,form){ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}})}
+function grow(ta){ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(180,Math.max(66,ta.scrollHeight+4))+"px"})}
+function enterSends(ta,form){grow(ta);ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}})}
 enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
 
 async function ask(a,turns,onText,images){
@@ -470,15 +510,15 @@ $("f").addEventListener("submit",async e=>{
   e.preventDefault();let q=$("q").value.trim();if(!sample||busy)return;
   if(fT.busy()){say($("note"),"");$("note").textContent="Ekler hâlâ işleniyor, birazdan tekrar bas.";return}
   const pk=await pack(fT);if(!q&&!pk.names)return;if(!q)q="Ekteki dosyalara bak ve ne gördüğünü özetle.";
-  const a=cur;$("note").hidden=true;$("q").value="";$("send").disabled=true;fT.clear();
+  const a=cur;$("note").hidden=true;$("q").value="";$("q").style.height="";$("send").disabled=true;fT.clear();
   const h=hist[a.id]=(hist[a.id]||[]).slice(-16);
   const turns=[...h.map(t=>({role:t.role,content:cap(t.content)})),{role:"user",content:q+pk.text}];
   h.push({role:"user",content:cap(q+pk.text),show:q,att:pk.names});save();
   const log=$("log");log.querySelector(".empty")?.remove();attLine(addMsg(log,"user",q).m,pk.names);
   const r=addMsg(log,"assistant",pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…");
-  try{const text=await ask(a,turns,({text})=>{r.body.textContent=text;log.scrollTop=log.scrollHeight},pk.images);
+  try{const text=await ask(a,turns,({text})=>{md(r.body,text);log.scrollTop=log.scrollHeight},pk.images);
     h.push({role:"assistant",content:text});save();addSave(r.m,text,a.id)}
-  catch(err){r.body.textContent=err.text||"…";if(err.code!=="cancelled")say($("note"),err.code);h.pop();save()}
+  catch(err){md(r.body,err.text||"…");if(err.code!=="cancelled")say($("note"),err.code);h.pop();save()}
   finally{$("send").disabled=false}
 });
 
@@ -486,7 +526,7 @@ $("mf").addEventListener("submit",async e=>{
   e.preventDefault();let q=$("mq").value.trim();if(!sample||busy)return;
   if(mT.busy()){$("mnote").hidden=false;$("mnote").textContent="Ekler hâlâ işleniyor, birazdan tekrar bas.";return}
   const pk=await pack(mT);if(!q&&!pk.names)return;if(!q)q="Ekteki dosyaları incele ve ne yapılması gerektiğini planla.";
-  $("mnote").hidden=true;$("mq").value="";$("msend").disabled=true;mT.clear();
+  $("mnote").hidden=true;$("mq").value="";$("mq").style.height="";$("msend").disabled=true;mT.clear();
   const log=$("mlog");log.textContent="";attLine(addMsg(log,"user",q).m,pk.names);
   const boss=A[0],r=addMsg(log,"assistant","Müdür planlıyor…","MÜDÜR");
   clearTimeout(window._mt);meetAtt=[boss.id];
@@ -497,7 +537,7 @@ $("mf").addEventListener("submit",async e=>{
     try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Mek.Satınalma|Elk.Satınalma\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
     finally{busy=null}
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
-    r.body.textContent=String(plan?.ozet||"Plan hazır.");
+    md(r.body,String(plan?.ozet||"Plan hazır."));
     const ul=el("ol","steps");steps.forEach((s,i)=>{const li=el("li");li.append(el("i",null,s.a.n),el("span",null,s.is));li.id="st"+i;ul.append(li)});r.m.append(ul);
     for(const s of steps)if(!meetAtt.includes(s.a.id)&&meetAtt.length<SEATS.length)meetAtt.push(s.a.id);
     let ctx="";
@@ -505,7 +545,7 @@ $("mf").addEventListener("submit",async e=>{
       const s=steps[i],li=$("st"+i);li.classList.add("run");
       const out=addMsg(log,"assistant","Çalışıyor…",s.a.n.toUpperCase());
       const prompt="Ekip görevi: "+q+"\n\nSenin işin: "+s.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları:\n"+ctx.slice(-12000):"");
-      const text=await ask(s.a,[{role:"user",content:prompt}],({text})=>{out.body.textContent=text;log.scrollTop=log.scrollHeight},pk.images);
+      const text=await ask(s.a,[{role:"user",content:prompt}],({text})=>{md(out.body,text);log.scrollTop=log.scrollHeight},pk.images);
       addSave(out.m,text,s.a.id);ctx+="\n\n### "+s.a.n+"\n"+text;li.classList.remove("run");li.classList.add("ok");
       const h=hist[s.a.id]=(hist[s.a.id]||[]).slice(-16);h.push({role:"user",content:"[Toplantı] "+s.is},{role:"assistant",content:text});save();
     }
