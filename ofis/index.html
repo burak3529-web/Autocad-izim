@@ -34,8 +34,28 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 @media(max-width:600px){.tag,.room{display:none}.chips{display:flex}}
 .panel{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line);display:flex;flex-direction:column;height:min(78svh,760px);min-height:480px}
 .tabs{display:flex;border-bottom:4px solid #000}
-.tabs button{flex:1;font:10px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:0;padding:15px 6px;cursor:pointer}
+.tabs button{flex:1;font:9px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:0;padding:15px 6px;cursor:pointer}
 .tabs button:hover{color:var(--ink)}
+#nBadge{display:inline-block;margin-left:6px;background:#ff5e5e;color:#fff;padding:2px 5px;font-size:8px;vertical-align:1px}
+#nBadge[hidden]{display:none}
+.filt{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}
+.filt button{font:8px "Press Start 2P",monospace;background:var(--panel2);color:var(--dim);border:2px solid #000;padding:7px 8px;cursor:pointer;min-height:30px}
+.filt button.on{background:var(--amber);color:#000}
+.nw{background:#24224b;border:2px solid #000;padding:12px 14px;font:14px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.nw.new{border-color:var(--amber)}
+.nw .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.nw .k{font:8px "Press Start 2P",monospace;padding:4px 6px;color:#000}
+.nw .k.makine{background:#9cc3ff}.nw .k.enerji{background:#ffd43b}.nw .k.yangin{background:#ff8a65}.nw .k.deprem{background:#c3a6ff}
+.nw .d{font-size:12px;color:var(--dim)}
+.nw .du{font-size:12px;border:1px solid var(--line);padding:1px 6px;color:var(--teal)}
+.nw .du.w{color:#ffcf8a}
+.nw h3{font:700 16px/1.35 "IBM Plex Sans",system-ui,sans-serif;margin:2px 0 6px;color:#fff}
+.nw p{margin:0 0 8px}
+.nw .etki{border-left:3px solid var(--teal);padding:4px 10px;background:rgba(63,208,192,.07);margin:0 0 8px}
+.nw .etki b{color:var(--teal);font-weight:600}
+.nw .src{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+.nw .src a{color:var(--amber)}
+.nw .nn{font:8px "Press Start 2P",monospace;background:#ff5e5e;color:#fff;padding:3px 5px}
 .tabs button.on{background:var(--panel);color:var(--amber)}
 .head{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:2px dashed var(--line)}
 .head canvas{width:44px;height:44px;image-rendering:pixelated;background:var(--panel2);border:2px solid #000;flex:none}
@@ -106,7 +126,7 @@ textarea:focus{outline:2px solid var(--amber)}
     <div class="left"><div class="scene" id="scene"><canvas id="cv" width="320" height="224"></canvas></div>
     <div class="chips" id="chips"></div></div>
     <section class="panel">
-      <div class="tabs"><button id="tChat" class="on">SOHBET</button><button id="tMeet">TOPLANTI</button><button id="tOda">ODAM</button></div>
+      <div class="tabs"><button id="tChat" class="on">SOHBET</button><button id="tMeet">TOPLANTI</button><button id="tNews">HABER<span id="nBadge" hidden></span></button><button id="tOda">ODAM</button></div>
       <div id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div class="head"><canvas id="av" width="16" height="16"></canvas><div><b id="hName"></b><span id="hRole"></span></div></div>
         <div class="log" id="log"></div>
@@ -118,6 +138,11 @@ textarea:focus{outline:2px solid var(--amber)}
         <div class="log" id="mlog"><p class="empty">Örnek: “5x4 m'lik bir oda planını DXF olarak çizecek Python scripti hazırlayın, test edin ve kısa bir kullanım notu yazın.”</p></div>
         <div class="note" id="mnote" hidden></div>
         <form id="mf"><div class="tray" id="mTray"></div><div class="row"><button type="button" class="btn ghost clip" id="mClip" title="Dosya ekle">+EK</button><textarea id="mq" placeholder="Ekibe görev ver… Dosya da ekleyebilirsin."></textarea><button class="btn" id="msend">BAŞLAT</button></div><input type="file" id="mIn" multiple hidden></form>
+      </div>
+      <div id="newsView" style="display:none;flex-direction:column;flex:1;min-height:0">
+        <div class="head"><canvas id="av4" width="16" height="16"></canvas><div style="flex:1"><b>MEVZUAT HABERCİSİ</b><span id="nMeta">Makine · Enerji · Yangın · Deprem yönetmelikleri</span></div><button class="btn ghost" id="askNews" type="button">SOR</button></div>
+        <div class="filt" id="nFilt"></div>
+        <div class="log" id="nlog"><p class="empty">Haberler yükleniyor…</p></div>
       </div>
       <div id="odaView" style="display:none;flex-direction:column;flex:1;min-height:0">
         <div class="head"><canvas id="av3" width="16" height="16"></canvas><div><b>SENİN ODAN</b><span>Notların sadece bu tarayıcıda saklanır.</span></div></div>
@@ -133,7 +158,9 @@ textarea:focus{outline:2px solid var(--amber)}
 {
 const A=[
  {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:158,y:70,item:"phone",
-  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Mek.Satınalma, Elk.Satınalma), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik malzemeler Mek.Satınalma'ya, elektrik malzemeleri Elk.Satınalma'ya. Küçük işse tek kişiye ver."},
+  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Mek.Satınalma, Elk.Satınalma, Haberci), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik malzemeler Mek.Satınalma'ya, elektrik malzemeleri Elk.Satınalma'ya. Yönetmelik ve mevzuat sorularını Haberci'ye ver. Küçük işse tek kişiye ver."},
+ {id:"haberci",n:"Haberci",role:"Mevzuat habercisi · makine, enerji, yangın, deprem yönetmelikleri",shirt:"#e84393",hair:"#2d3436",skin:"#f1c27d",x:108,y:70,item:"news",
+  p:"Sen ofisin mevzuat habercisisin. Makine emniyeti, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip edersin. Bu sohbette internete erişimin yok; aşağıda ofisin haber arşivi var, cevaplarını ona dayandır ve kaynak adını ver. Arşivde olmayan bir değişiklik sorulursa bilmediğini söyle ve haberin her sabah otomatik tarandığını hatırlat. Bir değişikliğin mühendislik/çizim/satınalma işlerine etkisini somut maddelerle anlat (ne zaman yürürlüğe giriyor, kimi etkiliyor, ne yapılmalı). Yayımlanmış ile taslak/planlanan değişikliği ayır."},
  {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:108,y:124,item:"blueprint",
   p:"Sen AutoCAD çizim uzmanısın. AutoLISP (.lsp), AutoCAD script (.scr) ve Python ezdxf ile DXF üretimi yaparsın. Birimleri belirt (varsayılan mm). Varsayılan katmanlar: 0-DUVAR, 1-KAPI-PENCERE, 2-OLCU, 3-YAZI, 4-AKS (CENTER), 5-TARAMA. Kodu tam ve çalışır ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz, varsayımlarını listele."},
  {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:156,y:124,item:"mug",
@@ -156,7 +183,7 @@ const norm=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü]/
 const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("mek")&&k.includes("sat")?A.find(a=>a.id==="mekanik-satinalma"):k.includes("el")&&k.includes("sat")?A.find(a=>a.id==="elektrik-satinalma"):null)};
 const $=s=>document.getElementById(s);
 const cv=$("cv"),g=cv.getContext("2d");
-let cur=A[0],busy=null,hist={},meetAtt=[];
+let cur=A[0],busy=null,hist={},meetAtt=[],news=[],newsMeta=null,unread=0,newsFilter="hepsi";
 try{hist=JSON.parse(localStorage.getItem("pofis")||"{}")||{}}catch(e){hist={}}
 const save=()=>{try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}};
 const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
@@ -217,7 +244,7 @@ function room(t){
   const hA=((d.getHours()%12)+d.getMinutes()/60)/12*6.283,mA=d.getMinutes()/60*6.283;
   R("#111",204,13,1,1);R("#c0392b",204+Math.round(Math.sin(mA)*3),13-Math.round(Math.cos(mA)*3),1,1);R("#111",204+Math.round(Math.sin(hA)*2),13-Math.round(Math.cos(hA)*2),1,1);
   R("#3d3a78",150,88,52,4);R("#2a2858",146,92,60,1);
-  plant(108,34);plant(236,34);
+  plant(236,34);
   R("#555",236,62,10,18);R("#9fd8ff",237,52,8,10);R("#c8ecff",238,53,2,7);R("#2e86de",240,70,2,2);
 }
 const SEATS=[{x:24,y:146},{x:45,y:146},{x:66,y:146},{x:24,y:186,back:1},{x:45,y:186,back:1},{x:66,y:186,back:1}];
@@ -248,6 +275,7 @@ function desk(a,t,working){
   if(it==="books"){R("#c0392b",x+3,y-2,10,2);R("#2e86de",x+4,y-4,9,2);R("#f1c40f",x+3,y-6,10,2)}
   if(it==="wrench"){R("#b0b7bf",x+3,y-2,10,2);R("#b0b7bf",x+2,y-4,3,2);R("#b0b7bf",x+2,y,3,1);R("#ff8c1a",x+12,y-6,4,4);R("#5d6d7e",x+13,y-5,2,2)}
   if(it==="bolt"){R("#222",x+3,y-5,8,5);R("#c0392b",x+4,y-4,6,3);R("#ffd43b",x+7,y-7,2,3);R("#ffd43b",x+6,y-5,2,2);R("#ffd43b",x+5,y-3,2,2)}
+  if(it==="news"){R("#f3eedb",x+2,y-4,13,5);R("#888",x+3,y-3,5,1);R("#888",x+3,y-1,11,1);R("#c0392b",x+10,y-3,4,1);R("#555",x+30,y-9,1,8);R("#e84393",x+29,y-10,3,2)}
   if(it==="globe"){R("#2e86de",x+4,y-6,6,6);R("#27ae60",x+5,y-5,3,2);R("#6d3a20",x+6,y,2,1)}
 }
 function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+7,2,2);const k=Math.floor(t/250)%4;for(let i=0;i<3;i++)R(i<k?"#111":"#bbb",x+3+i*3,y+3,2,2)}
@@ -258,6 +286,7 @@ function frame(t){
     if(seat<0)person(a,a.x+9,a.y-17,bob);else chairOnly(a.x+9,a.y-17);
     desk(a,t,working&&seat<0);
     if(working&&seat<0)bubble(a.x+16,a.y-30,t);
+    if(a.id==="haberci"&&unread>0&&seat<0&&!working){const bx=a.x+15,by=a.y-31;R("#000",bx-1,by-1,9,10);R("#ffb84d",bx,by,7,8);R("#000",bx+3,by+1,1,4);R("#000",bx+3,by+6,1,1);R("#ffb84d",bx+2,by+8,2,2)}
     if(cur===a&&seat<0){R("#ffb84d",a.x+9,a.y-22,10,1);R("#ffb84d",a.x+13,a.y-21,2,2)}
   }
   // meeting seats: top row behind table, then table, then backs
@@ -283,13 +312,13 @@ for(const[label,x,y,go]of[["SENİN ODAN",50,107,"oda"],["TOPLANTI ODASI",50,216,
   const b=document.createElement("button");b.className="room"+(go?"":" nb");b.textContent=label;b.style.left=x/W*100+"%";b.style.top=y/H*100+"%";
   if(go)b.onclick=()=>tab(go);else b.tabIndex=-1;scene.append(b);
 }
-for(const[label,go]of[["ODAM","oda"],["TOPLANTI","meet"]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>tab(go);$("chips").append(b)}
+for(const[label,go]of[["HABER","news"],["ODAM","oda"],["TOPLANTI","meet"]]){const b=document.createElement("button");b.textContent=label;b.onclick=()=>tab(go);$("chips").append(b)}
 cv.addEventListener("click",e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
   const inR=k=>{const[a,b,w,h]=RM[k];return x>=a&&x<a+w&&y>=b&&y<b+h};if(inR("me"))tab("oda");else if(inR("meet"))tab("meet")});
 function avatar(c,a){const x=c.getContext("2d");x.clearRect(0,0,16,16);const s=g;
   const f=(col,X,Y,w,h)=>{x.fillStyle=col;x.fillRect(X,Y,w,h)};
   f(a.shirt,3,11,10,5);f(a.skin,4,3,8,8);f(a.hair,4,2,8,3);f(a.hair,4,2,1,6);f(a.hair,11,2,1,6);f("#111",6,7,1,1);f("#111",9,7,1,1)}
-avatar($("av2"),A[0]);avatar($("av3"),U);
+avatar($("av2"),A[0]);avatar($("av3"),U);avatar($("av4"),A.find(a=>a.id==="haberci"));
 
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 let downloads=null;
@@ -352,9 +381,10 @@ function renderChat(){
   if(!h.length)log.append(el("p","empty",cur.n+" masasında seni bekliyor. Ne yapmasını istersin?"));
   for(const t of h){const r=addMsg(log,t.role,t.show??t.content);attLine(r.m,t.att);if(t.role==="assistant")addSave(r.m,t.content,cur.id)}
 }
-function pick(a){cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
-function tab(w){for(const[k,v,b]of[["chat","chatView","tChat"],["meet","meetView","tMeet"],["oda","odaView","tOda"]]){$(v).style.display=k===w?"flex":"none";$(b).classList.toggle("on",k===w)}}
-$("tChat").onclick=()=>tab("chat");$("tMeet").onclick=()=>tab("meet");$("tOda").onclick=()=>tab("oda");
+function pick(a,chat){if(a.id==="haberci"&&!chat){tab("news");return}cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
+function tab(w){for(const[k,v,b]of[["chat","chatView","tChat"],["meet","meetView","tMeet"],["news","newsView","tNews"],["oda","odaView","tOda"]]){$(v).style.display=k===w?"flex":"none";$(b).classList.toggle("on",k===w)}if(w==="news")markSeen()}
+$("tChat").onclick=()=>tab("chat");$("tMeet").onclick=()=>tab("meet");$("tOda").onclick=()=>tab("oda");$("tNews").onclick=()=>tab("news");
+$("askNews").onclick=()=>pick(A.find(a=>a.id==="haberci"),true);
 $("callBoss").onclick=()=>pick(A[0]);$("goMeet").onclick=()=>tab("meet");
 try{$("notes").value=localStorage.getItem("pofis-not")||""}catch(e){}
 $("notes").addEventListener("input",()=>{try{localStorage.setItem("pofis-not",$("notes").value)}catch(e){}});
@@ -495,6 +525,42 @@ async function pack(tray){
 }
 const CAP=20000,cap=s=>s.length>CAP?s.slice(0,CAP)+"\n…(kısaltıldı)":s;
 
+// ---------- haberci ----------
+const KAT={makine:"MAKİNE",enerji:"ENERJİ",yangin:"YANGIN",deprem:"DEPREM"};
+let seen=0;try{seen=+localStorage.getItem("pofis-haber-seen")||0}catch(e){}
+const tsOf=n=>Date.parse(n.eklendi||n.yayim||0)||0;
+const fmtD=s=>{const d=new Date(s);return isNaN(d)?String(s||""):d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})};
+function newsCtx(){if(!news.length)return"\n\nHABER ARŞİVİ: (boş)";return"\n\nHABER ARŞİVİ (en yeni önce):\n"+news.slice(0,25).map(n=>"- ["+(KAT[n.kategori]||n.kategori)+"] "+n.baslik+" | yayım: "+(n.yayim||"?")+" | yürürlük: "+(n.yururluk||"?")+" | durum: "+(n.durum||"?")+"\n  "+n.ozet+"\n  Etki: "+(n.etki||"")+"\n  Kaynak: "+(n.kaynaklar||[]).map(k=>k.ad).join(", ")).join("\n")}
+function markSeen(){const mx=Math.max(seen,...news.map(tsOf));if(mx>seen){seen=mx;try{localStorage.setItem("pofis-haber-seen",String(seen))}catch(e){}}setTimeout(()=>{unread=0;badge()},4000)}
+function badge(){const b=$("nBadge");b.hidden=!unread;b.textContent=unread}
+function renderFilt(){const f=$("nFilt");f.textContent="";for(const[k,l]of[["hepsi","TÜMÜ"],...Object.entries(KAT)]){const n=k==="hepsi"?news.length:news.filter(x=>x.kategori===k).length;const b=el("button",newsFilter===k?"on":null,l+" "+n);b.type="button";b.onclick=()=>{newsFilter=k;renderNews()};f.append(b)}}
+function renderNews(){
+  renderFilt();const L=$("nlog");L.textContent="";
+  const list=news.filter(n=>newsFilter==="hepsi"||n.kategori===newsFilter);
+  if(!list.length){L.append(el("p","empty",news.length?"Bu kategoride haber yok.":"Henüz haber yok. Haberci her sabah Resmî Gazete ve bakanlık duyurularını tarar."));return}
+  for(const n of list){
+    const c=el("article","nw"+(tsOf(n)>seen?" new":""));const top=el("div","top");
+    top.append(el("span","k "+(KAT[n.kategori]?n.kategori:""),KAT[n.kategori]||String(n.kategori||"")));
+    if(n.durum)top.append(el("span","du"+(/planlan|taslak|doğrulan/i.test(n.durum)?" w":""),n.durum));
+    if(tsOf(n)>seen)top.append(el("span","nn","YENİ"));
+    if(n.yayim)top.append(el("span","d","Yayım: "+fmtD(n.yayim)));
+    if(n.yururluk)top.append(el("span","d","Yürürlük: "+n.yururluk));
+    c.append(top,el("h3",null,n.baslik||""),el("p",null,n.ozet||""));
+    if(n.etki){const e=el("p","etki");e.append(el("b",null,"Bizi nasıl etkiler: "),document.createTextNode(n.etki));c.append(e)}
+    const sr=el("div","src");for(const k of n.kaynaklar||[]){if(/^https:\/\//.test(k.url||"")){const a=el("a",null,k.ad||"kaynak");a.href=k.url;a.target="_blank";a.rel="noopener";sr.append(a)}}c.append(sr);L.append(c)
+  }
+  const rep=el("div","nw");rep.append(el("span","d","Listeyi rapor olarak indir:"));
+  addSave(rep,"# Mevzuat Değişiklikleri\n\n| Kategori | Başlık | Yayım | Yürürlük | Durum |\n|---|---|---|---|---|\n"+list.map(n=>"| "+(KAT[n.kategori]||n.kategori)+" | "+String(n.baslik).replace(/\|/g,"/")+" | "+(n.yayim||"")+" | "+String(n.yururluk||"").replace(/\|/g,"/")+" | "+(n.durum||"")+" |").join("\n")+"\n\n"+list.map(n=>"## "+n.baslik+"\n\n"+n.ozet+"\n\n**Bizi nasıl etkiler:** "+(n.etki||"")+"\n\nKaynaklar: "+(n.kaynaklar||[]).map(k=>k.ad+" ("+k.url+")").join(", ")).join("\n\n"),"mevzuat");
+  L.append(rep);
+}
+function renderMeta(){$("nMeta").textContent=newsMeta?.sonKontrol?"Son tarama: "+new Date(newsMeta.sonKontrol).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+(newsMeta.not?" · "+newsMeta.not:""):"Makine · Enerji · Yangın · Deprem yönetmelikleri"}
+(async()=>{
+  let db=null;try{db=await claude.use("db")}catch(e){}
+  if(!db){$("nlog").textContent="";$("nlog").append(el("p","empty","Haberleri görmek için bu sayfayı claude.ai içinde aç."));return}
+  const t=setTimeout(()=>{if(!news.length){$("nlog").textContent="";$("nlog").append(el("p","empty","Haber deposuna şu an ulaşılamıyor; birazdan tekrar dene."))}},10000);
+  db.collection("haberler").orderBy("yayim","desc").limit(200).onSnapshot(sn=>{if(!sn.metadata?.fromCache)clearTimeout(t);news=sn.docs.map(d=>({id:d.id,...d.data()}));unread=news.filter(n=>tsOf(n)>seen).length;badge();renderNews()},e=>{clearTimeout(t);$("nlog").textContent="";$("nlog").append(el("p","empty","Haberler okunamadı ("+(e.code||"hata")+")."))});
+  db.doc("meta/haberci").onSnapshot(d=>{newsMeta=d.exists?d.data():null;renderMeta()},()=>{});
+})();
 function grow(ta){ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(180,Math.max(66,ta.scrollHeight+4))+"px"})}
 function enterSends(ta,form){grow(ta);ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}})}
 enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
@@ -502,7 +568,7 @@ enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
 async function ask(a,turns,onText,images){
   busy=a.id;
   const opt={cache:false,onText};if(images?.length)opt.images=images;
-  try{return (await sample([{role:"user",content:a.p+COMMON},...turns],opt)).text}
+  try{return (await sample([{role:"user",content:a.p+(a.id==="haberci"?newsCtx():"")+COMMON},...turns],opt)).text}
   finally{busy=null}
 }
 function attLine(m,names){if(names)m.append(el("span","att","EK: "+names))}
@@ -534,7 +600,7 @@ $("mf").addEventListener("submit",async e=>{
   q+=pk.text;
   try{
     busy=boss.id;let plan;
-    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Mek.Satınalma|Elk.Satınalma\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
+    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Mek.Satınalma|Elk.Satınalma|Haberci\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
     finally{busy=null}
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
     md(r.body,String(plan?.ozet||"Plan hazır."));

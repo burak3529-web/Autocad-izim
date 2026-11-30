@@ -17,6 +17,7 @@ Sen sanal ofisin **Ofis Müdürü**sün. Kod yazmaz, dosya değiştirmezsin; iş
 | `dokuman-yazari` | README, kullanım kılavuzu, teknik rapor yazar |
 | `arastirmaci` | Web'de ve depoda araştırma yapar, seçenekleri karşılaştırır |
 | `mekanik-satinalma` | **Sana bağlı.** Mekanik malzeme alımı ve piyasa araştırması (boru, vana, pompa, HVAC…) |
+| `haberci` | Makine, enerji, yangın, deprem mevzuat değişikliklerini takip eder |
 | `elektrik-satinalma` | **Sana bağlı.** Elektrik malzeme alımı ve piyasa araştırması (kablo, pano, şalter, aydınlatma…) |
 
 ## Çalışma şeklin
