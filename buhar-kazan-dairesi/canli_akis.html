@@ -1,0 +1,223 @@
+<title>Kazan Dairesi Canlı Akış</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operator's mimic panel for one real boiler house
+   IDEA the plant's own HMI mimic screen, redrawn clean, with pipes that actually move
+   PICTURE full-width live P&ID: boiler, economiser, stack, header, deaerator over condensate tank, pumps
+   COLOUR white / near-black ground, ink, fluid colours from the drawing legend (steam red, feed blue, condensate green)
+   TYPE Barlow Semi Condensed (signage) + Barlow
+   LAYOUT title + live readouts across the top, mimic full width, controls + explanation side by side below; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f12);--ink:light-dark(#0f1418,#e8edf0);--mut:light-dark(#5b6670,#93a0aa);--panel:light-dark(#f2f4f5,#141a1f);--line:light-dark(#d5dadd,#26313a);--eq:light-dark(#e7ebee,#1c242b);--eqs:light-dark(#57636c,#7d8b95);--steam:light-dark(#d81e1e,#ff5a4e);--feed:light-dark(#1259d6,#4f8dff);--cond:light-dark(#0b8f3a,#35c46a);--soft:light-dark(#0597b8,#3cc8e6);--gas:light-dark(#e08600,#ffaa2b);--flue:light-dark(#7a8288,#9aa3a9);--blow:light-dark(#8a5320,#c48548);--sig:light-dark(#b0129f,#e05ad2);--off:light-dark(#c9cfd3,#323d46)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+header.wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(30px,4vw,46px)/1.05 "Barlow Semi Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mut);margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;flex:1 1 520px;max-width:720px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kpi b{display:block;font:600 clamp(22px,2.6vw,30px)/1.1 "Barlow Semi Condensed";white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.mimic{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow-x:auto}
+.mimic svg{display:block;width:100%;min-width:760px;height:auto}
+svg text{font-family:"Barlow Semi Condensed",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg .sm{font-size:12px;fill:var(--mut)}
+svg .val{font-size:13px;font-weight:600}
+.eq{fill:var(--eq);stroke:var(--eqs);stroke-width:1.6;cursor:pointer}
+.eqg:hover .eq,.eqg.hl .eq{stroke:var(--ink);stroke-width:2.6}
+.eqg.hl .eq{fill:color-mix(in srgb,var(--eq) 70%,#ffd400 30%)}
+.base{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.22}
+.dash{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 12;animation:mv var(--dur,1.6s) linear infinite}
+.p.off .dash{animation:none;stroke:var(--off)}
+.p.off .base{stroke:var(--off)}
+.p.hl .base{opacity:.55;stroke-width:13}
+@keyframes mv{to{stroke-dashoffset:-44}}
+.flame{transform-origin:480px 370px;animation:fl .18s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scaleX(.86) scaleY(1.08)}}
+.stopped .flame{display:none}
+@media (prefers-reduced-motion:reduce){.dash,.flame{animation:none}}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font:600 21px/1.2 "Barlow Semi Condensed";margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0}
+.row label{font-weight:600;min-width:9.5em}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--cond);color:#fff;border-color:transparent}
+button.go[aria-pressed=false]{background:var(--steam)}
+input[type=range]{flex:1 1 160px;accent-color:var(--steam);height:44px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#info h3{font:600 20px/1.2 "Barlow Semi Condensed";margin:0 0 6px}
+#info p{margin:0 0 10px}
+ol{margin:6px 0 0;padding-left:22px}
+ol li{padding:3px 0;color:var(--mut);cursor:pointer}
+ol li.on{color:var(--ink);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:820px){.below{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="band">
+<header class="wrap">
+  <div>
+    <h1>Kazan Dairesi Canlı Akış</h1>
+    <p class="sub">Omnikel 4 t/h buhar kazanı • Riello RS 310 • ekonomizer • platformlu degazör</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b id="kSteam">2100 kg/h</b><span>buhar debisi (FT-01)</span></div>
+    <div class="kpi"><b id="kPres">6,3 bar</b><span>kazan basıncı / 167 °C</span></div>
+    <div class="kpi"><b id="kGas">160 Sm³/h</b><span>doğalgaz</span></div>
+    <div class="kpi"><b id="kEco">108 → 125 °C</b><span>ekonomizer suyu</span></div>
+  </div>
+</header>
+
+<div class="wrap mimic"><svg id="sv" viewBox="0 0 1220 710" role="img" aria-label="Kazan dairesi canlı tesisat şeması"></svg></div>
+
+<div class="wrap below">
+  <section class="card">
+    <h2>Kumanda</h2>
+    <div class="row"><label>Kazan</label><button id="bRun" class="go" aria-pressed="true">Çalışıyor - durdur</button></div>
+    <div class="row"><label for="load">Brülör yükü <span id="lv">53</span>%</label><input id="load" type="range" min="25" max="100" value="53"></div>
+    <div class="row"><label>Besleme pompası</label><button id="fA" aria-pressed="true">P-201A</button><button id="fB" aria-pressed="false">P-201B</button></div>
+    <div class="row"><label>Kondens pompası</label><button id="cA" aria-pressed="true">P-101A</button><button id="cB" aria-pressed="false">P-101B</button></div>
+    <div class="row"><label>Kollektör</label><button id="bP1" aria-pressed="true">P1 üretim vanası</button><button id="bBy" aria-pressed="false">Bypass</button><button id="bP3" aria-pressed="true">P3 ön ısıtma</button></div>
+    <div class="row"><label>Blöf</label><button id="bBlow">Dip blöf yap (3 sn)</button></div>
+    <div class="legend">
+      <span><i style="background:var(--steam)"></i>buhar</span><span><i style="background:var(--feed)"></i>besleme suyu</span><span><i style="background:var(--cond)"></i>kondens</span><span><i style="background:var(--soft)"></i>yumuşak su</span><span><i style="background:var(--gas)"></i>doğalgaz</span><span><i style="background:var(--flue)"></i>baca gazı / vent</span><span><i style="background:var(--blow)"></i>blöf</span>
+    </div>
+    <p class="note">Değerler HMI ekranındaki işletme noktasından (6,3 bar, 167 °C, ~2100 kg/h) yüke göre yaklaşık hesaplanır; gerçek ölçüm değildir.</p>
+  </section>
+  <section class="card" id="info">
+    <h3 id="iT">Hattı adım adım izle</h3>
+    <p id="iP">Bir adıma ya da şemadaki bir ekipmana dokun; ilgili hat sarı ile vurgulanır. "Turu başlat" tüm döngüyü sırayla gösterir.</p>
+    <div class="row"><button id="bTour" aria-pressed="false">Turu başlat</button></div>
+    <ol id="steps"></ol>
+  </section>
+</div>
+</div>
+
+<script>
+{
+const S={run:true,load:53,f:'A',c:'A',p1:true,by:false,p3:true,blow:false};
+const sv=document.getElementById('sv');
+
+// boru hatları: id, renk, path, ne zaman akar
+const P=[
+ ['steam','steam','M465 286 V140 H660 V250',s=>s.run],
+ ['p1','steam','M700 250 V62',s=>s.run&&s.p1],
+ ['by','steam','M730 250 V200 H700',s=>s.run&&s.by],
+ ['p2','steam','M820 250 V110 H960 V240',s=>s.run],
+ ['p3','steam','M860 272 V480 H870 A10 10 0 0 1 890 480 H930 V520',s=>s.run&&s.p3],
+ ['ret','cond','M782 40 H1150 V205 A10 10 0 0 1 1150 225 V500 H1100 V520',s=>s.run&&(s.p1||s.by)],
+ ['csA','cond','M1110 598 H1135 V575 H1149',s=>s.run&&s.c=='A'],
+ ['csB','cond','M1110 598 H1135 V640 H1149',s=>s.run&&s.c=='B'],
+ ['cdA','cond','M1181 575 H1192',s=>s.run&&s.c=='A'],
+ ['cdB','cond','M1181 640 H1192 V575',s=>s.run&&s.c=='B'],
+ ['cr','cond','M1192 575 V215 H980 V240',s=>s.run],
+ ['fs','feed','M930 380 V455 H880 V668',s=>s.run],
+ ['fsA','feed','M880 668 H800 V651',s=>s.run&&s.f=='A'],
+ ['fsB','feed','M880 668 H850 V651',s=>s.run&&s.f=='B'],
+ ['fdA','feed','M800 619 V602',s=>s.run&&s.f=='A'],
+ ['fdB','feed','M850 619 V602 H800',s=>s.run&&s.f=='B'],
+ ['fd','feed','M800 602 H610 A10 10 0 0 0 590 602 H150 V420',s=>s.run],
+ ['eco','feed','M140 250 V225 H290 V303',s=>s.run],
+ ['soft','soft','M1215 662 H1090 M1050 640 V600',s=>s.run],
+ ['gas','gas','M600 705 V584 M600 560 V420 H560 V395',s=>s.run],
+ ['flue','flue','M186 370 H170 M110 300 H80 M60 300 V40',s=>s.run],
+ ['vent','flue','M945 240 V150',s=>s.run],
+ ['blow','blow','M240 438 V500 M230 570 V598',s=>s.blow],
+ ['kd','sig','M700 572 V600',s=>s.run]
+];
+
+// ekipmanlar: id, svg, başlık, açıklama
+const E={
+ K:['<rect class="eq" x="200" y="300" width="320" height="140" rx="62"/><rect class="eq" x="186" y="318" width="16" height="104"/><rect x="250" y="350" width="232" height="40" rx="20" fill="none" stroke="var(--eqs)" stroke-dasharray="5 4"/><path class="flame" d="M482 370 C440 352 380 356 300 370 C380 384 440 388 482 370Z" fill="#ff8a00" opacity=".9"/><path class="flame" d="M482 370 C450 362 410 364 360 370 C410 376 450 378 482 370Z" fill="#ffd400"/><rect class="eq" x="455" y="286" width="20" height="14"/><text x="360" y="330" text-anchor="middle">K-01 BUHAR KAZANI</text><text class="sm" x="360" y="420" text-anchor="middle">3 geçişli alev-duman borulu</text>','K-01 Buhar kazanı','Ocakta (alev borusu) doğalgaz yanar, sıcak gazlar duman borularından üç kez geçerek suyu ısıtır. Üretilen doymuş buhar üstteki manifolddan 6,3 bar / 167 °C ile çıkar. Seviye şişeleri ve iletkenlik ölçümü (QT) kazan suyunu izler.'],
+ BR:['<rect class="eq" x="520" y="345" width="60" height="50" rx="6"/><rect class="eq" x="530" y="320" width="36" height="25" rx="3"/><text x="550" y="312" text-anchor="middle">BR-01</text>','BR-01 Riello RS 310 brülör','Gaz kontrol hattından gelen doğalgazı fan havasıyla karıştırıp yakar. Modülasyonlu çalışır: buhar basıncı düşünce yükü artırır, yükselince azaltır. Fan motoru frekans invertörlüdür (VFD).'],
+ RMS:['<rect class="eq" x="582" y="560" width="36" height="24" rx="4"/><text x="560" y="576" text-anchor="end">RMS-01</text>','RMS-01 Gaz regülatörü','Hat basıncını brülörün istediği basınca düşürür. Ardından selenoid vana ve brülörün gaz kontrol hattı gelir. Gaz alarm dedektörü kaçak algılarsa selenoidi kapatır.'],
+ EKO:['<rect class="eq" x="110" y="250" width="60" height="170" rx="3"/><path d="M118 270 h44 M118 300 h44 M118 330 h44 M118 360 h44 M118 390 h44" stroke="var(--eqs)"/><text x="140" y="440" text-anchor="middle">EKO-01</text>','EKO-01 Ekonomizer','Kazan arkasında yere oturan dikey kutu. Baca gazı yandan girer, öbür yandan çıkar; içindeki borulardan geçen besleme suyunu 108 °C\'den 125 °C\'ye ısıtır. Böylece bacaya giden ısı geri kazanılır, yakıt tasarrufu sağlanır.'],
+ B:['<rect class="eq" x="40" y="40" width="40" height="320"/><path d="M34 40 L60 22 L86 40Z" class="eq"/><text x="60" y="380" text-anchor="middle">B-01</text><line x1="96" y1="30" x2="96" y2="700" stroke="var(--eqs)" stroke-dasharray="6 6"/><text class="sm" x="100" y="696">dış duvar</text>','B-01 Baca','Ekonomizerden çıkan soğumuş baca gazı arka duvardan dışarı geçer ve çelik kafes içindeki bacadan çatının üstüne atılır.'],
+ SH:['<rect class="eq" x="640" y="250" width="240" height="22" rx="11"/><line x1="680" y1="272" x2="680" y2="330" stroke="var(--eqs)" stroke-width="4"/><rect class="eq" x="662" y="328" width="36" height="6"/><text x="760" y="296" text-anchor="middle">SH-01 KOLLEKTÖR</text><text class="sm" x="790" y="244">2 kör flanş</text><circle cx="560" cy="140" r="11" class="eq"/><text class="sm" x="560" y="128" text-anchor="middle">FT</text>','SH-01 Buhar kollektörü','Kazandan gelen buharı dağıtır. P1 üretime gider (vanasının yanında bypass var), P2 basınç düşürücü üzerinden degazöre, P3 kondens tankına ön ısıtma için gider. 2 yedek ağız kör flanşlıdır. Altındaki drenaj/kondenstop biriken suyu atar.'],
+ U:['<rect class="eq" x="640" y="18" width="140" height="44" rx="6"/><text x="710" y="45" text-anchor="middle">ÜRETİM (P1)</text>','Üretim - buhar tüketicileri','Buhar makinelerde ısısını bırakır ve yoğuşarak kondense dönüşür. Kondens, kondens tankına geri döner; bu sayede sıcak ve şartlandırılmış su tekrar kullanılır.'],
+ PRV:['<path d="M878 100 L902 120 L902 100 L878 120Z" class="eq"/><path d="M890 110 V92 M880 92 h20" stroke="var(--eqs)" stroke-width="2"/><text x="890" y="84" text-anchor="middle">PRV-01</text><text class="sm" x="890" y="138" text-anchor="middle">6 → 0,3 bar</text>','PRV-01 Basınç düşürücü','P2 buharını 6,3 bardan degazörün çalışma basıncı olan yaklaşık 0,3 bara düşürür.'],
+ D:['<rect class="eq" x="900" y="300" width="220" height="80" rx="40"/><rect class="eq" x="935" y="240" width="60" height="60" rx="4"/><line x1="890" y1="392" x2="1130" y2="392" stroke="var(--eqs)" stroke-width="4"/><text x="1040" y="345" text-anchor="middle">D-01 DEGAZÖR</text><text class="sm" x="1040" y="366" text-anchor="middle">~0,3 bar • 106 °C</text><text class="sm" x="1010" y="410">platform +3,00</text>','D-01 Degazör','Kondens ve takviye suyu kubbeden aşağı yağarken P2 buharı ile 106 °C\'ye ısıtılır. Sıcak suda çözünemeyen oksijen ve karbondioksit vent borusundan atmosfere atılır; kazanı korozyondan korur. Yükseğe konmasının sebebi besleme pompasının emişinde yeterli basınç (NPSH) sağlamaktır.'],
+ T:['<rect class="eq" x="900" y="520" width="220" height="80" rx="40"/><line x1="893" y1="392" x2="893" y2="700" stroke="var(--eqs)" stroke-width="3"/><line x1="1127" y1="392" x2="1127" y2="700" stroke="var(--eqs)" stroke-width="3"/><text x="1010" y="565" text-anchor="middle">T-01 KONDENS TANKI</text>','T-01 Kondens tankı','Üretimden dönen kondens, yumuşatılmış takviye su ve P3 ön ısıtma buharı burada toplanır. P3 buharı tank suyunu ısıtır, gazın bir kısmını önceden atar ve degazörün buhar yükünü azaltır.'],
+ PC:['<circle class="eq" cx="1165" cy="575" r="16"/><circle class="eq" cx="1165" cy="640" r="16"/><text class="sm" x="1165" y="606" text-anchor="middle">P-101A</text><text class="sm" x="1165" y="672" text-anchor="middle">P-101B</text>','P-101A/B Kondens pompaları','Kondens tankındaki suyu platformdaki degazöre basar. Biri çalışır, diğeri yedektir; eş yaşlandırma ile sırayla devreye girerler.'],
+ PF:['<circle class="eq" cx="800" cy="635" r="16"/><circle class="eq" cx="850" cy="635" r="16"/><text class="sm" x="800" y="693" text-anchor="middle">P-201A</text><text class="sm" x="852" y="693" text-anchor="middle">P-201B</text>','P-201A/B Besleme pompaları','Degazördeki 106 °C suyu kazan basıncının üzerine (~10 bar) çıkarıp ekonomizer üzerinden kazana basar. Dikey çok kademeli, 1 asıl + 1 yedek, eş yaşlandırmalı.'],
+ KD:['<rect class="eq" x="672" y="540" width="56" height="32" rx="4"/><text x="700" y="561" text-anchor="middle" class="sm">KD-01</text>','KD-01 Kimyasal dozaj','Besleme suyuna oksijen tutucu ve pH düzenleyici kimyasal verir.'],
+ YS:['<rect class="eq" x="1010" y="640" width="80" height="44" rx="6"/><text x="1050" y="667" text-anchor="middle">YS-01</text>','YS-01 Yumuşatma','Şebeke suyunun sertliğini (kireç yapan kalsiyum/magnezyum) alır. Eksilen suyu tamamlamak için kondens tankına takviye su verir.'],
+ BT:['<rect class="eq" x="200" y="500" width="60" height="70" rx="5"/><text x="230" y="540" text-anchor="middle" class="sm">BT-01</text><text class="sm" x="230" y="614" text-anchor="middle">kanala</text>','BT-01 Blöf','Kazan suyunda biriken tuz ve çamur, dip blöf (pnömatik vana) ve iletkenliğe bağlı yüzey blöfü ile atılır, blöf tankında soğutulup kanala verilir.']
+};
+
+const STEPS=[
+ ['Su hazırlama','YS-01 şebeke suyunun sertliğini alır, kondens tankına takviye suyu verir.',['soft'],['YS']],
+ ['Kondens tankı','Üretimden dönen kondens, takviye su ve P3 ön ısıtma buharı T-01\'de birleşir.',['ret','p3','soft'],['T']],
+ ['Degazöre basma','P-101 pompası tank suyunu platformdaki degazöre basar.',['csA','csB','cdA','cdB','cr'],['PC','D']],
+ ['Degazasyon','P2 buharı PRV\'den 0,3 bara düşer, suyu 106 °C\'ye ısıtır; O₂ ve CO₂ vent ile atılır.',['p2','vent'],['PRV','D']],
+ ['Besleme','P-201 pompası suyu ~10 barla basar, KD-01 kimyasal ekler.',['fs','fsA','fsB','fdA','fdB','fd','kd'],['PF','KD']],
+ ['Ekonomizer','Su baca gazının ısısıyla 108 → 125 °C olur ve kazana girer.',['fd','eco','flue'],['EKO']],
+ ['Yanma ve buhar','Doğalgaz RMS\'den brülöre gelir, kazanda 6,3 bar 167 °C buhar üretilir.',['gas','steam'],['RMS','BR','K']],
+ ['Dağıtım','Kollektörden P1 üretime, P2 degazöre, P3 kondens tankına buhar gider.',['steam','p1','by','p2','p3'],['SH','U']],
+ ['Dönüş','Üretimde yoğuşan buhar kondens olarak tanka döner; döngü kapanır.',['ret'],['U','T']],
+ ['Baca ve blöf','Baca gazı ekonomizerden bacaya gider; blöf suyu BT-01\'de soğutulup atılır.',['flue','blow'],['B','BT']]
+];
+
+function draw(){
+  sv.innerHTML=P.map(([id,c,d])=>`<g class="p" id="p_${id}"><path class="base" d="${d}" stroke="var(--${c})"/><path class="dash" d="${d}" stroke="var(--${c})"/></g>`).join('')
+   +Object.entries(E).map(([k,v])=>`<g class="eqg" id="e_${k}" data-k="${k}">${v[0]}</g>`).join('')
+   +`<text class="val" id="tSteam" x="474" y="200">2100 kg/h</text><text class="val" id="tEco" x="176" y="236">125 °C</text><text class="sm" x="958" y="146">vent → atm.</text><text class="sm" x="1120" y="34" text-anchor="end">kondens dönüşü</text><text class="sm" x="868" y="460">P3 ön ısıtma</text><text class="sm" x="742" y="196">bypass</text><text class="sm" x="380" y="596">besleme suyu → ekonomizer</text><text class="sm" x="608" y="660">doğalgaz</text><text class="sm" x="1180" y="690" text-anchor="end">şebeke suyu</text>`;
+  sv.querySelectorAll('.eqg').forEach(g=>g.addEventListener('click',()=>show(g.dataset.k)));
+}
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('tr-TR');
+function update(){
+  P.forEach(([id,, ,on])=>$('p_'+id).classList.toggle('off',!on(S)));
+  sv.classList.toggle('stopped',!S.run);
+  const k=S.load/53, steam=S.run?2100*k:0;
+  sv.style.setProperty('--dur',(1.7/Math.max(k,.4)).toFixed(2)+'s');
+  $('kSteam').textContent=fmt(steam)+' kg/h';
+  $('kPres').textContent=S.run?'6,3 bar':'0 bar';
+  $('kGas').textContent=fmt(S.run?160*k:0)+' Sm³/h';
+  const eo=S.run?Math.min(140,108+17*k):108;
+  $('kEco').textContent=S.run?`108 → ${fmt(eo)} °C`:'devre dışı';
+  $('tSteam').textContent=fmt(steam)+' kg/h'; $('tEco').textContent=fmt(eo)+' °C';
+  $('lv').textContent=S.load;
+  const set=(id,v)=>$(id).setAttribute('aria-pressed',v);
+  set('fA',S.f=='A');set('fB',S.f=='B');set('cA',S.c=='A');set('cB',S.c=='B');
+  set('bP1',S.p1);set('bBy',S.by);set('bP3',S.p3);set('bRun',S.run);
+  $('bRun').textContent=S.run?'Çalışıyor - durdur':'Durdu - çalıştır';
+  ['A','B'].forEach(x=>{
+    sv.querySelectorAll(`#e_PF circle`)[x=='A'?0:1].style.fill=S.run&&S.f==x?'var(--feed)':'';
+    sv.querySelectorAll(`#e_PC circle`)[x=='A'?0:1].style.fill=S.run&&S.c==x?'var(--cond)':'';
+  });
+}
+
+function clearHl(){sv.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+function hl(pipes,eqs){clearHl();pipes.forEach(p=>$('p_'+p)?.classList.add('hl'));eqs.forEach(e=>$('e_'+e)?.classList.add('hl'))}
+function show(k){stopTour();const v=E[k];$('iT').textContent=v[1];$('iP').textContent=v[2];
+  const pipes=STEPS.filter(s=>s[3].includes(k)).flatMap(s=>s[2]);hl(pipes,[k]);markStep(-1)}
+function step(i){const s=STEPS[i];$('iT').textContent=`${i+1}. ${s[0]}`;$('iP').textContent=s[1];hl(s[2],s[3]);markStep(i)}
+function markStep(i){document.querySelectorAll('#steps li').forEach((li,j)=>li.classList.toggle('on',j==i))}
+$('steps').innerHTML=STEPS.map(s=>`<li>${s[0]}</li>`).join('');
+document.querySelectorAll('#steps li').forEach((li,i)=>li.addEventListener('click',()=>{stopTour();step(i)}));
+
+let tour=null,ti=0;
+function stopTour(){if(tour){clearInterval(tour);tour=null;$('bTour').setAttribute('aria-pressed','false');$('bTour').textContent='Turu başlat'}}
+$('bTour').onclick=()=>{if(tour){stopTour();return}ti=0;step(0);tour=setInterval(()=>{ti=(ti+1)%STEPS.length;step(ti)},3200);$('bTour').setAttribute('aria-pressed','true');$('bTour').textContent='Turu durdur'};
+
+$('bRun').onclick=()=>{S.run=!S.run;update()};
+$('load').oninput=e=>{S.load=+e.target.value;update()};
+$('fA').onclick=()=>{S.f='A';update()};$('fB').onclick=()=>{S.f='B';update()};
+$('cA').onclick=()=>{S.c='A';update()};$('cB').onclick=()=>{S.c='B';update()};
+$('bP1').onclick=()=>{S.p1=!S.p1;update()};$('bBy').onclick=()=>{S.by=!S.by;update()};$('bP3').onclick=()=>{S.p3=!S.p3;update()};
+$('bBlow').onclick=()=>{S.blow=true;update();hl(['blow'],['BT']);setTimeout(()=>{S.blow=false;update()},3000)};
+
+draw();update();
+}
+</script>
