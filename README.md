@@ -1,0 +1,44 @@
+# Autocad-izim — Sanal Ofis
+
+Claude Code ile çalışan, her biri farklı göreve sahip 7 ajanlık bir sanal ofis.
+
+## Ekip
+- 🧭 **ofis-muduru** — işi planlar, görevleri dağıtır
+- 📐 **cizim-uzmani** — AutoCAD çizimleri (AutoLISP, .scr, DXF)
+- 💻 **yazilimci** — genel kod ve otomasyon
+- 🔍 **kod-denetcisi** — inceleme ve kalite kontrol
+- 🧪 **test-uzmani** — test ve doğrulama
+- 📝 **dokuman-yazari** — dokümantasyon
+- 🔎 **arastirmaci** — araştırma
+
+## Nasıl kullanılır
+Claude Code'da bu depoyu açın ve ajanı adıyla çağırın:
+
+```
+ofis-muduru ajanını kullanarak 10x12 m'lik bir ofis katı planı için iş planı çıkar
+```
+
+```
+cizim-uzmani ile 3+1 daire planını DXF olarak çiz
+```
+
+```
+kod-denetcisi son değişiklikleri incelesin
+```
+
+Ajan adı vermezseniz Claude, işe en uygun ajanı açıklamalarına bakarak kendisi seçer.
+Mevcut ajanları görmek için `/agents` komutunu kullanın.
+
+## Yeni ajan eklemek
+`.claude/agents/` altına yeni bir `.md` dosyası ekleyin:
+
+```markdown
+---
+name: ajan-adi
+description: Bu ajan ne zaman kullanılmalı
+tools: Read, Write, Edit, Bash
+model: inherit
+---
+
+Ajanın talimatları...
+```
