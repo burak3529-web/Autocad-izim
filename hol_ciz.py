@@ -36,13 +36,16 @@ KATMANLAR = {"MIM-AKS": (1, "CENTER"), "MIM-KOLON": (8, "CONTINUOUS"),
 
 doc = ezdxf.new("R2010", setup=True)
 doc.units = ezdxf.units.MM
+doc.header["$MEASUREMENT"] = 1   # metrik
+doc.header["$LUNITS"] = 2        # ondalık
+doc.header["$LUPREC"] = 0
 doc.header["$LTSCALE"] = 60
 doc.styles.add("ARIAL", font="arial.ttf")
 for ad, (r, lt) in KATMANLAR.items():
     doc.layers.add(ad, color=r, linetype=lt)
 msp = doc.modelspace()
 OV = {"dimtxt": 300, "dimasz": 220, "dimexe": 150, "dimexo": 200, "dimdec": 0,
-      "dimgap": 100, "dimlfac": 1}
+      "dimgap": 100, "dimpost": "<> mm", "dimlfac": 1}
 
 
 def yazi(t, x, y, h, layer="YAZI", al=TA.MIDDLE_CENTER, rot=0):
@@ -104,7 +107,7 @@ olcu((k, BOY / 2), (EN - k, BOY / 2), (0, BOY / 2 - 4_000 + 600)) if KOLON_SAYIS
 for a, b in zip(AKS_Y, AKS_Y[1:]):
     olcu((-k, a), (-k, b), (-1_300, 0), 90)
 olcu((-k, -k), (-k, BOY + k), (-2_100, 0), 90)
-yazi("NET İÇ AÇIKLIK", EN / 2, BOY / 2 - 4_000 + 1_100, 250)
+yazi("NET İÇ AÇIKLIK", EN / 2, BOY / 2 - 4_000 + 1_600, 250)
 
 # kesit çizgileri
 ay = (AKS_Y[1] + AKS_Y[2]) / 2 if KOLON_SAYISI_Y > 2 else BOY / 2
@@ -118,8 +121,8 @@ for yy in (-4_600, BOY + 4_600):
 
 alan = (EN + KOLON) * (BOY + KOLON) / 1e6
 yazi(f"{HOL_ADI}  -  KOLON AKS PLANI", EN / 2, -6_300, 600)
-yazi(f"Aks: {EN / 1000:g} x {BOY / 1000:g} m = {EN * BOY / 1e6:.0f} m²   |   "
-     f"Dış: {(EN + KOLON) / 1000:g} x {(BOY + KOLON) / 1000:g} m = {alan:.0f} m²   |   "
+yazi(f"Aks: {EN} x {BOY} mm = {EN * BOY / 1e6:.0f} m²   |   "
+     f"Dış: {EN + KOLON} x {BOY + KOLON} mm = {alan:.0f} m²   |   "
      f"Kolon {KOLON}x{KOLON}, {KOLON_SAYISI_X * KOLON_SAYISI_Y} adet", EN / 2, -7_200, 280)
 
 
@@ -158,9 +161,9 @@ for a, b in zip(AKS_X, AKS_X[1:]):
     yazi(f"%{egim:.1f}", AX + a + (b - a) / 4, AY + MAKAS_ALTI + (MAHYA - MAKAS_ALTI) / 2 + 450,
          250, rot=0)
     olcu((AX + a, AY), (AX + b, AY), (0, AY - 1_300))
-kot(AX + EN + 1_200, AY, "±0.00")
-kot(AX + EN + 1_200, AY + MAKAS_ALTI, f"+{MAKAS_ALTI / 1000:.2f} MAKAS ALTI")
-kot(AX + EN + 1_200, AY + MAHYA, f"+{MAHYA / 1000:.2f} MAHYA")
+kot(AX + EN + 1_200, AY, "±0 mm")
+kot(AX + EN + 1_200, AY + MAKAS_ALTI, f"+{MAKAS_ALTI} mm MAKAS ALTI")
+kot(AX + EN + 1_200, AY + MAHYA, f"+{MAHYA} mm MAHYA")
 olcu((AX - k, AY), (AX - k, AY + MAKAS_ALTI), (AX - 1_500, 0), 90)
 olcu((AX - k, AY + MAKAS_ALTI), (AX - k, AY + MAHYA), (AX - 1_500, 0), 90)
 olcu((AX - k, AY), (AX - k, AY + MAHYA), (AX - 2_400, 0), 90)
@@ -190,17 +193,17 @@ for j, y in enumerate(AKS_Y):
 for a, b in zip(AKS_Y, AKS_Y[1:]):
     olcu((BX + a, BY), (BX + b, BY), (0, BY - 1_300))
 olcu((BX + AKS_Y[0], BY), (BX + AKS_Y[-1], BY), (0, BY - 2_200))
-kot(BX + BOY + 1_200, BY, "±0.00")
-kot(BX + BOY + 1_200, BY + MAKAS_ALTI, f"+{MAKAS_ALTI / 1000:.2f}")
-kot(BX + BOY + 1_200, BY + MAHYA, f"+{MAHYA / 1000:.2f}")
+kot(BX + BOY + 1_200, BY, "±0 mm")
+kot(BX + BOY + 1_200, BY + MAKAS_ALTI, f"+{MAKAS_ALTI} mm")
+kot(BX + BOY + 1_200, BY + MAHYA, f"+{MAHYA} mm")
 yazi("B-B BOYUNA KESİT (MAHYA HİZASI)", BX + BOY / 2, BY - 3_400, 600)
 
 # notlar
 NX, NY = BX, BY - 5_500
 for i, t in enumerate([
-        "NOTLAR:",
+        "NOTLAR:  TÜM ÖLÇÜLER mm'DİR.",
         f"1. Kolonlar {KOLON}x{KOLON} mm, aks aralıkları merkezden merkeze verilmiştir.",
-        f"2. Makas altı +{MAKAS_ALTI / 1000:.2f} m, mahya +{MAHYA / 1000:.2f} m. Makas tipi temsilidir,",
+        f"2. Makas altı +{MAKAS_ALTI} mm, mahya +{MAHYA} mm. Makas tipi temsilidir,",
         "   gerçek makas geometrisi (dikme/diyagonal düzeni, başlık profilleri) sahada teyit edilmelidir.",
         "3. Vinç, asma tesisat ve tava güzergâhları için net yükseklik = makas altı kotudur."]):
     yazi(t, NX, NY - i * 550, 300, al=TA.MIDDLE_LEFT)

@@ -429,7 +429,7 @@ $LUNITS
   9
 $LUPREC
  70
-4
+0
   9
 $SKETCHINC
  40
@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461375.2648032405
+2461375.268078704
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461375.2648032405
+2461375.268078704
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A27F73B1-522A-46A6-9563-11257E1EC342}
+{4CC83ABF-6E5D-4311-8540-458D61F0EFB9}
   9
 $VERSIONGUID
   2
-{85013A26-417A-4F0B-A29A-6B6BA4D09535}
+{E2E8A1EE-B432-4138-B76D-D881AC4C7BC0}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -5957,7 +5957,7 @@ AcDbMText
  71
 5
   1
-17000
+17000 mm
   7
 OpenSansCondensed-Light
   0
@@ -6197,7 +6197,7 @@ AcDbMText
  71
 5
   1
-17500
+17500 mm
   7
 OpenSansCondensed-Light
   0
@@ -6437,7 +6437,7 @@ AcDbMText
  71
 5
   1
-16500
+16500 mm
   7
 OpenSansCondensed-Light
   0
@@ -6679,7 +6679,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
  50
@@ -6923,7 +6923,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
  50
@@ -7167,7 +7167,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
  50
@@ -7411,7 +7411,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
  50
@@ -7655,7 +7655,7 @@ AcDbMText
  71
 5
   1
-32500
+32500 mm
   7
 OpenSansCondensed-Light
  50
@@ -7897,7 +7897,7 @@ AcDbMText
  71
 5
   1
-17000
+17000 mm
   7
 OpenSansCondensed-Light
   0
@@ -8139,7 +8139,7 @@ AcDbMText
  71
 5
   1
-4000
+4000 mm
   7
 OpenSansCondensed-Light
  50
@@ -8373,7 +8373,7 @@ OLCU
 100
 AcDbMText
  10
-27250.0
+27100.0
  20
 27750.0
  30
@@ -8383,7 +8383,7 @@ AcDbMText
  71
 5
   1
-1500
+1500 mm
   7
 OpenSansCondensed-Light
  50
@@ -8627,7 +8627,7 @@ AcDbMText
  71
 5
   1
-5500
+5500 mm
   7
 OpenSansCondensed-Light
  50
@@ -8869,7 +8869,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
   0
@@ -9109,7 +9109,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
   0
@@ -9349,7 +9349,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
   0
@@ -9589,7 +9589,7 @@ AcDbMText
  71
 5
   1
-8000
+8000 mm
   7
 OpenSansCondensed-Light
   0
@@ -9829,7 +9829,7 @@ AcDbMText
  71
 5
   1
-32000
+32000 mm
   7
 OpenSansCondensed-Light
   0
@@ -11955,6 +11955,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -12044,6 +12048,10 @@ DSTYLE
 147
 1040
 100.0
+1070
+3
+1000
+<> mm
 1070
 144
 1040
@@ -12135,6 +12143,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -12224,6 +12236,10 @@ DSTYLE
 147
 1040
 100.0
+1070
+3
+1000
+<> mm
 1070
 144
 1040
@@ -12315,6 +12331,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -12404,6 +12424,10 @@ DSTYLE
 147
 1040
 100.0
+1070
+3
+1000
+<> mm
 1070
 144
 1040
@@ -12495,6 +12519,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -12585,6 +12613,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -12605,7 +12637,7 @@ AcDbText
  10
 8500.0
  20
-13100.0
+13600.0
  30
 0.0
  40
@@ -12619,7 +12651,7 @@ ARIAL
  11
 8500.0
  21
-13100.0
+13600.0
  31
 0.0
 100
@@ -12879,7 +12911,7 @@ AcDbText
  40
 280.0
   1
-Aks: 17 x 32 m = 544 m²   |   Dış: 17.5 x 32.5 m = 569 m²   |   Kolon 500x500, 10 adet
+Aks: 17000 x 32000 mm = 544 m²   |   Dış: 17500 x 32500 mm = 569 m²   |   Kolon 500x500, 10 adet
   7
 ARIAL
  72
@@ -13705,6 +13737,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -13783,7 +13819,7 @@ AcDbText
  40
 230.0
   1
-±0.00
+±0 mm
   7
 ARIAL
  11
@@ -13869,7 +13905,7 @@ AcDbText
  40
 230.0
   1
-+4.00 MAKAS ALTI
++4000 mm MAKAS ALTI
   7
 ARIAL
  11
@@ -13955,7 +13991,7 @@ AcDbText
  40
 230.0
   1
-+5.50 MAHYA
++5500 mm MAHYA
   7
 ARIAL
  11
@@ -14053,6 +14089,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -14083,7 +14123,7 @@ EZDXF
  30
 0.0
  11
-27250.0
+27100.0
  21
 27750.0
  31
@@ -14142,6 +14182,10 @@ DSTYLE
 147
 1040
 100.0
+1070
+3
+1000
+<> mm
 1070
 144
 1040
@@ -14232,6 +14276,10 @@ DSTYLE
 147
 1040
 100.0
+1070
+3
+1000
+<> mm
 1070
 144
 1040
@@ -15239,6 +15287,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -15328,6 +15380,10 @@ DSTYLE
 147
 1040
 100.0
+1070
+3
+1000
+<> mm
 1070
 144
 1040
@@ -15419,6 +15475,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -15508,6 +15568,10 @@ DSTYLE
 147
 1040
 100.0
+1070
+3
+1000
+<> mm
 1070
 144
 1040
@@ -15599,6 +15663,10 @@ DSTYLE
 1040
 100.0
 1070
+3
+1000
+<> mm
+1070
 144
 1040
 1.0
@@ -15677,7 +15745,7 @@ AcDbText
  40
 230.0
   1
-±0.00
+±0 mm
   7
 ARIAL
  11
@@ -15763,7 +15831,7 @@ AcDbText
  40
 230.0
   1
-+4.00
++4000 mm
   7
 ARIAL
  11
@@ -15849,7 +15917,7 @@ AcDbText
  40
 230.0
   1
-+5.50
++5500 mm
   7
 ARIAL
  11
@@ -15919,7 +15987,7 @@ AcDbText
  40
 300.0
   1
-NOTLAR:
+NOTLAR:  TÜM ÖLÇÜLER mm'DİR.
   7
 ARIAL
  11
@@ -15987,7 +16055,7 @@ AcDbText
  40
 300.0
   1
-2. Makas altı +4.00 m, mahya +5.50 m. Makas tipi temsilidir,
+2. Makas altı +4000 mm, mahya +5500 mm. Makas tipi temsilidir,
   7
 ARIAL
  11
@@ -17171,7 +17239,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-30T06:21:19.818595+00:00
+1.4.5 @ 2026-11-30T06:26:02.325871+00:00
   0
 VISUALSTYLE
   5
@@ -17883,7 +17951,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-30T06:21:19.840878+00:00
+1.4.5 @ 2026-11-30T06:26:02.358429+00:00
   0
 ENDSEC
   0
