@@ -253,20 +253,23 @@ h.paths.add_polyline_path([P(-T, -T), P(W + T, -T), P(W + T, H + T), P(-T, H + T
 h.paths.add_polyline_path([P(0, 0), P(W, 0), P(W, H), P(0, H)], is_closed=True)
 h.set_pattern_fill("ANSI31", scale=25, color=8)
 
-# ana giriş: ön duvar (çift kanat, dışa)
-opening(W, 3500, W + T, 5500)
-ln(W + T, 3500, W + T + 1000, 3500, "EKIPMAN"); ln(W + T, 5500, W + T + 1000, 5500, "EKIPMAN")
-msp.add_arc(P(W + T, 3500), 1000, 0, 90, dxfattribs={"layer": "EKIPMAN"})
-msp.add_arc(P(W + T, 5500), 1000, 270, 360, dxfattribs={"layer": "EKIPMAN"})
-txt("ANA GİRİŞ", W + T + 1200, 4500, 160, align=TA.MIDDLE_LEFT)
+# ana giriş: alt duvar, brülör önü (çift kanat 1800, dışa açılır)
+DX1, DX2 = 9950, 11750
+opening(DX1, -T, DX2, 0)
+ln(DX1, -T, DX1, -T - 900, "EKIPMAN"); ln(DX2, -T, DX2, -T - 900, "EKIPMAN")
+msp.add_arc(P(DX1, -T), 900, 270, 360, dxfattribs={"layer": "EKIPMAN"})
+msp.add_arc(P(DX2, -T), 900, 180, 270, dxfattribs={"layer": "EKIPMAN"})
+txt("ANA GİRİŞ", (DX1 + DX2) / 2, -T - 1150, 160)
+txt("(çift kanat, dışa açılır)", (DX1 + DX2) / 2, -T - 1380, 110)
 # acil çıkış: kazan yanı, alt duvar
 opening(4300, -T, 5300, 0)
 ln(4300, -T, 4300, -T - 1000, "EKIPMAN")
 msp.add_arc(P(4300, -T), 1000, 270, 360, dxfattribs={"layer": "EKIPMAN"})
 txt("ACİL ÇIKIŞ", 4800, -T - 1250, 150)
 # havalandırma panjurları
-louver(10400, -T, 11600, 0)
-txt("PANJUR (alt havalandırma)", 11000, -T - 250, 120, align=TA.TOP_CENTER)
+louver(W, 3500, W + T, 5500, vertical=True)
+txt("PANJUR", W + T + 200, 4600, 120, align=TA.MIDDLE_LEFT)
+txt("(alt havalandırma)", W + T + 200, 4380, 100, align=TA.MIDDLE_LEFT)
 louver(2500, H, 4500, H + T)
 txt("ÜST HAVALANDIRMA", 3500, H + T + 220, 140)
 
@@ -296,8 +299,8 @@ rect(BX2 + 700, BYC + 500, BX2 + 1400, BYC + 750, "DOGALGAZ")      # gaz kontrol
 # kimyasal bidonları, yangın tüpü, numune soğutucu
 rect(8300, 150, 9900, 800, "EKIPMAN")
 txt("KD-01 kimyasal / dozaj", 9100, 475, 110)
-circ(10150, 450, 150, "EKIPMAN"); txt("YT", 10150, 450, 90)
-rect(10600, 900, 10950, 1250); txt("NS-01", 10775, 1400, 100)
+circ(12050, 450, 150, "EKIPMAN"); txt("YT", 12050, 450, 90)
+rect(9300, 900, 9650, 1200); txt("NS-01", 9475, 1050, 80)
 
 # --- ekonomizer: kazan arkasında yere oturan dikey kutu; kanal yatay girer/çıkar, duvardan dışarı
 rect(1700, BYC - 300, 2000, BYC + 300, "BACA")
