@@ -161,7 +161,7 @@ def ciz():
     for u in cakisma_kontrol(makineler):
         print("UYARI:", u)
 
-    doc = ezdxf.new("R2018", setup=True)
+    doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$LTSCALE"] = 200
     doc.styles.add("ARIAL", font="arial.ttf")
@@ -425,6 +425,9 @@ def ciz():
     # ============================================================ kaydet
     CIKTI.mkdir(exist_ok=True)
     dxf_yol = CIKTI / "fabrika_ornek.dxf"
+    denetim = doc.audit()
+    if denetim.has_errors or denetim.has_fixes:
+        raise SystemExit("DXF denetimi sorun buldu: " + "; ".join(e.message for e in denetim.errors + denetim.fixes))
     doc.saveas(dxf_yol)
     excel_rapor(makine_satir, pano_ozet)
     png_yol = onizleme(doc)

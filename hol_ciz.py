@@ -34,7 +34,7 @@ KATMANLAR = {"MIM-AKS": (1, "CENTER"), "MIM-KOLON": (8, "CONTINUOUS"),
              "MIM-ZEMIN": (7, "CONTINUOUS"), "MIM-KESIT": (6, "DASHDOT"),
              "OLCU": (7, "CONTINUOUS"), "KOT": (3, "CONTINUOUS"), "YAZI": (7, "CONTINUOUS")}
 
-doc = ezdxf.new("R2018", setup=True)
+doc = ezdxf.new("R2010", setup=True)
 doc.units = ezdxf.units.MM
 doc.header["$LTSCALE"] = 60
 doc.styles.add("ARIAL", font="arial.ttf")
@@ -179,7 +179,7 @@ for y in AKS_Y:
     # arkadaki kolon (görünüş, kesikli)
     msp.add_lwpolyline([(BX + y - k, BY), (BX + y + k, BY), (BX + y + k, BY + MAKAS_ALTI),
                         (BX + y - k, BY + MAKAS_ALTI)], close=True,
-                       dxfattribs={"layer": "STR-KOLON", "linetype": "HIDDEN"})
+                       dxfattribs={"layer": "STR-KOLON", "linetype": "DASHED"})
 cizgi((BX - k, BY + MAKAS_ALTI), (BX + BOY + k, BY + MAKAS_ALTI), "STR-MAKAS", lineweight=50)
 cizgi((BX - 600, BY + MAHYA), (BX + BOY + 600, BY + MAHYA), "STR-MAKAS", lineweight=50)
 yazi("MAHYA AŞIĞI", BX + BOY / 2, BY + MAHYA + 350, 250)
@@ -207,6 +207,9 @@ for i, t in enumerate([
 
 # ======================================================== kaydet + önizleme
 CIKTI.mkdir(exist_ok=True)
+denetim = doc.audit()
+if denetim.has_errors or denetim.has_fixes:
+    raise SystemExit("DXF denetimi sorun buldu: " + "; ".join(e.message for e in denetim.errors + denetim.fixes))
 doc.saveas(CIKTI / f"{DOSYA}.dxf")
 
 import matplotlib
