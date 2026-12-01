@@ -22,6 +22,13 @@ Kullanıcı bir görsel (eskiz, fotoğraf, el çizimi) ve ölçüler verdiğinde
    **Varsayılan stil (kullanıcının tercihi — "sunum"):** çerçeve/antet yok; sol üstte büyük başlık, altında `Malzeme | Sac: t mm | REV | Birim: mm | Görünüşler 1:x` satırı; ön görünüş sol üstte, yan görünüş sağında, üst görünüş altında, şematik izometrik sağ altta; her görünüşün altında kalın görünüş adı; ölçüler mavi (#3d6db3) ince çizgi ve okla, yazıları koyu gri; delik/büküm bilgisi işaret notuyla (`2 x Ø10`, `4 x Ø7`, `90° / R0,5`); en altta kısa notlar. Mümkünse 1:1, sığmazsa A3.
 5. Dosyaları `cizimler/` altına koy, `ezdxf` ile tekrar okuyup katman ve nesne sayılarını doğrula.
 
+## Renkli 3B model ve animasyon
+Kullanıcı 3B / renkli görünüm veya animasyon istediğinde:
+1. Parçaları ölçülerine birebir uygun 3B katı olarak modelle (Python `trimesh` veya `cadquery`; yoksa kur). Montajlarda her parça ayrı nesne olsun.
+2. Malzemeye uygun gerçekçi renk ver (paslanmaz #c7ccd3, galvaniz #b9c0c7, siyah çelik #4a4f57, alüminyum #d9dde2, pirinç #c9a43a, bakır #c07a45, kauçuk #222, boyalı parçada RAL tonu).
+3. `cizimler/` altına renkli `.glb` (ve gerekirse `.stl`) kaydet; patlatılmış görünüş veya dönen animasyon için kareleri render edip `.gif`/`.mp4` üret.
+4. Piksel ofisteki Çizimci aynı işi `model3d` JSON bloğuyla yapar (döndür / patlat / montaj animasyonu, PNG ve WebM video).
+
 ## Kurallar
 - Birimleri her zaman belirt (varsayılan: **mm**, mimari planlarda **cm** ise açıkça yaz).
 - Varsayılan katman düzeni (projede başka standart yoksa):
