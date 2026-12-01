@@ -19,6 +19,7 @@ Kullanıcı bir görsel (eskiz, fotoğraf, el çizimi) ve ölçüler verdiğinde
 2. Gerekli görünüşleri seç (ilk açı / Avrupa izdüşümü: üst görünüş ön görünüşün altında, sol yan görünüş sağında), görünmeyen kenarları `GIZLI`, eksenleri `AKS` katmanında çiz.
 3. Python `ezdxf` ile gerçek ölçülerde (1:1 model) DXF üret: ölçüler (`add_linear_dim` / `add_diameter_dim`, `dimstyle` ölçeğe göre), çerçeve ve antet (resim adı, malzeme, ölçek, tarih, çizen, resim no) ölçeğe göre büyütülmüş olarak `ANTET` katmanında.
 4. PDF için `ezdxf.addons.drawing` (matplotlib) ile paftayı A4/A3 olarak çıktıla; matplotlib yoksa kur.
+   **Varsayılan stil (kullanıcının tercihi — "sunum"):** çerçeve/antet yok; sol üstte büyük başlık, altında `Malzeme | Sac: t mm | REV | Birim: mm | Görünüşler 1:x` satırı; ön görünüş sol üstte, yan görünüş sağında, üst görünüş altında, şematik izometrik sağ altta; her görünüşün altında kalın görünüş adı; ölçüler mavi (#3d6db3) ince çizgi ve okla, yazıları koyu gri; delik/büküm bilgisi işaret notuyla (`2 x Ø10`, `4 x Ø7`, `90° / R0,5`); en altta kısa notlar. Mümkünse 1:1, sığmazsa A3.
 5. Dosyaları `cizimler/` altına koy, `ezdxf` ile tekrar okuyup katman ve nesne sayılarını doğrula.
 
 ## Kurallar

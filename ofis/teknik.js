@@ -9,13 +9,13 @@ window.Teknik = (() => {
   const P = p => Array.isArray(p) && p.length >= 2 ? [num(p[0]), num(p[1])] : null;
 
   // katman → çizgi stili (kağıt mm)
-  function style(name, spec) {
+  function style(name, spec, S) {
     const l = (spec.katmanlar || []).find(k => k && k.ad === name) || {};
     const s = String((l.cizgi || "") + " " + name).toLowerCase();
-    if (/olcu|ölçü|dim/.test(s)) return { lw: .25, dash: null, aci: 3 };
+    if (/olcu|ölçü|dim/.test(s)) return S ? { lw: .25, dash: null, aci: 5, color: "#3d6db3", tcolor: "#222" } : { lw: .25, dash: null, aci: 3 };
     if (/aks|center|eksen|merkez/.test(s)) return { lw: .25, dash: [12, 3, 2, 3], aci: 1 };
     if (/gizli|hidden|dash|kesik/.test(s)) return { lw: .35, dash: [4, 2], aci: 2 };
-    if (/yazi|yazı|text/.test(s)) return { lw: .25, dash: null, aci: 4 };
+    if (/yazi|yazı|text/.test(s)) return { lw: .25, dash: null, aci: S ? 7 : 4, color: S ? "#333" : undefined };
     if (/tarama|hatch|ince/.test(s)) return { lw: .18, dash: null, aci: 8 };
     if (/antet|cerceve|çerçeve/.test(s)) return { lw: .35, dash: null, aci: 7 };
     return { lw: .5, dash: null, aci: typeof l.renk === "number" ? l.renk : 7 };
@@ -29,35 +29,46 @@ window.Teknik = (() => {
       const t = String(e?.tip || "").toLowerCase(), c = P(e.merkez), r = num(e.r);
       if (c && r) { g([c[0] - r, c[1] - r]); g([c[0] + r, c[1] + r]); }
       if (/olcu|ölçü|dim/.test(t)) { const A = P(e.p1), B = P(e.p2), o = num(e.ofset), y = String(e.yon || "").toLowerCase(); g(A); g(B); if (A && B && o) { const dx = /^(y|dusey|düşey)$/.test(y) ? o : 0, dy = /^(x|yatay)$/.test(y) ? o : 0; g([A[0] + dx, A[1] + dy]); g([B[0] + dx, B[1] + dy]); } continue; }
-      [e.p1, e.p2, e.p].forEach(q => g(P(q)));
+      [e.p1, e.p2, e.p, e.konum].forEach(q => g(P(q)));
       (e.noktalar || []).forEach(q => g(P(q)));
     }
     return isFinite(x0) ? { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 } : null;
   }
 
   // pafta oluştur: tüm çıktılar model biriminde ilkel nesneler
-  function sheet(spec, paperPref) {
+  function sheet(spec, paperPref, stilPref) {
+    const S = (stilPref || spec?.stil || "sunum") !== "antet";
     const ents = Array.isArray(spec?.nesneler) ? spec.nesneler : [];
     const ex = extents(ents);
     if (!ex) throw new Error("Çizimde geometri yok");
     const u = UNIT[String(spec.birim || "mm").toLowerCase()] || 1;
-    const area = pp => { const [W, H] = PAPER[pp]; return { w: W - 30 - 20, h: H - 20 - TB_H - 18 }; }; // ölçü payı için iç boşluk
+    const notes = S ? (Array.isArray(spec.notlar) ? spec.notlar : []).map(String).filter(x => x.trim()).slice(0, 6) : [];
+    const lblH = S && ents.some(e => e && e.gorunus) ? 9 : 0, notesH = notes.length ? notes.length * 4.6 + 4 : 0;
+    const area = pp => { const [W, H] = PAPER[pp]; return S ? { w: W - 24 - 36, h: H - 24 - 20 - lblH - notesH - 8 } : { w: W - 30 - 20, h: H - 20 - TB_H - 18 }; }; // ölçü/not payı için iç boşluk
     const pick = pp => { const a = area(pp); for (const [n, d] of SCALES) { const k = n / d; if (ex.w * u * k <= a.w && ex.h * u * k <= a.h) return { n, d, k, fill: Math.max(ex.w * u * k / a.w, ex.h * u * k / a.h) }; } const [n, d] = SCALES[SCALES.length - 1]; return { n, d, k: n / d, fill: 1 }; };
     let paper = paperPref && PAPER[paperPref] ? paperPref : null, sc;
     if (paper) sc = pick(paper);
+    else if (S) { const k3 = pick("A3").k, target = Math.min(1, k3); paper = pick("A4").k >= target ? "A4" : "A3"; sc = pick(paper); }
     else for (const pp of ["A4", "A3", "A2", "A1"]) { sc = pick(pp); paper = pp; if (sc.fill >= .45) break; }
     const [PW, PH] = PAPER[paper];
     // model → kağıt: kağıt = (model - merkez)*u*k + alan merkezi
     const fx0 = 20, fy0 = 10, fx1 = PW - 10, fy1 = PH - 10;
-    const acx = (fx0 + fx1) / 2, acy = (fy0 + TB_H + fy1) / 2 + 2;
+    const ar = area(paper), acx = S ? 12 + ar.w / 2 + 6 : (fx0 + fx1) / 2, acy = S ? 12 + notesH + lblH + 4 + ar.h / 2 : (fy0 + TB_H + fy1) / 2 + 2;
     const mcx = (ex.x0 + ex.x1) / 2, mcy = (ex.y0 + ex.y1) / 2, m = 1 / (u * sc.k); // kağıt mm → model
     const toM = (px, py) => [(px - acx) * m + mcx, (py - acy) * m + mcy];
     const out = [], L = (a, b, ly) => out.push({ t: "line", a, b, ly });
-    const txt = (p, hmm, s, ly, al = "l", rot = 0) => String(s).trim() && out.push({ t: "text", p, h: hmm * m, s: String(s), ly, al, rot });
+    const txt = (p, hmm, s, ly, al = "l", rot = 0, b = false) => String(s).trim() && out.push({ t: "text", p, h: hmm * m, s: String(s), ly, al, rot, b });
 
     // --- çizim nesneleri
     for (const e of ents) {
       const t = String(e?.tip || "").toLowerCase(), ly = String(e.katman || "0");
+      if (/^(not|isaret|işaret|leader)$/.test(t)) {
+        const a = P(e.p), k = P(e.konum); if (!a || !k || e.metin == null) continue;
+        const dl = Math.hypot(a[0] - k[0], a[1] - k[1]) || 1; L(a, k, "OLCU"); arrow(out, a, [(k[0] - a[0]) / dl, (k[1] - a[1]) / dl], m);
+        const sd = k[0] >= a[0] ? 1 : -1, k2 = [k[0] + sd * 4 * m, k[1]]; L(k, k2, "OLCU");
+        txt([k2[0] + sd * 1 * m, k2[1] - .9 * m], 2.5, e.metin, "OLCU", sd > 0 ? "l" : "r");
+        continue;
+      }
       if (/^(cizgi|çizgi|line)/.test(t)) { const a = P(e.p1), b = P(e.p2); if (a && b) L(a, b, ly); }
       else if (/poly|dikdortgen|dikdörtgen|rect/.test(t)) {
         let pts = (e.noktalar || []).map(P).filter(Boolean); const a = P(e.p1), b = P(e.p2);
@@ -98,6 +109,21 @@ window.Teknik = (() => {
       }
     }
 
+    const a = spec.antet || {}, today = new Date().toLocaleDateString("tr-TR");
+    const scs = sc.n >= sc.d ? sc.n / sc.d + ":1" : "1:" + (sc.d / sc.n);
+    if (S) {
+      // görünüş adları: her görünüşün altında, ortalı
+      const groups = new Map(); for (const e of ents) if (e && e.gorunus) { const g = String(e.gorunus); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
+      for (const [g, list] of groups) { const b = extents(list); if (b) txt([(b.x0 + b.x1) / 2, b.y0 - 7 * m], 2.6, g.toLocaleUpperCase("tr"), "YAZI", "c", 0, true); }
+      const title = String(a.baslik || spec.baslik || "Teknik resim").toLocaleUpperCase("tr");
+      txt(toM(12, PH - 12 - 5), 5, title, "YAZI", "l", 0, false);
+      const sub = [a.malzeme, a.kalinlik ? "Sac: " + a.kalinlik : "", a.rev, "Birim: " + String(spec.birim || "mm"), "Görünüşler " + scs].filter(x => String(x || "").trim()).join(" | ");
+      txt(toM(12, PH - 12 - 11.5), 2.6, sub, "YAZI");
+      txt(toM(PW - 12, PH - 12 - 5), 2.3, [a.firma, a.cizen, a.tarih || today, a.no].filter(x => String(x || "").trim()).join(" · "), "YAZI", "r");
+      notes.forEach((n, i) => txt(toM(12, 12 + (notes.length - 1 - i) * 4.6), 2.4, n, "YAZI"));
+      return { prims: out, paper, PW, PH, scale: scs, k: sc.k, u, toPaper: (x, y) => [(x - mcx) / m + acx, (y - mcy) / m + acy], m, spec, stil: "sunum" };
+    }
+
     // --- çerçeve ve antet (kağıt koordinatından modele)
     const rect = (x0, y0, x1, y1, ly) => out.push({ t: "pl", pts: [toM(x0, y0), toM(x1, y0), toM(x1, y1), toM(x0, y1)], closed: true, ly });
     out.push({ t: "pl", pts: [toM(fx0, fy0), toM(fx1, fy0), toM(fx1, fy1), toM(fx0, fy1)], closed: true, ly: "CERCEVE", lw: .7 });
@@ -105,18 +131,16 @@ window.Teknik = (() => {
     rect(tx, ty, fx1, ty + TB_H, "ANTET");
     const hl = (y, x0 = tx, x1 = fx1) => L(toM(x0, y), toM(x1, y), "ANTET"), vl = (x, y0 = ty, y1 = ty + TB_H) => L(toM(x, y0), toM(x, y1), "ANTET");
     vl(tx + 50); vl(tx + 130); [10, 20, 30].forEach(dy => { hl(ty + dy, tx, tx + 50); hl(ty + dy, tx + 130, fx1); }); hl(ty + 10, tx + 50, tx + 130);
-    const a = spec.antet || {}, today = new Date().toLocaleDateString("tr-TR");
     const cell = (x, y, lbl, val) => { txt(toM(x + 1.5, y + 6.2), 1.8, lbl, "ANTET"); txt(toM(x + 1.5, y + 1.8), 3, val || "", "ANTET"); };
     cell(tx, ty + 30, "ÇİZEN", a.cizen); cell(tx, ty + 20, "KONTROL", a.kontrol); cell(tx, ty + 10, "TARİH", a.tarih || today); cell(tx, ty, "MALZEME", a.malzeme);
     txt(toM(tx + 51.5, ty + 36.2), 1.8, "RESİM ADI", "ANTET");
     const title = String(a.baslik || spec.baslik || "TEKNİK RESİM").toLocaleUpperCase("tr");
     txt(toM(tx + 90, ty + 22), title.length > 26 ? 4 : 5, title.slice(0, 40), "ANTET", "c");
     txt(toM(tx + 51.5, ty + 6.2), 1.8, "FİRMA", "ANTET"); txt(toM(tx + 51.5, ty + 1.8), 3, a.firma || "", "ANTET");
-    const scs = sc.n >= sc.d ? sc.n / sc.d + ":1" : "1:" + (sc.d / sc.n);
     cell(tx + 130, ty + 30, "ÖLÇEK", scs); cell(tx + 130, ty + 20, "BİRİM", String(spec.birim || "mm")); cell(tx + 130, ty + 10, "KAĞIT", paper); cell(tx + 130, ty, "RESİM NO", a.no);
     txt(toM(fx0 + 2, fy0 + 2), 2, "Ölçüler " + String(spec.birim || "mm") + " · Genel tolerans ISO 2768-m", "ANTET");
 
-    return { prims: out, paper, PW, PH, scale: scs, k: sc.k, u, toPaper: (x, y) => [(x - mcx) / m + acx, (y - mcy) / m + acy], m, spec };
+    return { prims: out, paper, PW, PH, scale: scs, k: sc.k, u, toPaper: (x, y) => [(x - mcx) / m + acx, (y - mcy) / m + acy], m, spec, stil: "antet" };
   }
   function arrow(out, tip, dir, m) {
     const l = 3 * m, w = .5 * m, b = [tip[0] + dir[0] * l, tip[1] + dir[1] * l], n = [-dir[1], dir[0]];
@@ -131,8 +155,8 @@ window.Teknik = (() => {
     const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.lineCap = "round"; x.lineJoin = "round";
     const tp = p => { const q = sh.toPaper(p[0], p[1]); return [q[0] * s, H - q[1] * s]; };
     for (const p of sh.prims) {
-      const st = style(p.ly, sh.spec), lw = (p.lw || st.lw) * s;
-      x.strokeStyle = x.fillStyle = "#111"; x.lineWidth = Math.max(1, lw); x.setLineDash(st.dash ? st.dash.map(v => v * s) : []);
+      const st = style(p.ly, sh.spec, sh.stil === "sunum"), lw = (p.lw || st.lw) * s;
+      x.strokeStyle = x.fillStyle = st.color || "#111"; x.lineWidth = Math.max(1, lw); x.setLineDash(st.dash ? st.dash.map(v => v * s) : []);
       x.beginPath();
       if (p.t === "line") { x.moveTo(...tp(p.a)); x.lineTo(...tp(p.b)); x.stroke(); }
       else if (p.t === "pl") { p.pts.forEach((q, i) => x[i ? "lineTo" : "moveTo"](...tp(q))); if (p.closed) x.closePath(); x.stroke(); }
@@ -141,7 +165,7 @@ window.Teknik = (() => {
       else if (p.t === "solid") { x.setLineDash([]); p.pts.forEach((q, i) => x[i ? "lineTo" : "moveTo"](...tp(q))); x.closePath(); x.fill(); }
       else if (p.t === "text") {
         const [tx, ty] = tp(p.p), hp = p.h / sh.m * s; x.save(); x.translate(tx, ty); x.rotate(-(p.rot || 0) * Math.PI / 180);
-        x.font = `${Math.max(6, hp * 1.32)}px Arial, Helvetica, sans-serif`; x.textBaseline = "alphabetic"; x.textAlign = p.al === "c" ? "center" : p.al === "r" ? "right" : "left";
+        x.fillStyle = st.tcolor || st.color || "#111"; x.font = `${p.b ? "bold " : ""}${Math.max(6, hp * 1.32)}px Arial, Helvetica, sans-serif`; x.textBaseline = "alphabetic"; x.textAlign = p.al === "c" ? "center" : p.al === "r" ? "right" : "left";
         x.fillText(p.s, 0, 0); x.restore();
       }
     }
@@ -174,7 +198,7 @@ window.Teknik = (() => {
     const t = s => String(s).replace(/[^\x20-\x7e]/g, ch => "\\U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"));
     const ln = s => t(s).replace(/[<>\/\\":;?*|=`]/g, "_");
     const L = []; const E = (...a) => { for (let i = 0; i < a.length; i += 2) L.push(a[i], a[i + 1]); };
-    const lays = new Map(); for (const p of sh.prims) if (!lays.has(p.ly)) lays.set(p.ly, style(p.ly, sh.spec));
+    const lays = new Map(); for (const p of sh.prims) if (!lays.has(p.ly)) lays.set(p.ly, style(p.ly, sh.spec, sh.stil === "sunum"));
     let x0 = 1 / 0, y0 = 1 / 0, x1 = -1 / 0, y1 = -1 / 0; const g = q => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); };
     sh.prims.forEach(p => (p.pts || [p.a, p.b, p.c, p.p].filter(Boolean)).forEach(g));
     const units = { mm: 4, cm: 5, m: 6 }[String(sh.spec.birim || "mm").toLowerCase()] ?? 4;
