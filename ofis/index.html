@@ -24,6 +24,10 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .tag{position:absolute;transform:translate(-50%,0);font:clamp(5px,1.15cqw,9px)/1 "Press Start 2P",monospace;color:#fff;background:rgba(10,8,30,.82);border:2px solid #000;padding:.5em .6em;cursor:pointer;white-space:nowrap}
 .tag:hover,.tag:focus-visible{background:var(--amber);color:#000;outline:none}
 .tag.on{background:var(--teal);color:#000}
+.tag.wk::after,.chips button.wk::after{content:" …";color:var(--amber);animation:blink 1s steps(2) infinite}
+.tag.dn::after,.chips button.dn::after{content:" ✓";color:#7be07b}
+@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.tag.wk::after,.chips button.wk::after{animation:none}}
 .room{position:absolute;transform:translate(-50%,-50%);font:clamp(5px,1cqw,8px)/1 "Press Start 2P",monospace;color:#000;background:rgba(255,184,77,.9);border:2px solid #000;padding:.45em .55em;white-space:nowrap;cursor:pointer}
 .room.nb{cursor:default;background:rgba(243,238,219,.85)}
 .chips{display:none;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -60,7 +64,8 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .dfig canvas{width:100%;height:auto;display:block}
 .oc select{font:13px "IBM Plex Sans",system-ui,sans-serif;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:6px 8px;min-height:32px}
 .oc .st{font:13px "IBM Plex Sans",system-ui,sans-serif;color:#ffcf8a}
-.hit{position:absolute;transform:translate(-50%,-100%);width:10%;height:24%;background:none;border:0;cursor:pointer}
+.hit{position:absolute;transform:translate(-50%,-100%);width:11%;height:15%;background:none;border:0;cursor:pointer;z-index:1}
+.tag,.room{z-index:2}
 @media(max-width:600px){.tag,.room{display:none}.chips{display:flex}}
 .panel{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line);display:flex;flex-direction:column;height:min(78svh,760px);min-height:480px}
 .tabs{display:flex;border-bottom:4px solid #000}
@@ -223,7 +228,12 @@ const norm=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü]/
 const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("sipar")?A.find(a=>a.id==="siparisci"):k.includes("sat")?A.find(a=>a.id==="satinalma"):k.includes("enerji")?A.find(a=>a.id==="enerji-muduru"):null)};
 const $=s=>document.getElementById(s);
 const cv=$("cv"),g=cv.getContext("2d");
-let cur=A[0],busy=null,hist={},meetAtt=[],news=[],newsMeta=null,unread=0,newsFilter="hepsi";
+const work=new Map(),pending={},doneMark=new Set();let meetRun=false;
+const isW=id=>(work.get(id)||0)>0;
+function inc(id){work.set(id,(work.get(id)||0)+1);updTags()}
+function dec(id){work.set(id,Math.max(0,(work.get(id)||0)-1));updTags()}
+function updTags(){for(const a of A)for(const e of[document.getElementById("tag-"+a.id),document.getElementById("chip-"+a.id)])if(e){e.classList.toggle("wk",isW(a.id));e.classList.toggle("dn",!isW(a.id)&&doneMark.has(a.id))}}
+let cur=A[0],hist={},meetAtt=[],news=[],newsMeta=null,unread=0,newsFilter="hepsi";
 try{hist=JSON.parse(localStorage.getItem("pofis")||"{}")||{}}catch(e){hist={}}
 const save=()=>{try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}};
 const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
@@ -324,7 +334,7 @@ function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+
 function frame(t){
   room(t);
   for(const a of A){
-    const working=busy===a.id,seat=meetAtt.indexOf(a.id),bob=working?(Math.floor(t/120)%2):(Math.floor((t+a.x*30)/900)%6===0?1:0);
+    const working=isW(a.id),seat=meetAtt.indexOf(a.id),bob=working?(Math.floor(t/120)%2):(Math.floor((t+a.x*30)/900)%6===0?1:0);
     if(seat<0)person(a,a.x+9,a.y-17,bob);else chairOnly(a.x+9,a.y-17);
     desk(a,t,working&&seat<0);
     if(working&&seat<0)bubble(a.x+16,a.y-30,t);
@@ -332,10 +342,10 @@ function frame(t){
     if(cur===a&&seat<0){R("#ffb84d",a.x+9,a.y-22,10,1);R("#ffb84d",a.x+13,a.y-21,2,2)}
   }
   // meeting seats: top row behind table, then table, then backs
-  meetAtt.forEach((id,i)=>{const a=A.find(x=>x.id===id),s=SEATS[i];if(a&&!s.back)person(a,s.x,s.y,busy===id?Math.floor(t/120)%2:0)});
+  meetAtt.forEach((id,i)=>{const a=A.find(x=>x.id===id),s=SEATS[i];if(a&&!s.back)person(a,s.x,s.y,isW(id)?Math.floor(t/120)%2:0)});
   table();
   meetAtt.forEach((id,i)=>{const a=A.find(x=>x.id===id),s=SEATS[i];if(a&&s.back)backPerson(a,s.x,s.y)});
-  meetAtt.forEach((id,i)=>{const s=SEATS[i];if(busy===id)bubble(s.x+6,s.y-(s.back?10:12),t)});
+  meetAtt.forEach((id,i)=>{const s=SEATS[i];if(isW(id))bubble(s.x+6,s.y-(s.back?10:12),t)});
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -411,8 +421,8 @@ function addSave(m,text,name){
     await giveFile(base+".xlsx",Cikti.xlsx(sheets),st)},"Excel tablosu (.xlsx)");
   mk("DXF",async()=>{
     const raw=Cikti.codeBlocks(text).find(c=>c.ext==="dxf"&&/SECTION/.test(c.s));let d;
-    if(raw)d={text:raw.s,count:1};else{if(!sample)throw new Error("Claude yok");st.textContent="çizim DXF'e çevriliyor…";busy=busy||"cizim-uzmani";
-      try{const spec=await sample.json(DXF_PROMPT+text.slice(0,60000),{cache:false});d=Cikti.dxf(spec)}finally{if(busy==="cizim-uzmani")busy=null}}
+    if(raw)d={text:raw.s,count:1};else{if(!sample)throw new Error("Claude yok");st.textContent="çizim DXF'e çevriliyor…";inc("cizim-uzmani");
+      try{const spec=await sample.json(DXF_PROMPT+text.slice(0,60000),{cache:false});d=Cikti.dxf(spec)}finally{dec("cizim-uzmani")}}
     if(!d.count)throw new Error("Bu cevapta çizilecek geometri bulunamadı");
     await giveFile(base+"-dxf.zip",Cikti.zip([{name:base+".dxf",data:d.text}]),st)},"AutoCAD DXF (zip içinde)");
   const codes=Cikti.codeBlocks(text).filter(c=>c.ext!=="dxf");
@@ -427,7 +437,7 @@ function drawCard(m,text){
   const box=el("div","oc dc");m.append(box);
   const spec=drawOf(text);
   if(!spec){box.append(el("h4",null,"TEKNİK RESİM"),el("p","hint","Bu cevapta çizim verisi bulunamadı."));const b=el("button","save","TEKNİK RESME ÇEVİR");b.type="button";const st=el("span","st");
-    b.onclick=async()=>{if(!sample){st.textContent="Claude yok";return}b.disabled=true;st.textContent="çizim hesaplanıyor…";busy=busy||"cizim-uzmani";try{const j=await sample.json(DRAW_PROMPT+text.slice(0,60000),{cache:false});if(!Array.isArray(j?.nesneler)||!j.nesneler.length)throw new Error("geometri bulunamadı");box.remove();drawCard(m,text+"\n```cizim\n"+JSON.stringify(j)+"\n```")}catch(e){st.textContent=e.message||e.code||"hata";b.disabled=false}finally{if(busy==="cizim-uzmani")busy=null}};
+    b.onclick=async()=>{if(!sample){st.textContent="Claude yok";return}b.disabled=true;st.textContent="çizim hesaplanıyor…";inc("cizim-uzmani");try{const j=await sample.json(DRAW_PROMPT+text.slice(0,60000),{cache:false});if(!Array.isArray(j?.nesneler)||!j.nesneler.length)throw new Error("geometri bulunamadı");box.remove();drawCard(m,text+"\n```cizim\n"+JSON.stringify(j)+"\n```")}catch(e){st.textContent=e.message||e.code||"hata";b.disabled=false}finally{dec("cizim-uzmani")}};
     const a=el("div","acts");a.append(b,st);box.append(a);return}
   spec.antet=Object.assign({cizen:prof.ad||"",firma:prof.firma||""},spec.antet||{});
   const h=el("h4"),fig=el("div","dfig"),cv=document.createElement("canvas"),st=el("span","st"),acts=el("div","acts");
@@ -499,6 +509,9 @@ function renderChat(){
   const log=$("log");log.textContent="";const h=hist[cur.id]||[];
   if(!h.length)log.append(el("p","empty",cur.n+" masasında seni bekliyor. Ne yapmasını istersin?"));
   for(const t of h){const r=addMsg(log,t.role,t.show??t.content);attLine(r.m,t.att);if(t.role==="assistant")addSave(r.m,t.content,cur.id)}
+  const P=pending[cur.id];if(P){P.r=addMsg(log,"assistant",P.text||P.wait);if(P.text)md(P.r.body,P.text)}
+  $("send").disabled=isW(cur.id);if(!isW(cur.id)&&/başka bir ajana iş verebilirsin\.$/.test($("note").textContent))$("note").hidden=true;if(isW(cur.id))$("note").hidden=false,$("note").textContent=cur.n+" çalışıyor; bitince cevabı burada görünecek. Bu sırada başka bir ajana iş verebilirsin.";
+  doneMark.delete(cur.id);updTags();
 }
 function pick(a,chat){if(a.id==="haberci"&&!chat){tab("news");return}cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
 function tab(w){for(const[k,v,b]of[["chat","chatView","tChat"],["meet","meetView","tMeet"],["news","newsView","tNews"],["oda","odaView","tOda"]]){$(v).style.display=k===w?"flex":"none";$(b).classList.toggle("on",k===w)}if(w==="news")markSeen()}
@@ -688,14 +701,15 @@ function enterSends(ta,form){grow(ta);ta.addEventListener("keydown",e=>{if(e.key
 enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
 
 async function ask(a,turns,onText,images){
-  busy=a.id;
+  inc(a.id);
   const opt={cache:false,onText};if(images?.length)opt.images=images;
   try{return (await sample([{role:"user",content:a.p+(a.id==="haberci"?newsCtx():"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt)).text}
-  finally{busy=null}
+  finally{dec(a.id)}
 }
 function attLine(m,names){if(names)m.append(el("span","att","EK: "+names))}
 $("f").addEventListener("submit",async e=>{
-  e.preventDefault();let q=$("q").value.trim();if(!sample||busy)return;
+  e.preventDefault();let q=$("q").value.trim();if(!sample)return;
+  if(isW(cur.id)){$("note").hidden=false;$("note").textContent=cur.n+" hâlâ çalışıyor. Bu sırada başka bir ajana iş verebilirsin.";return}
   if(fT.busy()){say($("note"),"");$("note").textContent="Ekler hâlâ işleniyor, birazdan tekrar bas.";return}
   const pk=await pack(fT);if(!q&&!pk.names)return;if(!q)q="Ekteki dosyalara bak ve ne gördüğünü özetle.";
   const a=cur;$("note").hidden=true;$("q").value="";$("q").style.height="";$("send").disabled=true;fT.clear();
@@ -703,15 +717,17 @@ $("f").addEventListener("submit",async e=>{
   const turns=[...h.map(t=>({role:t.role,content:cap(t.content)})),{role:"user",content:q+pk.text}];
   h.push({role:"user",content:cap(q+pk.text),show:q,att:pk.names});save();
   const log=$("log");log.querySelector(".empty")?.remove();attLine(addMsg(log,"user",q).m,pk.names);
-  const r=addMsg(log,"assistant",pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…");
-  try{const text=await ask(a,turns,({text})=>{md(r.body,text);log.scrollTop=log.scrollHeight},pk.images);
-    h.push({role:"assistant",content:text});save();addSave(r.m,text,a.id);if(drawOf(text))setTimeout(()=>r.m.querySelector(".dc .acts button")?.click(),400)}
-  catch(err){md(r.body,err.text||"…");if(err.code!=="cancelled")say($("note"),err.code);h.pop();save()}
-  finally{$("send").disabled=false}
+  const P=pending[a.id]={text:"",wait:pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…"};P.r=addMsg(log,"assistant",P.wait);doneMark.delete(a.id);
+  const live=()=>cur===a&&P.r&&P.r.m.isConnected;
+  try{const text=await ask(a,turns,({text})=>{P.text=text;if(live()){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(P.r.body,text);if(near)L.scrollTop=L.scrollHeight}},pk.images);
+    delete pending[a.id];h.push({role:"assistant",content:text});save();
+    if(live()){addSave(P.r.m,text,a.id);if(drawOf(text))setTimeout(()=>P.r.m.querySelector(".dc .acts button")?.click(),400)}else doneMark.add(a.id)}
+  catch(err){delete pending[a.id];if(live()){md(P.r.body,err.text||"…");if(err.code!=="cancelled")say($("note"),err.code)}else{doneMark.add(a.id)}h.pop();save()}
+  finally{if(cur===a)$("send").disabled=false;updTags()}
 });
 
 $("mf").addEventListener("submit",async e=>{
-  e.preventDefault();let q=$("mq").value.trim();if(!sample||busy)return;
+  e.preventDefault();let q=$("mq").value.trim();if(!sample||meetRun)return;
   if(mT.busy()){$("mnote").hidden=false;$("mnote").textContent="Ekler hâlâ işleniyor, birazdan tekrar bas.";return}
   const pk=await pack(mT);if(!q&&!pk.names)return;if(!q)q="Ekteki dosyaları incele ve ne yapılması gerektiğini planla.";
   $("mnote").hidden=true;$("mq").value="";$("mq").style.height="";$("msend").disabled=true;mT.clear();
@@ -721,9 +737,9 @@ $("mf").addEventListener("submit",async e=>{
   const imgOpt=pk.images.length?{images:pk.images}:{};
   q+=pk.text;
   try{
-    busy=boss.id;let plan;
+    meetRun=true;inc(boss.id);let plan;
     try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Haberci|Enerji Müdürü\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
-    finally{busy=null}
+    finally{dec(boss.id)}
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
     md(r.body,String(plan?.ozet||"Plan hazır."));
     const ul=el("ol","steps");steps.forEach((s,i)=>{const li=el("li");li.append(el("i",null,s.a.n),el("span",null,s.is));li.id="st"+i;ul.append(li)});r.m.append(ul);
@@ -741,7 +757,7 @@ $("mf").addEventListener("submit",async e=>{
     else{const fin=addMsg(log,"assistant","Toplantı bitti. Tüm ekibin çıktısını tek dosya olarak indirebilirsin.","TOPLANTI RAPORU");
       addSave(fin.m,"# Toplantı Raporu\n\n**Görev:** "+q.split("\n\n[EKLER]")[0]+"\n\n**Hedef:** "+String(plan?.ozet||"")+ctx.replace(/\n### /g,"\n## "),"toplanti")}
   }catch(err){if(err.code!=="cancelled")say($("mnote"),err.code)}
-  finally{busy=null;$("msend").disabled=false;window._mt=setTimeout(()=>{meetAtt=[]},6000)}
+  finally{meetRun=false;$("msend").disabled=false;window._mt=setTimeout(()=>{meetAtt=[]},6000)}
 });
 }
 </script>
