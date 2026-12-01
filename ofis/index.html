@@ -1,5 +1,6 @@
 <title>Piksel Ofis</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -63,6 +64,7 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .dfig{background:#fff;border:1px solid #000;line-height:0}
 .dfig canvas{width:100%;height:auto;display:block}
 .oc select{font:13px "IBM Plex Sans",system-ui,sans-serif;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:6px 8px;min-height:32px}
+.oc .save.send{background:var(--amber);color:#000;border-color:var(--amber)}
 .oc .st{font:13px "IBM Plex Sans",system-ui,sans-serif;color:#ffcf8a}
 .hit{position:absolute;transform:translate(-50%,-100%);width:11%;height:15%;background:none;border:0;cursor:pointer;z-index:1}
 .tag,.room{z-index:2}
@@ -474,6 +476,68 @@ function openViewer(sh,base){
   function close(){ov.remove();removeEventListener("keydown",onKey);removeEventListener("resize",onRs)}
   addEventListener("keydown",onKey);addEventListener("resize",onRs);requestAnimationFrame(apply);
 }
+// ---------- Outlook ile doğrudan gönderim (yalnızca Claude masaüstü uygulamasına kurulu ofiste) ----------
+let deskApi=null;const deskReady=(async()=>{try{deskApi=await claude.use("desktop")}catch(e){deskApi=null}
+  try{if(deskApi?.childProcess&&deskApi.app?.dock){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.fillStyle="#1f1d42";x.fillRect(0,0,256,256);x.fillStyle="#ffb84d";x.fillRect(16,16,224,16);const a=document.createElement("canvas");a.width=a.height=16;avatar(a,A[0]);x.drawImage(a,32,40,192,192);deskApi.app.dock.setIcon(c.toDataURL("image/png")).catch(()=>{})}}catch(e){}
+  return deskApi})();
+const PS1=`$ErrorActionPreference='Stop'
+$d = Get-Content -Raw -Encoding UTF8 -LiteralPath $args[0] | ConvertFrom-Json
+try { $o = [Runtime.InteropServices.Marshal]::GetActiveObject('Outlook.Application') } catch { $o = New-Object -ComObject Outlook.Application }
+$m = $o.CreateItem(0)
+$m.To = $d.to
+$m.Subject = $d.subject
+$m.Body = $d.body
+if ($d.attach) { [void]$m.Attachments.Add($d.attach) }
+$m.Send()
+Write-Output 'GONDERILDI'`;
+const OSA=`on run argv
+set toAddr to item 1 of argv
+set subj to item 2 of argv
+set bodyText to read (POSIX file (item 3 of argv)) as «class utf8»
+set att to item 4 of argv
+tell application "Microsoft Outlook"
+set m to make new outgoing message with properties {subject:subj, plain text content:bodyText}
+make new recipient at m with properties {email address:{address:toAddr}}
+make new attachment at m with properties {file:(POSIX file att)}
+send m
+end tell
+return "GONDERILDI"
+end run`;
+const shq=s=>"'"+String(s).replace(/'/g,"'\\''")+"'";
+async function sendViaOutlook(o){
+  const d=await deskReady;if(!d?.childProcess)throw new Error("Doğrudan gönderim yalnızca masaüstü uygulamasında çalışır");
+  const plat=await d.os.platform(),tmp=(await d.os.tmpdir()).replace(/[\\/]+$/,""),sep=plat==="win32"?"\\":"/",dir=tmp+sep+"piksel-ofis-"+Date.now();
+  await d.fs.mkdir(dir,{recursive:true});
+  const att=dir+sep+o.file.replace(/[^\w.\-]/g,"_");await d.fs.writeFile(att,new Uint8Array(await o.xlsx.arrayBuffer()));
+  let res;
+  if(plat==="win32"){
+    const js=dir+sep+"mail.json",ps=dir+sep+"gonder.ps1";
+    await d.fs.writeFile(js,JSON.stringify({to:o.to,subject:o.subject,body:o.body.replace(/\r?\n/g,"\r\n"),attach:att}),"utf8");
+    await d.fs.writeFile(ps,"\ufeff"+PS1,"utf8");
+    res=await d.childProcess.exec(`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${ps}" "${js}"`,{timeout:60000});
+  }else if(plat==="darwin"){
+    const bf=dir+"/govde.txt",sf=dir+"/gonder.applescript";await d.fs.writeFile(bf,o.body,"utf8");await d.fs.writeFile(sf,OSA,"utf8");
+    res=await d.childProcess.exec(`osascript ${shq(sf)} ${shq(o.to)} ${shq(o.subject)} ${shq(bf)} ${shq(att)}`,{timeout:60000});
+  }else throw new Error("Bu işletim sisteminde Outlook ile gönderim desteklenmiyor");
+  if(!/GONDERILDI/.test(res.stdout||""))throw new Error(((res.stderr||res.stdout||"").trim().split("\n").slice(-3).join(" ")||"Outlook maili göndermedi").slice(0,300));
+}
+function mountSend(box,getMail,st){
+  deskReady.then(async d=>{
+    box.textContent="";
+    if(d?.childProcess){
+      const b=el("button","save send","OUTLOOK İLE GÖNDER");b.type="button";
+      const upd=()=>{const t=getMail().to;b.title=t?"Excel ekli maili Outlook'tan şu adrese gönderir: "+t:"Önce Kime adresini yaz"};upd();
+      b.onclick=async()=>{const o=getMail();if(!okMail(o.to)){st.textContent="Kime adresi geçerli bir e-posta değil";return}
+        b.disabled=true;st.textContent="Outlook ile gönderiliyor → "+o.to+" …";
+        try{await sendViaOutlook(o);st.textContent="✓ Gönderildi → "+o.to+" ("+new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+"). Outlook'ta Gönderilmiş Öğeler'de görünür.";b.textContent="TEKRAR GÖNDER"}
+        catch(e){const msg=String(e.message||e);st.textContent=/EPERM/.test(msg)?"Bilgisayara erişim izni verilmedi; uygulamanın izinlerinden 'tam erişim'i aç.":"Gönderilemedi: "+msg+(/ComObject|80040154|Outlook\.Application/i.test(msg)?" (Windows'ta klasik Outlook gerekir; 'yeni Outlook' bu yolu desteklemiyor)":"")}
+        finally{b.disabled=false}};
+      box.append(b);return}
+    if((await d?.install?.state?.().catch(()=>null))==="available"){
+      const b=el("button","save","GÖNDER İÇİN UYGULAMA OLARAK KUR");b.type="button";b.title="Ofisi Claude masaüstü uygulamasına kurar; kurulu uygulamada Outlook ile doğrudan gönderim açılır";
+      b.onclick=async()=>{try{const r=await d.install.request();st.textContent=r==="installed"?"Kuruluyor. Açılan uygulama penceresinde Siparişçi'den tekrar gönder.":"Kurulum: "+r}catch(e){st.textContent="Kurulamadı"}};box.append(b)}
+  });
+}
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -500,9 +564,10 @@ function orderCard(m,text){
   const gm=el("a","save","GMAIL'DE AÇ");gm.target="_blank";gm.rel="noopener";
   const upd=()=>{gm.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(iTo.value.trim())+"&su="+encodeURIComponent(iSu.value)+"&body="+encodeURIComponent(iBo.value.slice(0,1800))};
   upd();for(const i of[iTo,iSu,iBo])i.addEventListener("input",upd);acts.append(gm);
+  const sendBox=el("span");acts.append(sendBox);mountSend(sendBox,()=>({to:iTo.value.trim(),subject:iSu.value,body:iBo.value,file:fname+".xlsx",xlsx:sheet()}),st);
   mk("KOPYALA",async()=>{try{await navigator.clipboard.writeText("Kime: "+iTo.value+"\nKonu: "+iSu.value+"\n\n"+iBo.value);st.textContent="mail panoya kopyalandı"}catch(e){st.textContent="kopyalanamadı; metni seçip kopyala"}});
   acts.append(st);box.append(acts);
-  box.append(el("p","hint","Gönderme: MAİL + EXCEL ile inen zip'i aç, .eml dosyasına çift tıkla. Outlook / Apple Mail / Thunderbird'de Excel ekli bir taslak açılır; kontrol edip Gönder'e bas. Gmail'de aç'ta Excel'i ayrıca eklemen gerekir."));
+  box.append(el("p","hint","Doğrudan gönderim: ofis Claude masaüstü uygulamasına kuruluysa OUTLOOK İLE GÖNDER, Excel'i ekleyip maili Outlook'undan hemen gönderir. Diğer yol: MAİL + EXCEL ile inen zip'i aç, .eml dosyasına çift tıkla. Outlook / Apple Mail / Thunderbird'de Excel ekli bir taslak açılır; kontrol edip Gönder'e bas. Gmail'de aç'ta Excel'i ayrıca eklemen gerekir."));
 }
 function renderChat(){
   $("hName").textContent=cur.n.toUpperCase();$("hRole").textContent=cur.role;avatar($("av"),cur);
