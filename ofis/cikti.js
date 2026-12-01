@@ -247,7 +247,7 @@ window.Cikti = (() => {
 
   // ---------- kod blokları ----------
   const EXT = { lisp: "lsp", autolisp: "lsp", lsp: "lsp", python: "py", py: "py", scr: "scr", bash: "sh", sh: "sh", js: "js", javascript: "js", json: "json", markdown: "md", md: "md", csv: "csv", dxf: "dxf", vba: "bas", vb: "bas", sql: "sql", html: "html", xml: "xml" };
-  const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim() && b.lang !== "siparis").map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
+  const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim() && b.lang !== "siparis" && b.lang !== "cizim").map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
 
   return { zip, parse, runs, docx, xlsx, tablesOf, pdf, dxf, eml, codeBlocks, plain };
 })();

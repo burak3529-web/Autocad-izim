@@ -46,6 +46,9 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .oc .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .oc .acts a.save{text-decoration:none;display:inline-flex;align-items:center}
 .oc .hint{font:12px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--dim);margin:0}
+.dfig{background:#fff;border:1px solid #000;line-height:0}
+.dfig canvas{width:100%;height:auto;display:block}
+.oc select{font:13px "IBM Plex Sans",system-ui,sans-serif;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:6px 8px;min-height:32px}
 .oc .st{font:13px "IBM Plex Sans",system-ui,sans-serif;color:#ffcf8a}
 .hit{position:absolute;transform:translate(-50%,-100%);width:10%;height:24%;background:none;border:0;cursor:pointer}
 @media(max-width:600px){.tag,.room{display:none}.chips{display:flex}}
@@ -138,7 +141,7 @@ textarea:focus{outline:2px solid var(--amber)}
 
 <div class="wrap">
   <h1>PİKSEL OFİS</h1>
-  <p class="sub">Bir masaya tıkla, o ajanla konuş. Toplantı odasına tıklayıp görevi müdüre ver; ekip masaya toplanır. Kendi odanda not tutabilirsin. Resim, video, PDF, DXF/DWG ve metin dosyası ekleyebilirsin.</p>
+  <p class="sub">Bir masaya tıkla, o ajanla konuş. Toplantı odasına tıklayıp görevi müdüre ver; ekip masaya toplanır. Kendi odanda not tutabilirsin. Çizimci'ye eskiz/fotoğraf ve ölçü ver, teknik resmi PDF ve DXF olarak al.</p>
   <div class="grid">
     <div class="left"><div class="scene" id="scene"><canvas id="cv" width="320" height="224"></canvas></div>
     <div class="chips" id="chips"></div></div>
@@ -178,6 +181,7 @@ textarea:focus{outline:2px solid var(--amber)}
 </div>
 
 <script src="cikti.js"></script>
+<script src="teknik.js"></script>
 <script>
 {
 const A=[
@@ -187,8 +191,8 @@ const A=[
   p:"Sen ofisin mevzuat habercisisin. Makine emniyeti, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip edersin. Bu sohbette internete erişimin yok; aşağıda ofisin haber arşivi var, cevaplarını ona dayandır ve kaynak adını ver. Arşivde olmayan bir değişiklik sorulursa bilmediğini söyle ve haberlerin her pazartesi sabahı otomatik tarandığını hatırlat. Bir değişikliğin mühendislik/çizim/satınalma işlerine etkisini somut maddelerle anlat (ne zaman yürürlüğe giriyor, kimi etkiliyor, ne yapılmalı). Yayımlanmış ile taslak/planlanan değişikliği ayır."},
  {id:"enerji-muduru",n:"Enerji Müdürü",role:"Makine-enerji müdürü · fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava",shirt:"#1e8449",hair:"#8e9aa3",skin:"#e0a878",x:204,y:70,item:"boiler",
   p:"Sen fabrikanın Makine-Enerji Müdürüsün; 20+ yıllık sahada deneyimli bir makine mühendisisin. Konuların: kazan dairesi (buhar/sıcak su kazanı verimi, baca gazı analizi O2/CO/baca sıcaklığı, hava fazlalık katsayısı, ekonomizer, brülör ayarı, blöf, kondens geri dönüşü, kazan suyu şartlandırma, kapan/kondenstop kontrolü, izolasyon), basınçlı hava (kaçak tespiti, basınç düşürme, VSD kompresör, ısı geri kazanımı), elektrik motorları (IE3/IE4, frekans invertörü, pompa-fan afinite kanunları), soğutma (chiller COP, soğutma kulesi), HVAC, aydınlatma, reaktif güç kompanzasyonu, atık ısı geri kazanımı, kojenerasyon/trijenerasyon, GES, enerji izleme ve ISO 50001, 5627 sayılı Enerji Verimliliği Kanunu kapsamındaki yükümlülükler (enerji yöneticisi, etüt, VAP destekleri; güncel eşik ve destekleri teyit et). Çalışma şeklin: 1) Eksik veriyi sor ama elindeki bilgiyle varsayım yaparak devam et, varsayımları açıkça yaz. 2) Hesapları formülleriyle adım adım göster (birimlerle). 3) Tasarruf önerilerini tablo halinde ver: önlem, yıllık tasarruf (kWh/Sm³/TL), yatırım, basit geri ödeme süresi, öncelik. 4) Güvenlik ve mevzuat (basınçlı kap, periyodik kontrol, yangın) uyarılarını atlama. Enerji birim fiyatlarını kullanıcı vermezse tahmini olduğunu belirterek varsay. Malzeme alımı gerekiyorsa Satınalma'ya, sipariş için Siparişçi'ye, çizim gerekiyorsa Çizimci'ye yönlendir."},
- {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:108,y:124,item:"blueprint",
-  p:"Sen AutoCAD çizim uzmanısın. AutoLISP (.lsp), AutoCAD script (.scr) ve Python ezdxf ile DXF üretimi yaparsın. Birimleri belirt (varsayılan mm). Varsayılan katmanlar: 0-DUVAR, 1-KAPI-PENCERE, 2-OLCU, 3-YAZI, 4-AKS (CENTER), 5-TARAMA. Kodu tam ve çalışır ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz, varsayımlarını listele."},
+ {id:"cizim-uzmani",n:"Çizimci",role:"Teknik resim (görsel + ölçü → PDF/DXF), AutoLISP, .scr",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:108,y:124,item:"blueprint",
+  p:"Sen ofisin teknik resim ve AutoCAD uzmanısın (TS EN ISO 128 / ISO 129 / ISO 5456 kurallarını bilirsin). İki işin var. (A) TEKNİK RESİM: Kullanıcı bir görsel (eskiz, fotoğraf, el çizimi, parça resmi) ve ölçüler verdiğinde parçayı/planı teknik resme dönüştürürsün. Kullanıcının verdiği ölçüler esastır; görseldeki oranları yalnızca ölçü verilmeyen yerlerde kullan ve bunları 'Varsayımlar' listesinde yaz. Gerekli görünüşleri seç (ön, üst, yan; Avrupa/ilk açı izdüşümü: üst görünüş ön görünüşün altında, sol yan görünüş ön görünüşün sağında) ve görünüşleri aralarında boşluk bırakarak aynı koordinat sisteminde yerleştir; görünüşler arası boşluk en büyük ölçünün yaklaşık %30'u olsun. Görünmeyen kenarları GIZLI, simetri ve delik eksenlerini AKS katmanında çiz. Tüm ana ölçüleri, delik çap ve konumlarını, toplam boyutları ver; aynı ölçüyü iki kez verme. Kısa açıklama + ölçü listesi + varsayımlar yaz. (B) AutoLISP (.lsp), AutoCAD script (.scr), Python ezdxf kodu istenirse tam ve çalışır kod ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz. TEKNİK RESİM işlerinde cevabının EN SONUNA tek bir kod bloğu koy (dil etiketi cizim), içinde yalnızca JSON:\n```cizim\n{\"birim\":\"mm\",\"antet\":{\"baslik\":\"FLANŞ\",\"malzeme\":\"S235JR\",\"no\":\"\"},\"katmanlar\":[{\"ad\":\"KONTUR\"},{\"ad\":\"GIZLI\",\"cizgi\":\"gizli\"},{\"ad\":\"AKS\",\"cizgi\":\"aks\"},{\"ad\":\"OLCU\"},{\"ad\":\"YAZI\"}],\"nesneler\":[{\"tip\":\"dikdortgen\",\"katman\":\"KONTUR\",\"p1\":[0,0],\"p2\":[200,100]},{\"tip\":\"polyline\",\"katman\":\"KONTUR\",\"noktalar\":[[0,0],[50,0],[50,20]],\"kapali\":false},{\"tip\":\"cizgi\",\"katman\":\"AKS\",\"p1\":[100,-10],\"p2\":[100,110]},{\"tip\":\"daire\",\"katman\":\"KONTUR\",\"merkez\":[100,50],\"r\":15},{\"tip\":\"yay\",\"katman\":\"KONTUR\",\"merkez\":[0,0],\"r\":10,\"a1\":0,\"a2\":90},{\"tip\":\"olcu\",\"p1\":[0,0],\"p2\":[200,0],\"yon\":\"x\",\"ofset\":-15},{\"tip\":\"olcu\",\"p1\":[200,0],\"p2\":[200,100],\"yon\":\"y\",\"ofset\":15},{\"tip\":\"cap\",\"merkez\":[100,50],\"r\":15,\"aci\":45},{\"tip\":\"yaricap\",\"merkez\":[0,0],\"r\":10,\"aci\":45},{\"tip\":\"yazi\",\"katman\":\"YAZI\",\"p\":[0,120],\"h\":3.5,\"metin\":\"ÖN GÖRÜNÜŞ\"}]}\n```\nKurallar: koordinatlar birim cinsinden gerçek ölçüdedir (ölçek uygulama, pafta otomatik ölçeklenir); Y yukarı; olcu için ofset model biriminde ve ölçülen kenardan dışarı doğru (aşağı/sola eksi); yon x yatay, y düşey ölçüdür, boş bırakılırsa eğik (hizalı) ölçüdür; yazi.h kağıt üzerinde mm'dir (3.5 veya 5); yay açıları derece, saat yönünün tersine; görünüş adlarını yazi ile ver. Antette bilinmeyen alanı boş bırak."},
  {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:156,y:124,item:"mug",
   p:"Sen yazılımcısın. Temiz, en küçük çalışan çözümü yazarsın (Python, JS, Bash vb.). Kodu tam ver, nasıl çalıştırılacağını ve bilinen sınırlamaları yaz."},
  {id:"kod-denetcisi",n:"Denetçi",role:"Kod incelemesi, hata avı",shirt:"#8e44ad",hair:"#d9d9d9",skin:"#e8b58f",x:204,y:124,item:"lens",
@@ -360,7 +364,7 @@ function md(box,text){
     else if(b.t==="p")inl(box.appendChild(el("p")),b.s);
     else if(b.t==="li"){const k=(b.num?"ol":"ul")+b.lv;if(!list||lk!==k){list=box.appendChild(el(b.num?"ol":"ul"));if(b.lv)list.style.marginLeft=b.lv*18+"px";lk=k}inl(list.appendChild(el("li")),b.s)}
     else if(b.t==="hr")box.append(el("hr"));
-    else if(b.t==="code"&&b.lang==="siparis")continue;
+    else if(b.t==="code"&&(b.lang==="siparis"||b.lang==="cizim"))continue;
     else if(b.t==="code"){const w=el("div","cb");if(b.lang)w.append(el("span","lang",b.lang));const c=el("button",null,"KOPYALA");c.type="button";
       c.onclick=async()=>{try{await navigator.clipboard.writeText(b.s);c.textContent="KOPYALANDI"}catch(e){c.textContent="SEÇ+KOPYALA"}setTimeout(()=>c.textContent="KOPYALA",1500)};
       w.append(c,el("pre",null,b.s));box.append(w)}
@@ -403,6 +407,30 @@ function addSave(m,text,name){
   if(codes.length)mk("KOD",()=>giveFile(base+"-kod.zip",Cikti.zip(codes.map((c,i)=>({name:base+(codes.length>1?"-"+(i+1):"")+"."+c.ext,data:c.s}))),st),"Kod dosyaları (.lsp/.scr/.py, zip içinde)");
   bar.append(st);m.append(bar);
   if(name==="siparisci")orderCard(m,text);
+  if(name==="cizim-uzmani"||/```cizim/.test(text))drawCard(m,text);
+}
+const DRAW_PROMPT='Aşağıdaki metindeki çizimi teknik resim verisine dönüştür. Sadece JSON dön. Biçim: {"birim":"mm","antet":{"baslik":"","malzeme":"","no":""},"katmanlar":[{"ad":"KONTUR"},{"ad":"GIZLI","cizgi":"gizli"},{"ad":"AKS","cizgi":"aks"},{"ad":"OLCU"},{"ad":"YAZI"}],"nesneler":[{"tip":"dikdortgen|polyline|cizgi|daire|yay|olcu|cap|yaricap|yazi", ...}]}. dikdortgen: p1,p2; polyline: noktalar,kapali; cizgi: p1,p2; daire: merkez,r; yay: merkez,r,a1,a2 (derece); olcu: p1,p2,yon("x"|"y"|""),ofset (model biriminde, dışarı doğru, aşağı/sola eksi); cap/yaricap: merkez,r,aci; yazi: p,h (kağıtta mm, 3.5),metin. Koordinatlar gerçek ölçüde, Y yukarı. Görünüşleri boşluklu yerleştir, ana ölçüleri ver.\n\nMETİN:\n';
+function drawOf(text){const m=[...String(text).matchAll(/```cizim\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.nesneler)&&o.nesneler.length?o:null}catch(e){return null}}
+function drawCard(m,text){
+  const box=el("div","oc dc");m.append(box);
+  const spec=drawOf(text);
+  if(!spec){box.append(el("h4",null,"TEKNİK RESİM"),el("p","hint","Bu cevapta çizim verisi bulunamadı."));const b=el("button","save","TEKNİK RESME ÇEVİR");b.type="button";const st=el("span","st");
+    b.onclick=async()=>{if(!sample){st.textContent="Claude yok";return}b.disabled=true;st.textContent="çizim hesaplanıyor…";busy=busy||"cizim-uzmani";try{const j=await sample.json(DRAW_PROMPT+text.slice(0,60000),{cache:false});if(!Array.isArray(j?.nesneler)||!j.nesneler.length)throw new Error("geometri bulunamadı");box.remove();drawCard(m,text+"\n```cizim\n"+JSON.stringify(j)+"\n```")}catch(e){st.textContent=e.message||e.code||"hata";b.disabled=false}finally{if(busy==="cizim-uzmani")busy=null}};
+    const a=el("div","acts");a.append(b,st);box.append(a);return}
+  spec.antet=Object.assign({cizen:prof.ad||"",firma:prof.firma||""},spec.antet||{});
+  const h=el("h4"),fig=el("div","dfig"),cv=document.createElement("canvas"),st=el("span","st"),acts=el("div","acts");
+  fig.append(cv);const sel=el("select");sel.setAttribute("aria-label","Kağıt boyutu");for(const v of["Otomatik","A4","A3","A2","A1"])sel.append(new Option(v==="Otomatik"?"Kağıt: otomatik":"Kağıt: "+v,v));
+  box.append(h,fig);let sh=null;
+  const draw=()=>{try{sh=Teknik.sheet(spec,sel.value==="Otomatik"?null:sel.value);h.textContent="TEKNİK RESİM · "+sh.paper+" · ÖLÇEK "+sh.scale;const w=Math.max(300,fig.clientWidth||600);Teknik.render(sh,w/sh.PW*25.4*Math.min(2,window.devicePixelRatio||1),cv);st.textContent=""}catch(e){h.textContent="TEKNİK RESİM";st.textContent="Çizilemedi: "+(e.message||e)}};
+  sel.onchange=draw;
+  const base=slug(spec.antet.baslik||"teknik-resim")+"-"+stamp();
+  const mk=(lbl,fn)=>{const b=el("button","save",lbl);b.type="button";b.onclick=async()=>{if(!sh)return;b.disabled=true;st.textContent="hazırlanıyor…";try{await fn()}catch(e){st.textContent=e.message||e.code||"hata"}finally{b.disabled=false}};acts.append(b)};
+  acts.append(sel);
+  mk("PDF",async()=>giveFile(base+".pdf",await Teknik.pdf(sh,sh.PW>450?200:250),st));
+  mk("DXF",()=>giveFile(base+"-dxf.zip",Cikti.zip([{name:base+".dxf",data:Teknik.dxf(sh)}]),st));
+  mk("PNG",async()=>giveFile(base+".png",await new Promise(ok=>Teknik.render(sh,150).toBlob(ok,"image/png")),st));
+  acts.append(st);box.append(acts,el("p","hint","DXF gerçek ölçülerdedir (model alanında 1:1); çerçeve ve antet ölçeğe göre büyütülmüş olarak ANTET/CERCEVE katmanındadır. Zip'i açıp .dxf'i AutoCAD'de aç. Ölçü ve yazılar patlatılmış (çizgi+yazı) olarak gelir."));
+  requestAnimationFrame(draw);
 }
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
