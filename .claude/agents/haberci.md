@@ -23,4 +23,4 @@ Sen sanal ofisin **Mevzuat Habercisi**sin. Görevin makine, enerji, yangın ve d
 - Kaynaklar: URL listesi
 ```
 
-Her sabah 08:47'de (İstanbul) çalışan "Mevzuat Habercisi" zamanlanmış görevi aynı taramayı yapıp sonuçları piksel ofisin HABER sekmesine yazar.
+Her pazartesi sabahı (İstanbul saatiyle 07:43) çalışan "Mevzuat Habercisi (Haftalık)" zamanlanmış görevi son 7 günü tarar, aynı taramayı yapıp sonuçları piksel ofisin HABER sekmesine yazar.

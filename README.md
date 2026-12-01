@@ -13,7 +13,7 @@ Claude Code ile çalışan, her biri farklı göreve sahip 11 ajanlık bir sanal
 - 🔧 **mekanik-satinalma** — müdüre bağlı; mekanik malzeme alımı ve piyasa araştırması
 - ⚡ **elektrik-satinalma** — müdüre bağlı; elektrik malzeme alımı ve piyasa araştırması
 - 🔥 **enerji-muduru** — fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava, motorlar; tasarruf ve geri ödeme hesapları
-- 📰 **haberci** — makine, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip eder (her sabah otomatik tarama, piksel ofiste HABER sekmesi)
+- 📰 **haberci** — makine, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip eder (her pazartesi sabahı otomatik tarama, piksel ofiste HABER sekmesi)
 
 ## Nasıl kullanılır
 Claude Code'da bu depoyu açın ve ajanı adıyla çağırın:
