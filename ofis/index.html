@@ -46,6 +46,16 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .oc .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .oc .acts a.save{text-decoration:none;display:inline-flex;align-items:center}
 .oc .hint{font:12px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--dim);margin:0}
+#pv{position:fixed;inset:0;z-index:50;background:#3b3d42;display:flex;flex-direction:column}
+.pvbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:#202124;color:#eee;font:13px "IBM Plex Sans",system-ui,sans-serif}
+.pvbar b{flex:1 1 200px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvbar button{font:9px "Press Start 2P",monospace;background:#3c4043;color:#fff;border:1px solid #5f6368;padding:8px 10px;min-height:36px;cursor:pointer}
+.pvbar button:hover{background:#5f6368}
+.pvz{min-width:56px;text-align:center}
+.pvbar .st{color:#ffcf8a}
+.pvs{flex:1;overflow:auto;display:grid;place-items:center;padding:24px}
+.pvp{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5);line-height:0}
+.pvp canvas{display:block}
 .dfig{background:#fff;border:1px solid #000;line-height:0}
 .dfig canvas{width:100%;height:auto;display:block}
 .oc select{font:13px "IBM Plex Sans",system-ui,sans-serif;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:6px 8px;min-height:32px}
@@ -391,7 +401,9 @@ function addSave(m,text,name){
   const bar=el("div","exp"),st=el("span","st"),base=slug(name)+"-"+stamp(),title=titleOf(text,name);
   const mk=(lbl,fn,tip)=>{const b=el("button","save",lbl);b.type="button";b.title=tip;b.onclick=async()=>{bar.querySelectorAll("button").forEach(x=>x.disabled=true);st.textContent="hazırlanıyor…";try{await fn()}catch(e){st.textContent=e.code==="not_granted"?"Claude izni yok":e.message||e.code||"hata"}finally{bar.querySelectorAll("button").forEach(x=>x.disabled=false)}};bar.append(b)};
   mk("WORD",()=>giveFile(base+".docx",Cikti.docx(text,title),st),"Word belgesi (.docx)");
-  mk("PDF",async()=>giveFile(base+".pdf",await Cikti.pdf(text,title),st),"PDF belgesi");
+  mk("PDF",async()=>{const sp=typeof drawOf==="function"?drawOf(text):null;let lead=[];
+    if(sp){try{const pp=m.dataset.kagit;const sh=Teknik.sheet(Object.assign({},sp,{antet:Object.assign({cizen:prof.ad||"",firma:prof.firma||""},sp.antet||{})}),pp&&pp!=="Otomatik"?pp:null);lead=[{canvas:Teknik.render(sh,sh.PW>450?170:220),wmm:sh.PW,hmm:sh.PH}]}catch(e){}}
+    await giveFile(base+".pdf",await Cikti.pdf(text,title,{lead}),st)},"PDF belgesi (teknik resim varsa ilk sayfada)");
   mk("EXCEL",async()=>{
     let sheets=Cikti.tablesOf(text).map((t,i)=>({ad:"Tablo "+(i+1),satirlar:t.rows}));
     if(!sheets.length){if(!sample)throw new Error("tablo yok");st.textContent="tablo çıkarılıyor…";const j=await sample.json(XLS_PROMPT+text.slice(0,60000),{modelTier:"quick",cache:false});sheets=(j?.sayfalar||[]).filter(x=>Array.isArray(x?.satirlar)&&x.satirlar.length)}
@@ -422,15 +434,34 @@ function drawCard(m,text){
   fig.append(cv);const sel=el("select");sel.setAttribute("aria-label","Kağıt boyutu");for(const v of["Otomatik","A4","A3","A2","A1"])sel.append(new Option(v==="Otomatik"?"Kağıt: otomatik":"Kağıt: "+v,v));
   box.append(h,fig);let sh=null;
   const draw=()=>{try{sh=Teknik.sheet(spec,sel.value==="Otomatik"?null:sel.value);h.textContent="TEKNİK RESİM · "+sh.paper+" · ÖLÇEK "+sh.scale;const w=Math.max(300,fig.clientWidth||600);Teknik.render(sh,w/sh.PW*25.4*Math.min(2,window.devicePixelRatio||1),cv);st.textContent=""}catch(e){h.textContent="TEKNİK RESİM";st.textContent="Çizilemedi: "+(e.message||e)}};
-  sel.onchange=draw;
+  sel.onchange=()=>{m.dataset.kagit=sel.value;draw()};
+  cv.style.cursor="zoom-in";cv.title="Büyüt";cv.onclick=()=>sh&&openViewer(sh,base);
   const base=slug(spec.antet.baslik||"teknik-resim")+"-"+stamp();
   const mk=(lbl,fn)=>{const b=el("button","save",lbl);b.type="button";b.onclick=async()=>{if(!sh)return;b.disabled=true;st.textContent="hazırlanıyor…";try{await fn()}catch(e){st.textContent=e.message||e.code||"hata"}finally{b.disabled=false}};acts.append(b)};
   acts.append(sel);
+  mk("PDF GÖRÜNÜMÜ",()=>openViewer(sh,base));
   mk("PDF",async()=>giveFile(base+".pdf",await Teknik.pdf(sh,sh.PW>450?200:250),st));
   mk("DXF",()=>giveFile(base+"-dxf.zip",Cikti.zip([{name:base+".dxf",data:Teknik.dxf(sh)}]),st));
   mk("PNG",async()=>giveFile(base+".png",await new Promise(ok=>Teknik.render(sh,150).toBlob(ok,"image/png")),st));
   acts.append(st);box.append(acts,el("p","hint","DXF gerçek ölçülerdedir (model alanında 1:1); çerçeve ve antet ölçeğe göre büyütülmüş olarak ANTET/CERCEVE katmanındadır. Zip'i açıp .dxf'i AutoCAD'de aç. Ölçü ve yazılar patlatılmış (çizgi+yazı) olarak gelir."));
   requestAnimationFrame(draw);
+}
+function openViewer(sh,base){
+  document.getElementById("pv")?.remove();
+  const ov=el("div");ov.id="pv";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","PDF görünümü");
+  const bar=el("div","pvbar"),ttl=el("b",null,(sh.spec.antet?.baslik||"Teknik resim")+" · "+sh.paper+" · "+sh.scale),zl=el("span","pvz");
+  const btn=(t,f,lbl)=>{const b=el("button",null,t);b.type="button";if(lbl)b.setAttribute("aria-label",lbl);b.onclick=f;return b};
+  const scroll=el("div","pvs"),page=el("div","pvp"),c=Teknik.render(sh,sh.PW>450?150:200);page.append(c);scroll.append(page);
+  let z=0;const fit=()=>Math.min((scroll.clientWidth-48)/c.width,(scroll.clientHeight-48)/c.height);
+  const apply=()=>{const k=z||fit();c.style.width=Math.round(c.width*k)+"px";c.style.height=Math.round(c.height*k)+"px";zl.textContent=z?Math.round(k*c.width/(sh.PW/25.4*96)*100)+"%":"Sığdır"};
+  const st=el("span","st");
+  bar.append(ttl,btn("−",()=>{z=(z||fit())/1.25;apply()},"Uzaklaştır"),zl,btn("+",()=>{z=(z||fit())*1.25;apply()},"Yakınlaştır"),btn("SIĞDIR",()=>{z=0;apply()}),
+    btn("PDF İNDİR",async()=>{st.textContent="hazırlanıyor…";await giveFile(base+".pdf",await Teknik.pdf(sh,sh.PW>450?200:250),st)}),
+    btn("DXF",()=>giveFile(base+"-dxf.zip",Cikti.zip([{name:base+".dxf",data:Teknik.dxf(sh)}]),st)),st,btn("KAPAT ✕",()=>close(),"Kapat"));
+  ov.append(bar,scroll);document.body.append(ov);
+  const onKey=e=>{if(e.key==="Escape")close()},onRs=()=>{if(!z)apply()};
+  function close(){ov.remove();removeEventListener("keydown",onKey);removeEventListener("resize",onRs)}
+  addEventListener("keydown",onKey);addEventListener("resize",onRs);requestAnimationFrame(apply);
 }
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
@@ -674,7 +705,7 @@ $("f").addEventListener("submit",async e=>{
   const log=$("log");log.querySelector(".empty")?.remove();attLine(addMsg(log,"user",q).m,pk.names);
   const r=addMsg(log,"assistant",pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…");
   try{const text=await ask(a,turns,({text})=>{md(r.body,text);log.scrollTop=log.scrollHeight},pk.images);
-    h.push({role:"assistant",content:text});save();addSave(r.m,text,a.id)}
+    h.push({role:"assistant",content:text});save();addSave(r.m,text,a.id);if(drawOf(text))setTimeout(()=>r.m.querySelector(".dc .acts button")?.click(),400)}
   catch(err){md(r.body,err.text||"…");if(err.code!=="cancelled")say($("note"),err.code);h.pop();save()}
   finally{$("send").disabled=false}
 });

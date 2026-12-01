@@ -65,6 +65,7 @@ window.Cikti = (() => {
       else if (b.t === "p") body += p(r(b.s), '<w:spacing w:after="120"/>');
       else if (b.t === "li") body += p(r((b.num || "•") + "\t") + r(b.s), `<w:tabs><w:tab w:val="left" w:pos="${560 + b.lv * 360}"/></w:tabs><w:ind w:left="${560 + b.lv * 360}" w:hanging="300"/><w:spacing w:after="60"/>`);
       else if (b.t === "hr") body += p("", '<w:pBdr><w:bottom w:val="single" w:sz="6" w:color="999999"/></w:pBdr>');
+      else if (b.t === "code" && /^(cizim|siparis)$/.test(b.lang)) continue;
       else if (b.t === "code") body += b.s.split("\n").map(l => p(r(l || " ", { font: "Consolas", sz: 18 }), '<w:shd w:val="clear" w:fill="F2F2F2"/><w:spacing w:after="0"/>')).join("") + p("");
       else if (b.t === "table") {
         const n = Math.max(...b.rows.map(x => x.length));
@@ -109,7 +110,7 @@ window.Cikti = (() => {
   }
 
   // ---------- PDF (sayfalar tuvalde çizilir, JPEG olarak gömülür; Türkçe karakterler korunur) ----------
-  async function pdf(md, title) {
+  async function pdf(md, title, opts = {}) {
     const B = parse(md), PW = 1240, PH = 1754, M = 100, CW = PW - 2 * M, pages = [];
     let c, x, y;
     const SANS = "Arial, Helvetica, sans-serif", MONO = "Consolas, 'Courier New', monospace";
@@ -133,6 +134,7 @@ window.Cikti = (() => {
       else if (b.t === "p") { drawLines(wrap(b.s, 24, CW), 24, M, 34); y += 14; }
       else if (b.t === "li") { const ind = M + 30 + b.lv * 30; need(34); font(24, !!b.num); x.fillStyle = "#1a1a1a"; x.fillText(b.num || "•", ind - 26, y); drawLines(wrap(b.s, 24, CW - (ind - M) - 10), 24, ind + 8, 34); y += 4; }
       else if (b.t === "hr") { need(20); x.fillStyle = "#bbb"; x.fillRect(M, y + 8, CW, 2); y += 24; }
+      else if (b.t === "code" && /^(cizim|siparis)$/.test(b.lang)) continue;
       else if (b.t === "code") {
         font(19, 0, 1); const lines = []; for (const raw of b.s.split("\n")) { let l = raw.replace(/\t/g, "  "); while (x.measureText(l).width > CW - 30) { let k = l.length; while (k > 1 && x.measureText(l.slice(0, k)).width > CW - 30) k--; lines.push(l.slice(0, k)); l = l.slice(k); } lines.push(l); }
         y += 4; for (const l of lines) { need(26); x.fillStyle = "#f2f2f2"; x.fillRect(M, y, CW, 26); font(19, 0, 1); x.fillStyle = "#222"; x.fillText(l, M + 15, y + 3); y += 26; } y += 18;
@@ -154,22 +156,24 @@ window.Cikti = (() => {
         y += 20;
       }
     }
-    pages.forEach((p, i) => { const g = p.getContext("2d"); g.font = "18px " + SANS; g.fillStyle = "#999"; g.textBaseline = "alphabetic"; g.fillText((i + 1) + " / " + pages.length, PW - M - 60, PH - 50); });
+    const lead = (opts.lead || []).filter(l => l && l.canvas), tot = lead.length + pages.length;
+    pages.forEach((p, i) => { const g = p.getContext("2d"); g.font = "18px " + SANS; g.fillStyle = "#999"; g.textBaseline = "alphabetic"; g.fillText((lead.length + i + 1) + " / " + tot, PW - M - 60, PH - 50); });
+    const all = [...lead.map(l => ({ c: l.canvas, wpt: l.wmm / 25.4 * 72, hpt: l.hmm / 25.4 * 72 })), ...pages.map(c => ({ c, wpt: 595.28, hpt: 841.89 }))];
     // PDF birleştir
-    const jpgs = await Promise.all(pages.map(p => new Promise(ok => p.toBlob(b => b.arrayBuffer().then(a => ok(new Uint8Array(a))), "image/jpeg", .9))));
+    const jpgs = await Promise.all(all.map(p => new Promise(ok => p.c.toBlob(b => b.arrayBuffer().then(a => ok(new Uint8Array(a))), "image/jpeg", .9))));
     const chunks = [], offs = []; let len = 0;
     const put = d => { d = u8(d); chunks.push(d); len += d.length; };
     put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
     const obj = (id, body, stream) => { offs[id] = len; put(id + " 0 obj\n" + body + "\n"); if (stream) { put("stream\n"); put(stream); put("\nendstream\n"); } put("endobj\n"); };
-    const np = pages.length, kids = [];
+    const np = all.length, kids = [];
     for (let i = 0; i < np; i++) kids.push((3 + i * 3) + " 0 R");
     obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
     obj(2, `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${np} >>`);
     for (let i = 0; i < np; i++) {
-      const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2, cs = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-      obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
+      const pg = all[i], W = pg.wpt.toFixed(2), Hh = pg.hpt.toFixed(2), pid = 3 + i * 3, cid = pid + 1, iid = pid + 2, cs = `q ${W} 0 0 ${Hh} 0 0 cm /Im0 Do Q`;
+      obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
       obj(cid, `<< /Length ${cs.length} >>`, cs);
-      obj(iid, `<< /Type /XObject /Subtype /Image /Width ${PW} /Height ${PH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgs[i].length} >>`, jpgs[i]);
+      obj(iid, `<< /Type /XObject /Subtype /Image /Width ${pg.c.width} /Height ${pg.c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgs[i].length} >>`, jpgs[i]);
     }
     const n = 3 + np * 3, xref = len;
     put(`xref\n0 ${n}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
