@@ -12,8 +12,8 @@ Bu depo, AutoCAD çizim işleri için çalışan bir **sanal ofis** içerir. Aja
 | `test-uzmani` | Test yazma ve doğrulama | Evet (sadece testler) |
 | `dokuman-yazari` | README, kılavuz, rapor | Evet |
 | `arastirmaci` | Web/depo araştırması | Hayır |
-| `mekanik-satinalma` | Müdüre bağlı; mekanik malzeme alımı, piyasa araştırması | Sadece `satinalma/mekanik/` |
-| `elektrik-satinalma` | Müdüre bağlı; elektrik malzeme alımı, piyasa araştırması | Sadece `satinalma/elektrik/` |
+| `satinalma` | Müdüre bağlı; mekanik ve elektrik malzeme alımı, piyasa araştırması | Sadece `satinalma/` |
+| `siparisci` | Satınalmaya bağlı; sipariş Excel'i, sipariş maili ve .eml taslağı hazırlar | Sadece `siparisler/` |
 | `haberci` | Makine, enerji, yangın, deprem mevzuat değişikliklerini takip eder | Hayır |
 | `enerji-muduru` | Fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava, geri ödeme hesapları | Sadece `enerji/` |
 
@@ -27,5 +27,6 @@ Birbirine bağlı olmayan adımlar paralel çalıştırılabilir. Küçük işle
 - `scripts/` — AutoCAD .scr scriptleri ve yardımcı Python scriptleri
 - `tests/` — testler
 - `satinalma/` — satınalma karşılaştırma raporları ve teklif yazıları
+- `siparisler/` — sipariş Excel'leri ve mail taslakları (.eml)
 - `enerji/` — enerji etüt ve tasarruf raporları
 - `ofis/` — piksel ofis arayüzü

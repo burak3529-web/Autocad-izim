@@ -10,8 +10,8 @@ Claude Code ile çalışan, her biri farklı göreve sahip 11 ajanlık bir sanal
 - 🧪 **test-uzmani** — test ve doğrulama
 - 📝 **dokuman-yazari** — dokümantasyon
 - 🔎 **arastirmaci** — araştırma
-- 🔧 **mekanik-satinalma** — müdüre bağlı; mekanik malzeme alımı ve piyasa araştırması
-- ⚡ **elektrik-satinalma** — müdüre bağlı; elektrik malzeme alımı ve piyasa araştırması
+- 🔧 **satinalma** — müdüre bağlı; mekanik ve elektrik malzeme alımı ve piyasa araştırması
+- 📦 **siparisci** — satınalmaya bağlı; sipariş Excel'i ve Excel ekli sipariş maili taslağı hazırlar
 - 🔥 **enerji-muduru** — fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava, motorlar; tasarruf ve geri ödeme hesapları
 - 📰 **haberci** — makine, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip eder (her pazartesi sabahı otomatik tarama, piksel ofiste HABER sekmesi)
 

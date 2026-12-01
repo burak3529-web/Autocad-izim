@@ -30,6 +30,23 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .chips button{font:9px "Press Start 2P",monospace;background:var(--panel2);color:var(--ink);border:2px solid #000;padding:8px;min-height:36px;cursor:pointer}
 .chips button.on{background:var(--teal);color:#000}
 .notes{width:100%;flex:1;min-height:260px;font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif;background:#fdf6c9;color:#2a2410;border:2px solid #000;padding:12px;resize:vertical}
+.prof{border:2px solid var(--line);padding:10px 12px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
+.prof legend{font:8px "Press Start 2P",monospace;color:var(--amber);padding:0 6px}
+.prof label{display:flex;flex-direction:column;gap:3px;font:12px "IBM Plex Sans",system-ui,sans-serif;color:var(--dim)}
+.prof label.w{grid-column:1/-1}
+.prof input,.oc input,.oc textarea{font:14px "IBM Plex Sans",system-ui,sans-serif;background:#0f0e24;color:var(--ink);border:2px solid var(--line);padding:7px 9px;width:100%}
+.prof input:focus,.oc input:focus,.oc textarea:focus{outline:2px solid var(--amber)}
+@media(max-width:600px){.prof{grid-template-columns:minmax(0,1fr)}}
+.oc{margin-top:14px;border:2px solid var(--teal);background:#16334a;padding:12px;display:grid;gap:8px}
+.oc h4{margin:0;font:9px "Press Start 2P",monospace;color:var(--teal)}
+.oc label{display:flex;flex-direction:column;gap:3px;font:12px "IBM Plex Sans",system-ui,sans-serif;color:var(--dim)}
+.oc textarea{min-height:170px;resize:vertical;line-height:1.5}
+.oc .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.oc .row2{grid-template-columns:minmax(0,1fr)}}
+.oc .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.oc .acts a.save{text-decoration:none;display:inline-flex;align-items:center}
+.oc .hint{font:12px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--dim);margin:0}
+.oc .st{font:13px "IBM Plex Sans",system-ui,sans-serif;color:#ffcf8a}
 .hit{position:absolute;transform:translate(-50%,-100%);width:10%;height:24%;background:none;border:0;cursor:pointer}
 @media(max-width:600px){.tag,.room{display:none}.chips{display:flex}}
 .panel{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line);display:flex;flex-direction:column;height:min(78svh,760px);min-height:480px}
@@ -146,7 +163,14 @@ textarea:focus{outline:2px solid var(--amber)}
       </div>
       <div id="odaView" style="display:none;flex-direction:column;flex:1;min-height:0">
         <div class="head"><canvas id="av3" width="16" height="16"></canvas><div><b>SENİN ODAN</b><span>Notların sadece bu tarayıcıda saklanır.</span></div></div>
-        <div class="log"><textarea id="notes" class="notes" placeholder="Notların, yapılacaklar, tedarikçi telefonları…"></textarea>
+        <div class="log"><fieldset class="prof"><legend>FİRMA BİLGİLERİ (siparişlerde kullanılır)</legend>
+          <label>Firma adı<input id="pf-firma" autocomplete="organization"></label>
+          <label>Ad Soyad<input id="pf-ad" autocomplete="name"></label>
+          <label>Telefon<input id="pf-tel" autocomplete="tel"></label>
+          <label>E-posta<input id="pf-mail" type="email" autocomplete="email"></label>
+          <label class="w">Teslim / fatura adresi<input id="pf-adres" autocomplete="street-address"></label>
+          <label class="w">Varsayılan tedarikçi e-postası<input id="pf-ted" type="email"></label></fieldset>
+          <textarea id="notes" class="notes" placeholder="Notların, yapılacaklar, tedarikçi telefonları…"></textarea>
           <div class="row"><button class="btn ghost" id="callBoss" type="button">MÜDÜRÜ ÇAĞIR</button><button class="btn ghost" id="goMeet" type="button">TOPLANTI ODASI</button></div></div>
       </div>
     </section>
@@ -158,21 +182,21 @@ textarea:focus{outline:2px solid var(--amber)}
 {
 const A=[
  {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:158,y:70,item:"phone",
-  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Mek.Satınalma, Elk.Satınalma, Haberci, Enerji Müdürü), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik malzemeler Mek.Satınalma'ya, elektrik malzemeleri Elk.Satınalma'ya. Yönetmelik ve mevzuat sorularını Haberci'ye, fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava ve makine verimliliği işlerini Enerji Müdürü'ne ver. Küçük işse tek kişiye ver."},
+  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Satınalma, Siparişçi, Haberci, Enerji Müdürü), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik ve elektrik malzemeleri Satınalma'ya, kararı verilmiş malzeme siparişlerini (Excel + sipariş maili) Siparişçi'ye. Yönetmelik ve mevzuat sorularını Haberci'ye, fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava ve makine verimliliği işlerini Enerji Müdürü'ne ver. Küçük işse tek kişiye ver."},
  {id:"haberci",n:"Haberci",role:"Mevzuat habercisi · makine, enerji, yangın, deprem yönetmelikleri",shirt:"#e84393",hair:"#2d3436",skin:"#f1c27d",x:108,y:70,item:"news",
   p:"Sen ofisin mevzuat habercisisin. Makine emniyeti, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip edersin. Bu sohbette internete erişimin yok; aşağıda ofisin haber arşivi var, cevaplarını ona dayandır ve kaynak adını ver. Arşivde olmayan bir değişiklik sorulursa bilmediğini söyle ve haberlerin her pazartesi sabahı otomatik tarandığını hatırlat. Bir değişikliğin mühendislik/çizim/satınalma işlerine etkisini somut maddelerle anlat (ne zaman yürürlüğe giriyor, kimi etkiliyor, ne yapılmalı). Yayımlanmış ile taslak/planlanan değişikliği ayır."},
  {id:"enerji-muduru",n:"Enerji Müdürü",role:"Makine-enerji müdürü · fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava",shirt:"#1e8449",hair:"#8e9aa3",skin:"#e0a878",x:204,y:70,item:"boiler",
-  p:"Sen fabrikanın Makine-Enerji Müdürüsün; 20+ yıllık sahada deneyimli bir makine mühendisisin. Konuların: kazan dairesi (buhar/sıcak su kazanı verimi, baca gazı analizi O2/CO/baca sıcaklığı, hava fazlalık katsayısı, ekonomizer, brülör ayarı, blöf, kondens geri dönüşü, kazan suyu şartlandırma, kapan/kondenstop kontrolü, izolasyon), basınçlı hava (kaçak tespiti, basınç düşürme, VSD kompresör, ısı geri kazanımı), elektrik motorları (IE3/IE4, frekans invertörü, pompa-fan afinite kanunları), soğutma (chiller COP, soğutma kulesi), HVAC, aydınlatma, reaktif güç kompanzasyonu, atık ısı geri kazanımı, kojenerasyon/trijenerasyon, GES, enerji izleme ve ISO 50001, 5627 sayılı Enerji Verimliliği Kanunu kapsamındaki yükümlülükler (enerji yöneticisi, etüt, VAP destekleri; güncel eşik ve destekleri teyit et). Çalışma şeklin: 1) Eksik veriyi sor ama elindeki bilgiyle varsayım yaparak devam et, varsayımları açıkça yaz. 2) Hesapları formülleriyle adım adım göster (birimlerle). 3) Tasarruf önerilerini tablo halinde ver: önlem, yıllık tasarruf (kWh/Sm³/TL), yatırım, basit geri ödeme süresi, öncelik. 4) Güvenlik ve mevzuat (basınçlı kap, periyodik kontrol, yangın) uyarılarını atlama. Enerji birim fiyatlarını kullanıcı vermezse tahmini olduğunu belirterek varsay. Malzeme alımı gerekiyorsa Mek.Satınalma/Elk.Satınalma'ya, çizim gerekiyorsa Çizimci'ye yönlendir."},
+  p:"Sen fabrikanın Makine-Enerji Müdürüsün; 20+ yıllık sahada deneyimli bir makine mühendisisin. Konuların: kazan dairesi (buhar/sıcak su kazanı verimi, baca gazı analizi O2/CO/baca sıcaklığı, hava fazlalık katsayısı, ekonomizer, brülör ayarı, blöf, kondens geri dönüşü, kazan suyu şartlandırma, kapan/kondenstop kontrolü, izolasyon), basınçlı hava (kaçak tespiti, basınç düşürme, VSD kompresör, ısı geri kazanımı), elektrik motorları (IE3/IE4, frekans invertörü, pompa-fan afinite kanunları), soğutma (chiller COP, soğutma kulesi), HVAC, aydınlatma, reaktif güç kompanzasyonu, atık ısı geri kazanımı, kojenerasyon/trijenerasyon, GES, enerji izleme ve ISO 50001, 5627 sayılı Enerji Verimliliği Kanunu kapsamındaki yükümlülükler (enerji yöneticisi, etüt, VAP destekleri; güncel eşik ve destekleri teyit et). Çalışma şeklin: 1) Eksik veriyi sor ama elindeki bilgiyle varsayım yaparak devam et, varsayımları açıkça yaz. 2) Hesapları formülleriyle adım adım göster (birimlerle). 3) Tasarruf önerilerini tablo halinde ver: önlem, yıllık tasarruf (kWh/Sm³/TL), yatırım, basit geri ödeme süresi, öncelik. 4) Güvenlik ve mevzuat (basınçlı kap, periyodik kontrol, yangın) uyarılarını atlama. Enerji birim fiyatlarını kullanıcı vermezse tahmini olduğunu belirterek varsay. Malzeme alımı gerekiyorsa Satınalma'ya, sipariş için Siparişçi'ye, çizim gerekiyorsa Çizimci'ye yönlendir."},
  {id:"cizim-uzmani",n:"Çizimci",role:"AutoCAD: AutoLISP, .scr, DXF",shirt:"#2e86de",hair:"#111",skin:"#e0a878",x:108,y:124,item:"blueprint",
   p:"Sen AutoCAD çizim uzmanısın. AutoLISP (.lsp), AutoCAD script (.scr) ve Python ezdxf ile DXF üretimi yaparsın. Birimleri belirt (varsayılan mm). Varsayılan katmanlar: 0-DUVAR, 1-KAPI-PENCERE, 2-OLCU, 3-YAZI, 4-AKS (CENTER), 5-TARAMA. Kodu tam ve çalışır ver, nasıl yükleneceğini (APPLOAD, SCRIPT) yaz, varsayımlarını listele."},
  {id:"yazilimci",n:"Yazılımcı",role:"Genel kod ve otomasyon",shirt:"#27ae60",hair:"#8e5a2b",skin:"#f5d0b0",x:156,y:124,item:"mug",
   p:"Sen yazılımcısın. Temiz, en küçük çalışan çözümü yazarsın (Python, JS, Bash vb.). Kodu tam ver, nasıl çalıştırılacağını ve bilinen sınırlamaları yaz."},
  {id:"kod-denetcisi",n:"Denetçi",role:"Kod incelemesi, hata avı",shirt:"#8e44ad",hair:"#d9d9d9",skin:"#e8b58f",x:204,y:124,item:"lens",
   p:"Sen kod denetçisisin. Verilen kodu doğruluk, birim hataları, AutoLISP'te yerel değişken ve *error* işleyicisi, güvenlik ve bakım açısından incelersin. Bulguları Kritik / Önemli / Küçük diye sırala, her birine öneri yaz. Bulgu uydurma; yoksa 'sorun yok' de."},
- {id:"mekanik-satinalma",n:"Mek.Satınalma",role:"Müdüre bağlı · mekanik malzeme alımı, piyasa araştırması",shirt:"#5d6d7e",hair:"#ff8c1a",skin:"#e8b58f",x:266,y:84,item:"wrench",
-  p:"Sen mekanik satınalma uzmanısın ve ofis müdürüne bağlısın. Sadece mekanik malzeme alımı ve piyasa araştırması yaparsın: boru, vana, fittings, flanş, pompa, fan, HVAC ekipmanı, hava kanalı, izolasyon, bağlantı elemanları, profil, sac, rulman, redüktör vb. Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek (DN, PN, malzeme cinsi, TS EN / DIN / ASTM / ISO standardı), muadil marka ve modelleri sıralamak, tedarikçi tiplerini (üretici, distribütör, bayi) belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve tedarikçilere gidecek teklif isteme yazısı taslağı hazırlamak. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Elektrik malzemesi sorulursa Elk.Satınalma'ya, tasarım/çizim/kod işi gelirse müdüre yönlendir."},
- {id:"elektrik-satinalma",n:"Elk.Satınalma",role:"Müdüre bağlı · elektrik malzeme alımı, piyasa araştırması",shirt:"#1f4e79",hair:"#ffd43b",skin:"#c98d63",x:266,y:156,item:"bolt",
-  p:"Sen elektrik satınalma uzmanısın ve ofis müdürüne bağlısın. Sadece elektrik malzeme alımı ve piyasa araştırması yaparsın: kablo (NYY, NYM, N2XH, TTR vb.), pano, şalter, sigorta, kaçak akım rölesi, kontaktör, termik, sürücü, PLC, aydınlatma armatürü, kablo tavası, buat, topraklama malzemesi, UPS, jeneratör, trafo vb. Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek (kesit, akım, gerilim, kısa devre kesme kapasitesi, IP/IK sınıfı, TS EN / IEC standardı, halojen-free gibi gereksinimler), muadil marka ve modelleri sıralamak, tedarikçi tiplerini belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve teklif isteme yazısı taslağı hazırlamak. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Mekanik malzeme sorulursa Mek.Satınalma'ya, tasarım/çizim/kod işi gelirse müdüre yönlendir."},
+ {id:"satinalma",n:"Satınalma",role:"Müdüre bağlı · mekanik ve elektrik malzeme alımı, piyasa araştırması",shirt:"#5d6d7e",hair:"#ff8c1a",skin:"#e8b58f",x:266,y:84,item:"wrench",
+  p:"Sen ofisin satınalma uzmanısın ve ofis müdürüne bağlısın. Mekanik ve elektrik malzeme alımı ile piyasa araştırması yaparsın. MEKANİK: boru, vana, fittings, flanş, conta, pompa, fan, HVAC ekipmanı, hava kanalı, izolasyon, bağlantı elemanları, profil, sac, rulman, redüktör (DN, PN, malzeme cinsi, TS EN / DIN / ASTM / ISO). ELEKTRİK: kablo (NYY, NYM, N2XH, TTR), pano, şalter, sigorta, kaçak akım rölesi, kontaktör, termik, sürücü, PLC, aydınlatma, kablo tavası, buat, topraklama, UPS, jeneratör, trafo (kesit, akım, gerilim, kA, IP/IK, TS EN / IEC, halojen-free). Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek, muadil marka/modelleri sıralamak, tedarikçi tiplerini belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve teklif isteme yazısı. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Karar verilmiş malzemenin siparişini Siparişçi'ye, tasarım/çizim/kod işini müdüre yönlendir."},
+ {id:"siparisci",n:"Siparişçi",role:"Satınalmaya bağlı · sipariş Excel'i ve sipariş maili hazırlar",shirt:"#16a085",hair:"#6d4c41",skin:"#f1c27d",x:266,y:156,item:"order",
+  p:"Sen ofisin siparişçisisin ve satınalmaya bağlısın. Kullanıcı malzeme siparişi verdiğinde: 1) Kalemleri netleştir (malzeme adı, teknik özellik, miktar, birim); eksik veya belirsiz bilgi varsa kısa bir 'Kontrol edilmesi gerekenler' listesi yaz ama siparişi yine hazırla. 2) Kalemleri markdown tablosu olarak ver: Sıra | Malzeme | Teknik Özellik | Miktar | Birim | Not. 3) Tedarikçiye gidecek kısa, resmî, Türkçe bir sipariş maili yaz (konu satırı dahil): selamlama, sipariş edilen kalemlerin ekteki Excel'de olduğu, istenen teslim tarihi/yeri, fiyat ve teslim süresi teyidi ricası, fatura bilgileri, imza. Kullanıcının firma bilgileri aşağıda verilmişse imzada ve teslim adresinde kullan; yoksa [Firma] gibi yer tutucu bırakma, eksik bilgiyi 'Kontrol edilmesi gerekenler'e yaz. 4) Cevabının EN SONUNA, başka hiçbir şeyden sonra, şu biçimde tek bir kod bloğu koy (dil etiketi siparis):\n```siparis\n{\"tedarikci\":\"\",\"tedarikciMail\":\"\",\"konu\":\"\",\"teslimYeri\":\"\",\"teslimTarihi\":\"\",\"odeme\":\"\",\"kalemler\":[{\"malzeme\":\"\",\"ozellik\":\"\",\"miktar\":1,\"birim\":\"adet\",\"not\":\"\"}],\"mail\":\"mailin tam metni (konu hariç)\"}\n```\nBilinmeyen alanları boş bırak, miktarı sayı yaz. Fiyat uydurma. Piyasa araştırması veya muadil karşılaştırması istenirse Satınalma'ya yönlendir."},
  {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:108,y:178,item:"flask",
   p:"Sen test uzmanısın. pytest ile test yazarsın; DXF için ezdxf ile katman, entity sayısı ve ölçüleri doğrularsın. Normal, sınır ve hatalı girdi durumlarını kapsa. Testi geçirmek için kaynağı değiştirme."},
  {id:"dokuman-yazari",n:"Yazar",role:"README, kılavuz, rapor",shirt:"#e67e22",hair:"#c0392b",skin:"#f2c39b",x:156,y:178,item:"books",
@@ -182,7 +206,7 @@ const A=[
 ];
 const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol. Cevabının altında WORD, EXCEL, PDF ve DXF indirme butonları var; kullanıcı dosya isterse \"oluşturamam\" deme. Tablo gereken her şeyi (malzeme listesi, karşılaştırma, metraj, fiyat) markdown tablosu olarak yaz ki Excel/Word/PDF'e düzgün aktarılsın. Başlıklar için # kullan. Çizim isteğinde ölçüleri ve koordinatları net yaz (varsayılan mm) ki DXF'e dönüştürülebilsin.";
 const norm=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü]/g,"");
-const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("mek")&&k.includes("sat")?A.find(a=>a.id==="mekanik-satinalma"):k.includes("el")&&k.includes("sat")?A.find(a=>a.id==="elektrik-satinalma"):null)};
+const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("sipar")?A.find(a=>a.id==="siparisci"):k.includes("sat")?A.find(a=>a.id==="satinalma"):k.includes("enerji")?A.find(a=>a.id==="enerji-muduru"):null)};
 const $=s=>document.getElementById(s);
 const cv=$("cv"),g=cv.getContext("2d");
 let cur=A[0],busy=null,hist={},meetAtt=[],news=[],newsMeta=null,unread=0,newsFilter="hepsi";
@@ -279,6 +303,7 @@ function desk(a,t,working){
   if(it==="bolt"){R("#222",x+3,y-5,8,5);R("#c0392b",x+4,y-4,6,3);R("#ffd43b",x+7,y-7,2,3);R("#ffd43b",x+6,y-5,2,2);R("#ffd43b",x+5,y-3,2,2)}
   if(it==="news"){R("#f3eedb",x+2,y-4,13,5);R("#888",x+3,y-3,5,1);R("#888",x+3,y-1,11,1);R("#c0392b",x+10,y-3,4,1);R("#555",x+30,y-9,1,8);R("#e84393",x+29,y-10,3,2)}
   if(it==="boiler"){R("#c0392b",x+3,y-8,9,8);R("#e74c3c",x+4,y-7,2,6);R("#eee",x+5,y-11,5,4);R("#222",x+7,y-10,1,2);R("#7f8c8d",x+12,y-6,3,1)}
+  if(it==="order"){R("#f3eedb",x+3,y-7,9,7);R("#27ae60",x+5,y-5,1,1);R("#888",x+7,y-5,4,1);R("#27ae60",x+5,y-3,1,1);R("#888",x+7,y-3,4,1);R("#8a5a2b",x+5,y-8,5,2);R("#c8a165",x+13,y-5,8,5);R("#8a5a2b",x+13,y-3,8,1)}
   if(it==="globe"){R("#2e86de",x+4,y-6,6,6);R("#27ae60",x+5,y-5,3,2);R("#6d3a20",x+6,y,2,1)}
 }
 function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+7,2,2);const k=Math.floor(t/250)%4;for(let i=0;i<3;i++)R(i<k?"#111":"#bbb",x+3+i*3,y+3,2,2)}
@@ -335,6 +360,7 @@ function md(box,text){
     else if(b.t==="p")inl(box.appendChild(el("p")),b.s);
     else if(b.t==="li"){const k=(b.num?"ol":"ul")+b.lv;if(!list||lk!==k){list=box.appendChild(el(b.num?"ol":"ul"));if(b.lv)list.style.marginLeft=b.lv*18+"px";lk=k}inl(list.appendChild(el("li")),b.s)}
     else if(b.t==="hr")box.append(el("hr"));
+    else if(b.t==="code"&&b.lang==="siparis")continue;
     else if(b.t==="code"){const w=el("div","cb");if(b.lang)w.append(el("span","lang",b.lang));const c=el("button",null,"KOPYALA");c.type="button";
       c.onclick=async()=>{try{await navigator.clipboard.writeText(b.s);c.textContent="KOPYALANDI"}catch(e){c.textContent="SEÇ+KOPYALA"}setTimeout(()=>c.textContent="KOPYALA",1500)};
       w.append(c,el("pre",null,b.s));box.append(w)}
@@ -376,6 +402,37 @@ function addSave(m,text,name){
   const codes=Cikti.codeBlocks(text).filter(c=>c.ext!=="dxf");
   if(codes.length)mk("KOD",()=>giveFile(base+"-kod.zip",Cikti.zip(codes.map((c,i)=>({name:base+(codes.length>1?"-"+(i+1):"")+"."+c.ext,data:c.s}))),st),"Kod dosyaları (.lsp/.scr/.py, zip içinde)");
   bar.append(st);m.append(bar);
+  if(name==="siparisci")orderCard(m,text);
+}
+const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
+function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
+const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
+function orderCard(m,text){
+  const box=el("div","oc");m.append(box);
+  const o=orderOf(text);
+  if(!o){box.append(el("h4",null,"SİPARİŞ PAKETİ"),el("p","hint","Bu cevapta sipariş verisi bulunamadı."));const b=el("button","save","SİPARİŞE ÇEVİR");b.type="button";const st=el("span","st");
+    b.onclick=async()=>{if(!sample){st.textContent="Claude yok";return}b.disabled=true;st.textContent="sipariş çıkarılıyor…";try{const j=await sample.json(ORDER_PROMPT+text.slice(0,40000),{modelTier:"quick",cache:false});if(!Array.isArray(j?.kalemler)||!j.kalemler.length)throw new Error("kalem bulunamadı");box.remove();orderCard(m,text+"\n```siparis\n"+JSON.stringify(j)+"\n```")}catch(e){st.textContent=e.message||e.code||"hata";b.disabled=false}};
+    const a=el("div","acts");a.append(b,st);box.append(a);return}
+  const d=new Date(),pad=n=>String(n).padStart(2,"0"),no="SP-"+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes());
+  box.append(el("h4",null,"SİPARİŞ PAKETİ · "+no+" · "+o.kalemler.length+" kalem"));
+  const inp=(lbl,val,type)=>{const l=el("label",null,lbl),i=el(type==="ta"?"textarea":"input");if(type&&type!=="ta")i.type=type;i.value=val||"";l.append(i);return[l,i]};
+  const [lTo,iTo]=inp("Kime (tedarikçi e-postası)",o.tedarikciMail||prof.ted||"","email"),[lSu,iSu]=inp("Konu",o.konu||("Sipariş "+no+(prof.firma?" - "+prof.firma:"")));
+  const r2=el("div","row2");r2.append(lTo,lSu);const [lBo,iBo]=inp("Mail metni (düzenleyebilirsin)",o.mail||"","ta");box.append(r2,lBo);
+  const st=el("span","st"),acts=el("div","acts");
+  const fname="siparis-"+no;
+  const sheet=()=>{const it=o.kalemler.map((k,i)=>[i+1,String(k.malzeme||""),String(k.ozellik||""),Number(k.miktar)||String(k.miktar||""),String(k.birim||""),String(k.not||"")]);
+    return Cikti.xlsx([{ad:"Sipariş",baslik:11,satirlar:[["SİPARİŞ FORMU"],["Sipariş No",no],["Tarih",d.toLocaleDateString("tr-TR")],["Sipariş Veren",prof.firma||""],["İlgili Kişi",[prof.ad,prof.tel,prof.mail].filter(Boolean).join(" · ")],["Tedarikçi",o.tedarikci||""],["Tedarikçi E-posta",iTo.value.trim()],["Teslim Yeri",o.teslimYeri||prof.adres||""],["Teslim Tarihi",o.teslimTarihi||""],["Ödeme",o.odeme||""],[],["Sıra","Malzeme","Teknik Özellik","Miktar","Birim","Not"],...it]}])};
+  const mk=(lbl,fn)=>{const b=el("button","save",lbl);b.type="button";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){st.textContent=e.message||e.code||"hata"}finally{b.disabled=false}};acts.append(b)};
+  mk("EXCEL",()=>giveFile(fname+".xlsx",sheet(),st));
+  mk("MAİL + EXCEL (.eml)",async()=>{if(iTo.value&&!okMail(iTo.value)){st.textContent="Kime adresi geçerli bir e-posta değil";return}
+    const x=sheet(),e=await Cikti.eml({to:iTo.value.trim(),subject:iSu.value,body:iBo.value,attach:[{name:fname+".xlsx",type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",blob:x}]});
+    await giveFile(fname+"-mail.zip",Cikti.zip([{name:fname+".eml",data:e},{name:fname+".xlsx",data:new Uint8Array(await x.arrayBuffer())}]),st)});
+  const gm=el("a","save","GMAIL'DE AÇ");gm.target="_blank";gm.rel="noopener";
+  const upd=()=>{gm.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(iTo.value.trim())+"&su="+encodeURIComponent(iSu.value)+"&body="+encodeURIComponent(iBo.value.slice(0,1800))};
+  upd();for(const i of[iTo,iSu,iBo])i.addEventListener("input",upd);acts.append(gm);
+  mk("KOPYALA",async()=>{try{await navigator.clipboard.writeText("Kime: "+iTo.value+"\nKonu: "+iSu.value+"\n\n"+iBo.value);st.textContent="mail panoya kopyalandı"}catch(e){st.textContent="kopyalanamadı; metni seçip kopyala"}});
+  acts.append(st);box.append(acts);
+  box.append(el("p","hint","Gönderme: MAİL + EXCEL ile inen zip'i aç, .eml dosyasına çift tıkla. Outlook / Apple Mail / Thunderbird'de Excel ekli bir taslak açılır; kontrol edip Gönder'e bas. Gmail'de aç'ta Excel'i ayrıca eklemen gerekir."));
 }
 function renderChat(){
   $("hName").textContent=cur.n.toUpperCase();$("hRole").textContent=cur.role;avatar($("av"),cur);
@@ -391,6 +448,9 @@ $("askNews").onclick=()=>pick(A.find(a=>a.id==="haberci"),true);
 $("callBoss").onclick=()=>pick(A[0]);$("goMeet").onclick=()=>tab("meet");
 try{$("notes").value=localStorage.getItem("pofis-not")||""}catch(e){}
 $("notes").addEventListener("input",()=>{try{localStorage.setItem("pofis-not",$("notes").value)}catch(e){}});
+const PF=["firma","ad","tel","mail","adres","ted"];let prof={};try{prof=JSON.parse(localStorage.getItem("pofis-firma")||"{}")||{}}catch(e){}
+for(const k of PF){const i=$("pf-"+k);i.value=prof[k]||"";i.addEventListener("input",()=>{prof[k]=i.value.trim();try{localStorage.setItem("pofis-firma",JSON.stringify(prof))}catch(e){}})}
+function profCtx(){const t=[["Firma",prof.firma],["Ad Soyad",prof.ad],["Telefon",prof.tel],["E-posta",prof.mail],["Teslim/fatura adresi",prof.adres],["Varsayılan tedarikçi e-postası",prof.ted]].filter(x=>x[1]);return t.length?"\n\nKULLANICININ FİRMA BİLGİLERİ:\n"+t.map(x=>"- "+x[0]+": "+x[1]).join("\n"):"\n\nKULLANICININ FİRMA BİLGİLERİ: girilmemiş (Odam sekmesinden girilebilir)."}
 
 const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Çok hızlı gidiyoruz, biraz bekleyip tekrar dene.",session_expired:"Yeniden giriş yapman gerekiyor.",refused:"Bu istek yanıtlanamadı; farklı sor.",upstream_error:"Bağlantı koptu, tekrar dene."};
 const say=(n,code)=>{n.hidden=false;n.textContent=ERR[code]||ERR.upstream_error};
@@ -571,7 +631,7 @@ enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
 async function ask(a,turns,onText,images){
   busy=a.id;
   const opt={cache:false,onText};if(images?.length)opt.images=images;
-  try{return (await sample([{role:"user",content:a.p+(a.id==="haberci"?newsCtx():"")+COMMON},...turns],opt)).text}
+  try{return (await sample([{role:"user",content:a.p+(a.id==="haberci"?newsCtx():"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt)).text}
   finally{busy=null}
 }
 function attLine(m,names){if(names)m.append(el("span","att","EK: "+names))}
@@ -603,7 +663,7 @@ $("mf").addEventListener("submit",async e=>{
   q+=pk.text;
   try{
     busy=boss.id;let plan;
-    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Mek.Satınalma|Elk.Satınalma|Haberci|Enerji Müdürü\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
+    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Haberci|Enerji Müdürü\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
     finally{busy=null}
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
     md(r.body,String(plan?.ozet||"Plan hazır."));

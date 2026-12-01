@@ -89,19 +89,20 @@ window.Cikti = (() => {
   const colName = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   function xlsx(sheets) {
     const used = new Set();
-    sheets = sheets.map((sh, i) => { let n = String(sh.ad || "Sayfa" + (i + 1)).replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31).trim() || "Sayfa" + (i + 1); while (used.has(n.toLowerCase())) n = n.slice(0, 28) + "_" + i; used.add(n.toLowerCase()); return { ad: n, rows: sh.satirlar || [] }; });
+    sheets = sheets.map((sh, i) => { let n = String(sh.ad || "Sayfa" + (i + 1)).replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31).trim() || "Sayfa" + (i + 1); while (used.has(n.toLowerCase())) n = n.slice(0, 28) + "_" + i; used.add(n.toLowerCase()); return { ad: n, rows: sh.satirlar || [], h: sh.baslik | 0 }; });
     const sheetXml = sh => {
       const n = Math.max(1, ...sh.rows.map(r => r.length)), w = Array.from({ length: n }, (_, j) => Math.min(60, Math.max(8, ...sh.rows.map(r => String(r[j] ?? "").length + 2))));
-      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x, j) => `<col min="${j + 1}" max="${j + 1}" width="${x}" customWidth="1"/>`).join("")}</cols><sheetData>` +
-        sh.rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => { const ref = colName(j) + (i + 1), nv = i ? num(plain(v ?? "")) : null; return nv !== null && isFinite(nv) ? `<c r="${ref}"${i ? "" : ' s="1"'}><v>${nv}</v></c>` : `<c r="${ref}" t="inlineStr"${i ? "" : ' s="1"'}><is><t xml:space="preserve">${xe(plain(v ?? ""))}</t></is></c>`; }).join("")}</row>`).join("") +
-        `</sheetData>${sh.rows.length > 1 ? `<autoFilter ref="A1:${colName(n - 1)}${sh.rows.length}"/>` : ""}</worksheet>`;
+      const H = sh.h, st = (i, j) => i === H ? ' s="1"' : i < H && (j === 0 || i === 0) ? ' s="2"' : "";
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${H + 1}" topLeftCell="A${H + 2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x, j) => `<col min="${j + 1}" max="${j + 1}" width="${x}" customWidth="1"/>`).join("")}</cols><sheetData>` +
+        sh.rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => { const ref = colName(j) + (i + 1), nv = i > H ? (typeof v === "number" ? v : num(plain(v ?? ""))) : null; return nv !== null && isFinite(nv) ? `<c r="${ref}"${st(i, j)}><v>${nv}</v></c>` : `<c r="${ref}" t="inlineStr"${st(i, j)}><is><t xml:space="preserve">${xe(plain(v ?? ""))}</t></is></c>`; }).join("")}</row>`).join("") +
+        `</sheetData>${sh.rows.length > H + 1 ? `<autoFilter ref="A${H + 1}:${colName(n - 1)}${sh.rows.length}"/>` : ""}</worksheet>`;
     };
     const files = [
       { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
       { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.ad)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>${sheets.map((s, i) => s.rows.length > 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.ad.replace(/'/g, "''"))}'!$A$1:$${colName(Math.max(1, ...s.rows.map(r => r.length)) - 1)}$${s.rows.length}</definedName></definedNames>` : "").join("").replace(/<\/definedNames><definedNames>/g, "")}</workbook>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.ad)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>${sheets.map((s, i) => s.rows.length > s.h + 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.ad.replace(/'/g, "''"))}'!$A$${s.h + 1}:$${colName(Math.max(1, ...s.rows.map(r => r.length)) - 1)}$${s.rows.length}</definedName></definedNames>` : "").join("").replace(/<\/definedNames><definedNames>/g, "")}</workbook>` },
       { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
-      { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+      { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
       ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s) }))
     ];
     return zip(files);
@@ -230,9 +231,23 @@ window.Cikti = (() => {
     return { text: out, count };
   }
 
+  // ---------- e-posta taslağı (.eml, Excel ekli, gönderilmemiş taslak olarak açılır) ----------
+  const b64 = async blob => { const a = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64s = s => b64(new Blob([s]));
+  const wrap76 = s => s.replace(/.{1,76}/g, "$&\r\n");
+  const hdr = async s => /^[\x20-\x7e]*$/.test(s) ? s : "=?UTF-8?B?" + await b64s(s) + "?=";
+  async function eml({ to, subject, body, attach }) {
+    const B = "----=_PikselOfis_" + Date.now().toString(36);
+    let out = "To: " + String(to || "").replace(/[\r\n]/g, "") + "\r\nSubject: " + await hdr(String(subject || "").replace(/[\r\n]/g, " ")) +
+      "\r\nX-Unsent: 1\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"" + B + "\"\r\n\r\n";
+    out += "--" + B + "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" + wrap76(await b64s(String(body || "").replace(/\r?\n/g, "\r\n")));
+    for (const a of attach || []) out += "--" + B + "\r\nContent-Type: " + (a.type || "application/octet-stream") + "; name=\"" + a.name + "\"\r\nContent-Disposition: attachment; filename=\"" + a.name + "\"\r\nContent-Transfer-Encoding: base64\r\n\r\n" + wrap76(await b64(a.blob));
+    return out + "--" + B + "--\r\n";
+  }
+
   // ---------- kod blokları ----------
   const EXT = { lisp: "lsp", autolisp: "lsp", lsp: "lsp", python: "py", py: "py", scr: "scr", bash: "sh", sh: "sh", js: "js", javascript: "js", json: "json", markdown: "md", md: "md", csv: "csv", dxf: "dxf", vba: "bas", vb: "bas", sql: "sql", html: "html", xml: "xml" };
-  const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim()).map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
+  const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim() && b.lang !== "siparis").map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
 
-  return { zip, parse, runs, docx, xlsx, tablesOf, pdf, dxf, codeBlocks, plain };
+  return { zip, parse, runs, docx, xlsx, tablesOf, pdf, dxf, eml, codeBlocks, plain };
 })();
