@@ -27,7 +27,10 @@ Kullanıcı 3B / renkli görünüm veya animasyon istediğinde:
 1. Parçaları ölçülerine birebir uygun 3B katı olarak modelle (Python `trimesh` veya `cadquery`; yoksa kur). Montajlarda her parça ayrı nesne olsun.
 2. Malzemeye uygun gerçekçi renk ver (paslanmaz #c7ccd3, galvaniz #b9c0c7, siyah çelik #4a4f57, alüminyum #d9dde2, pirinç #c9a43a, bakır #c07a45, kauçuk #222, boyalı parçada RAL tonu).
 3. `cizimler/` altına renkli `.glb` (ve gerekirse `.stl`) kaydet; patlatılmış görünüş veya dönen animasyon için kareleri render edip `.gif`/`.mp4` üret.
-4. Piksel ofisteki Çizimci aynı işi `model3d` JSON bloğuyla yapar (döndür / patlat / montaj animasyonu, PNG ve WebM video).
+4. Piksel ofisteki Çizimci aynı işi `model3d` JSON bloğuyla yapar (döndür / patlat / montaj animasyonu, PNG ve WebM video). Parçalara `hareket` verilebilir: yol boyunca ilerleme (adet kadar kopya), dönme, git-gel.
+
+## Akış / çalışma prensibi animasyonu
+Kullanıcı bir sistemin nasıl çalıştığını, proses akışını veya malzeme/sıvı akışını görmek istediğinde tek dosyalık, tarayıcıda açılan animasyonlu bir **HTML/SVG** üret: borularda akış, konveyörde ilerleyen parçalar, dönen dişli/fan, git-gel yapan piston, dolup boşalan tank, yanıp sönen lamba ve altta adım adım açıklama. Dosyayı `cizimler/` altına kaydet. Piksel ofisteki Çizimci aynı işi `akis` JSON bloğuyla yapar; sayfa animasyonu kendisi çizer ve HTML/SVG olarak indirtir.
 
 ## Kurallar
 - Birimleri her zaman belirt (varsayılan: **mm**, mimari planlarda **cm** ise açıkça yaz).

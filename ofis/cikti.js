@@ -66,7 +66,7 @@ window.Cikti = (() => {
       else if (b.t === "p") body += p(r(b.s), '<w:spacing w:after="120"/>');
       else if (b.t === "li") body += p(r((b.num || "•") + "\t") + r(b.s), `<w:tabs><w:tab w:val="left" w:pos="${560 + b.lv * 360}"/></w:tabs><w:ind w:left="${560 + b.lv * 360}" w:hanging="300"/><w:spacing w:after="60"/>`);
       else if (b.t === "hr") body += p("", '<w:pBdr><w:bottom w:val="single" w:sz="6" w:color="999999"/></w:pBdr>');
-      else if (b.t === "code" && /^(cizim|siparis|model3d|excel)$/.test(b.lang)) continue;
+      else if (b.t === "code" && /^(cizim|siparis|model3d|excel|akis)$/.test(b.lang)) continue;
       else if (b.t === "code") body += b.s.split("\n").map(l => p(r(l || " ", { font: "Consolas", sz: 18 }), '<w:shd w:val="clear" w:fill="F2F2F2"/><w:spacing w:after="0"/>')).join("") + p("");
       else if (b.t === "table") {
         const n = Math.max(...b.rows.map(x => x.length));
@@ -136,7 +136,7 @@ window.Cikti = (() => {
       else if (b.t === "p") { drawLines(wrap(b.s, 24, CW), 24, M, 34); y += 14; }
       else if (b.t === "li") { const ind = M + 30 + b.lv * 30; need(34); font(24, !!b.num); x.fillStyle = "#1a1a1a"; x.fillText(b.num || "•", ind - 26, y); drawLines(wrap(b.s, 24, CW - (ind - M) - 10), 24, ind + 8, 34); y += 4; }
       else if (b.t === "hr") { need(20); x.fillStyle = "#bbb"; x.fillRect(M, y + 8, CW, 2); y += 24; }
-      else if (b.t === "code" && /^(cizim|siparis|model3d|excel)$/.test(b.lang)) continue;
+      else if (b.t === "code" && /^(cizim|siparis|model3d|excel|akis)$/.test(b.lang)) continue;
       else if (b.t === "code") {
         font(19, 0, 1); const lines = []; for (const raw of b.s.split("\n")) { let l = raw.replace(/\t/g, "  "); while (x.measureText(l).width > CW - 30) { let k = l.length; while (k > 1 && x.measureText(l.slice(0, k)).width > CW - 30) k--; lines.push(l.slice(0, k)); l = l.slice(k); } lines.push(l); }
         y += 4; for (const l of lines) { need(26); x.fillStyle = "#f2f2f2"; x.fillRect(M, y, CW, 26); font(19, 0, 1); x.fillStyle = "#222"; x.fillText(l, M + 15, y + 3); y += 26; } y += 18;
@@ -395,7 +395,7 @@ window.Cikti = (() => {
 
   // ---------- kod blokları ----------
   const EXT = { lisp: "lsp", autolisp: "lsp", lsp: "lsp", python: "py", py: "py", scr: "scr", bash: "sh", sh: "sh", js: "js", javascript: "js", json: "json", markdown: "md", md: "md", csv: "csv", dxf: "dxf", vba: "bas", vb: "bas", sql: "sql", html: "html", xml: "xml" };
-  const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim() && b.lang !== "siparis" && b.lang !== "cizim" && b.lang !== "model3d" && b.lang !== "excel").map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
+  const codeBlocks = md => parse(md).filter(b => b.t === "code" && b.s.trim() && b.lang !== "siparis" && b.lang !== "cizim" && b.lang !== "model3d" && b.lang !== "excel" && b.lang !== "akis").map((b, i) => ({ ext: EXT[b.lang.toLowerCase()] || "txt", s: b.s, i }));
 
   return { zip, parse, runs, docx, xlsx, xlsxForm, tablesOf, pdf, dxf, eml, codeBlocks, plain };
 })();

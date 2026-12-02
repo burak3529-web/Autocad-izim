@@ -66,6 +66,20 @@ window.Model3D = (() => {
       parts.push({ grp, base, mat, ed, spec: p, sira: num(p.sira, parts.length + 1), ex: p.patlat ? new T.Vector3(...V3(p.patlat)) : null });
     }
     if (!parts.length) { renderer.dispose(); throw new Error("Modelde parça yok"); }
+    // hareket: {tip:"yol", noktalar:[[x,y,z]...], sure, adet, dongu} | {tip:"donme", eksen:[0,0,1], hiz:derece/sn} | {tip:"gitgel", vektor:[dx,dy,dz], sure}
+    const movers = [];
+    for (const q of parts.slice()) {
+      const h = q.spec.hareket; if (!h || typeof h !== "object") continue;
+      const tip = String(h.tip || "").toLowerCase(), n = Math.max(1, Math.min(80, num(h.adet, 1)));
+      const P = (Array.isArray(h.noktalar) ? h.noktalar : []).filter(Array.isArray).map(a => new T.Vector3(...V3(a)));
+      const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + P[i].distanceTo(P[i - 1]));
+      const q0 = q.grp.quaternion.clone(), ax = new T.Vector3(...V3(h.eksen, [0, 0, 1])).normalize();
+      for (let i = 0; i < n; i++) {
+        let g = q.grp; if (i) { g = q.grp.clone(); root.add(g); }
+        movers.push({ g, q, tip, P, L, phase: i / n, sure: Math.max(.2, num(h.sure, 4)), dongu: h.dongu !== false, hiz: num(h.hiz, 90), ax, q0, vec: new T.Vector3(...V3(h.vektor, [0, 0, 20])) });
+      }
+      q.moving = true;
+    }
     root.updateMatrixWorld(true);
     const bb = new T.Box3().setFromObject(root), size = bb.getSize(new T.Vector3()), center = bb.getCenter(new T.Vector3()), R = Math.max(size.x, size.y, size.z) || 1;
     // patlatma yönü verilmeyen parçalar için merkezden dışa doğru otomatik yön (tarif koordinatlarında)
@@ -87,7 +101,7 @@ window.Model3D = (() => {
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     cv.addEventListener("wheel", e => { e.preventDefault(); dist = Math.min(R * 12, Math.max(R * .6, dist * (e.deltaY > 0 ? 1.1 : .9))); place(); }, { passive: false });
     const an = spec.animasyon || {}, mode0 = String(an.tip || "dondur").toLowerCase();
-    const state = { spin: true, mode: /patlat|explode/.test(mode0) ? "patlat" : /montaj|assembly/.test(mode0) ? "montaj" : "yok", t0: performance.now(), dur: Math.max(2, num(an.sure, 4)) * 1000, sel: -1 };
+    const state = { spin: !movers.length || /dondur/.test(mode0), mode: /patlat|explode/.test(mode0) ? "patlat" : /montaj|assembly/.test(mode0) ? "montaj" : "yok", t0: performance.now(), dur: Math.max(2, num(an.sure, 4)) * 1000, sel: -1 };
     const order = parts.slice().sort((a, b) => a.sira - b.sira);
     let raf = 0, last = performance.now(), alive = true;
     function frame(now) {
@@ -97,7 +111,19 @@ window.Model3D = (() => {
       const ph2 = ((now - state.t0) % (state.dur * 2)) / state.dur; // 0..2
       if (state.mode === "patlat") { const k = ease(ph2 < 1 ? ph2 : 2 - ph2); for (const q of parts) q.grp.position.copy(q.base).addScaledVector(q.ex, k); }
       else if (state.mode === "montaj") { const n = order.length, u = Math.min(1, ph2 / 1.6) * n; order.forEach((q, i) => { const k = 1 - ease(Math.min(1, Math.max(0, u - i))); q.grp.position.copy(q.base).addScaledVector(q.ex, k * 1.6); q.grp.visible = u > i - .02 || ph2 > 1.7; }); }
-      else for (const q of parts) { q.grp.position.copy(q.base); q.grp.visible = true; }
+      else {
+        for (const q of parts) { q.grp.position.copy(q.base); q.grp.visible = true; }
+        const t = (now - state.t0) / 1000, run = state.motion !== false;
+        for (const mv of movers) {
+          const g = mv.g; g.visible = true;
+          if (mv.tip === "yol" && mv.P.length > 1) {
+            let u = run ? t / mv.sure + mv.phase : mv.phase; u = mv.dongu ? u - Math.floor(u) : Math.min(1, u);
+            const d = u * mv.L[mv.L.length - 1]; let k = 1; while (k < mv.L.length - 1 && mv.L[k] < d) k++;
+            const seg = mv.L[k] - mv.L[k - 1] || 1; g.position.copy(mv.P[k - 1]).lerp(mv.P[k], (d - mv.L[k - 1]) / seg);
+          } else if (/donme|dönme|rotate/.test(mv.tip)) { g.quaternion.copy(mv.q0).multiply(new T.Quaternion().setFromAxisAngle(mv.ax, (run ? t : 0) * mv.hiz * RAD + mv.phase * Math.PI * 2)); }
+          else if (/gitgel|git_gel|piston/.test(mv.tip)) { const k2 = .5 - .5 * Math.cos(((run ? t : 0) / mv.sure + mv.phase) * Math.PI * 2); g.position.copy(mv.q.base).addScaledVector(mv.vec, k2); }
+        }
+      }
       parts.forEach((q, i) => { q.mat.emissive && q.mat.emissive.setHex(i === state.sel ? 0x332200 : 0); });
       renderer.render(scene, cam);
     }
@@ -108,6 +134,8 @@ window.Model3D = (() => {
       setMode(m) { state.mode = m; state.t0 = performance.now(); },
       get mode() { return state.mode; },
       toggleSpin() { state.spin = !state.spin; return state.spin; },
+      hasMotion: movers.length > 0,
+      toggleMotion() { state.motion = state.motion === false; if (state.motion) state.mode = "yok"; return state.motion; },
       reset() { th = .78; ph = 1.05; dist = R * 2.05; place(); state.mode = "yok"; },
       select(i) { state.sel = state.sel === i ? -1 : i; },
       png() { return new Promise(ok => cv.toBlob(ok, "image/png")); },
