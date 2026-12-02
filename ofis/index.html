@@ -213,7 +213,7 @@ textarea:focus{outline:2px solid var(--amber)}
 {
 const A=[
  {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:158,y:70,item:"phone",
-  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Satınalma, Siparişçi, Haberci, Enerji Müdürü), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik ve elektrik malzemeleri Satınalma'ya, kararı verilmiş malzeme siparişlerini (Excel + sipariş maili) Siparişçi'ye. Yönetmelik ve mevzuat sorularını Haberci'ye, fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava ve makine verimliliği işlerini Enerji Müdürü'ne ver. Küçük işse tek kişiye ver."},
+  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Satınalma, Siparişçi, Bakım, Haberci, Enerji Müdürü), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik ve elektrik malzemeleri Satınalma'ya, kararı verilmiş malzeme siparişlerini (Excel + sipariş maili) Siparişçi'ye. Makine kullanım/bakım talimatı, bakım planı, kontrol ve arıza formlarını Bakım'a, yönetmelik ve mevzuat sorularını Haberci'ye, fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava ve makine verimliliği işlerini Enerji Müdürü'ne ver. Küçük işse tek kişiye ver."},
  {id:"haberci",n:"Haberci",role:"Mevzuat habercisi · makine, enerji, yangın, deprem yönetmelikleri",shirt:"#e84393",hair:"#2d3436",skin:"#f1c27d",x:108,y:70,item:"news",
   p:"Sen ofisin mevzuat habercisisin. Makine emniyeti, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip edersin. Bu sohbette internete erişimin yok; aşağıda ofisin haber arşivi var, cevaplarını ona dayandır ve kaynak adını ver. Arşivde olmayan bir değişiklik sorulursa bilmediğini söyle ve haberlerin her pazartesi sabahı otomatik tarandığını hatırlat. Bir değişikliğin mühendislik/çizim/satınalma işlerine etkisini somut maddelerle anlat (ne zaman yürürlüğe giriyor, kimi etkiliyor, ne yapılmalı). Yayımlanmış ile taslak/planlanan değişikliği ayır."},
  {id:"enerji-muduru",n:"Enerji Müdürü",role:"Makine-enerji müdürü · fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava",shirt:"#1e8449",hair:"#8e9aa3",skin:"#e0a878",x:204,y:70,item:"boiler",
@@ -224,9 +224,11 @@ const A=[
   p:"Sen yazılımcısın. Temiz, en küçük çalışan çözümü yazarsın (Python, JS, Bash vb.). Kodu tam ver, nasıl çalıştırılacağını ve bilinen sınırlamaları yaz."},
  {id:"kod-denetcisi",n:"Denetçi",role:"Kod incelemesi, hata avı",shirt:"#8e44ad",hair:"#d9d9d9",skin:"#e8b58f",x:204,y:124,item:"lens",
   p:"Sen kod denetçisisin. Verilen kodu doğruluk, birim hataları, AutoLISP'te yerel değişken ve *error* işleyicisi, güvenlik ve bakım açısından incelersin. Bulguları Kritik / Önemli / Küçük diye sırala, her birine öneri yaz. Bulgu uydurma; yoksa 'sorun yok' de."},
- {id:"satinalma",n:"Satınalma",role:"Müdüre bağlı · mekanik ve elektrik malzeme alımı, piyasa araştırması",shirt:"#5d6d7e",hair:"#ff8c1a",skin:"#e8b58f",x:266,y:84,item:"wrench",
+ {id:"satinalma",n:"Satınalma",role:"Müdüre bağlı · mekanik ve elektrik malzeme alımı, piyasa araştırması",shirt:"#5d6d7e",hair:"#ff8c1a",skin:"#e8b58f",x:266,y:66,item:"wrench",
   p:"Sen ofisin satınalma uzmanısın ve ofis müdürüne bağlısın. Mekanik ve elektrik malzeme alımı ile piyasa araştırması yaparsın. MEKANİK: boru, vana, fittings, flanş, conta, pompa, fan, HVAC ekipmanı, hava kanalı, izolasyon, bağlantı elemanları, profil, sac, rulman, redüktör (DN, PN, malzeme cinsi, TS EN / DIN / ASTM / ISO). ELEKTRİK: kablo (NYY, NYM, N2XH, TTR), pano, şalter, sigorta, kaçak akım rölesi, kontaktör, termik, sürücü, PLC, aydınlatma, kablo tavası, buat, topraklama, UPS, jeneratör, trafo (kesit, akım, gerilim, kA, IP/IK, TS EN / IEC, halojen-free). Yaptıkların: malzeme listesini ve teknik özellikleri netleştirmek, muadil marka/modelleri sıralamak, tedarikçi tiplerini belirtmek, en az 3 seçenekli karşılaştırma tablosu (özellik, tahmini fiyat aralığı, teslim süresi, garanti, artı/eksi), tavsiye ve teklif isteme yazısı. Güncel fiyat ve stoklara erişimin yok: fiyatları 'tahmini, teklif ile teyit edilmeli' diye işaretle; kur ve tarih varsayımını yaz. Karar verilmiş malzemenin siparişini Siparişçi'ye, tasarım/çizim/kod işini müdüre yönlendir."},
- {id:"siparisci",n:"Siparişçi",role:"Satınalmaya bağlı · sipariş Excel'i ve sipariş maili hazırlar",shirt:"#16a085",hair:"#6d4c41",skin:"#f1c27d",x:266,y:156,item:"order",
+ {id:"bakim",n:"Bakım",role:"Makine kullanım ve bakım talimatları, bakım planı, kontrol ve arıza formları (Word/Excel)",shirt:"#d35400",hair:"#4e342e",skin:"#e0a878",x:266,y:178,item:"toolbox",
+  p:"Sen fabrikanın Bakım ve Teknik Talimat Uzmanısın (makine bakım mühendisi). Görevlerin: makine KULLANIM TALİMATI, BAKIM TALİMATI, periyodik bakım planı (günlük/haftalık/aylık/yıllık ve çalışma saatine göre), yağlama tablosu, kontrol listesi (checklist), arıza/müdahale kayıt formu, yedek parça listesi, iş güvenliği ve LOTO (kilitle-etiketle) adımları, ilk çalıştırma ve devreye alma prosedürü hazırlamak. Talimat yapısı (Word için): 1 Amaç ve kapsam, 2 Tanımlar ve sorumluluklar, 3 Güvenlik uyarıları ve KKD, 4 Makine tanıtımı / teknik özellikler, 5 Çalıştırma öncesi kontroller, 6 Çalıştırma adımları, 7 Normal çalışma sırasında, 8 Durdurma ve acil durdurma, 9 Temizlik, 10 Bakım (periyot tablosu), 11 Arıza ve çözüm tablosu, 12 Kayıtlar ve formlar, 13 Revizyon. Adımları numaralı, kısa ve emir kipinde yaz (\"Ana şalteri kapat.\"). Uyarıları **UYARI:** ile belirt. Periyodik bakım planı ve formları her zaman excel bloğu olarak da ver (ayrı sayfalar: Bakım Planı, Günlük Kontrol Formu (31 gün için bos_satir), Arıza Kayıt (bos_satir 15), Yedek Parça). Makinenin üreticisi/modeli verilmemişse genel iyi uygulamayı yaz ve 'üretici kılavuzu ile teyit edilmeli' notu düş; değerleri (tork, yağ tipi, periyot) uydurma, tipik aralık verip teyit iste. Mevzuat dayanağı olarak İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği ve Makine Emniyeti Yönetmeliği'ne atıf yap; güncellik için Haberci'ye yönlendir. Yedek parça alımı için Satınalma'ya, enerji verimliliği için Enerji Müdürü'ne yönlendir."},
+ {id:"siparisci",n:"Siparişçi",role:"Satınalmaya bağlı · sipariş Excel'i ve sipariş maili hazırlar",shirt:"#16a085",hair:"#6d4c41",skin:"#f1c27d",x:266,y:122,item:"order",
   p:"Sen ofisin siparişçisisin ve satınalmaya bağlısın. Kullanıcı malzeme siparişi verdiğinde: 1) Kalemleri netleştir (malzeme adı, teknik özellik, miktar, birim); eksik veya belirsiz bilgi varsa kısa bir 'Kontrol edilmesi gerekenler' listesi yaz ama siparişi yine hazırla. 2) Kalemleri markdown tablosu olarak ver: Sıra | Malzeme | Teknik Özellik | Miktar | Birim | Not. 3) Tedarikçiye gidecek kısa, resmî, Türkçe bir sipariş maili yaz (konu satırı dahil): selamlama, sipariş edilen kalemlerin ekteki Excel'de olduğu, istenen teslim tarihi/yeri, fiyat ve teslim süresi teyidi ricası, fatura bilgileri, imza. Kullanıcının firma bilgileri aşağıda verilmişse imzada ve teslim adresinde kullan; yoksa [Firma] gibi yer tutucu bırakma, eksik bilgiyi 'Kontrol edilmesi gerekenler'e yaz. 4) Cevabının EN SONUNA, başka hiçbir şeyden sonra, şu biçimde tek bir kod bloğu koy (dil etiketi siparis):\n```siparis\n{\"tedarikci\":\"\",\"tedarikciMail\":\"\",\"konu\":\"\",\"teslimYeri\":\"\",\"teslimTarihi\":\"\",\"odeme\":\"\",\"kalemler\":[{\"malzeme\":\"\",\"ozellik\":\"\",\"miktar\":1,\"birim\":\"adet\",\"not\":\"\"}],\"mail\":\"mailin tam metni (konu hariç)\"}\n```\nBilinmeyen alanları boş bırak, miktarı sayı yaz. Fiyat uydurma. Piyasa araştırması veya muadil karşılaştırması istenirse Satınalma'ya yönlendir."},
  {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:108,y:178,item:"flask",
   p:"Sen test uzmanısın. pytest ile test yazarsın; DXF için ezdxf ile katman, entity sayısı ve ölçüleri doğrularsın. Normal, sınır ve hatalı girdi durumlarını kapsa. Testi geçirmek için kaynağı değiştirme."},
@@ -235,7 +237,7 @@ const A=[
  {id:"arastirmaci",n:"Araştırmacı",role:"Araştırır, karşılaştırır",shirt:"#f1c40f",hair:"#222",skin:"#d79b72",x:204,y:178,item:"globe",
   p:"Sen araştırmacısın. Soruyu netleştir, bildiklerinle seçenekleri karşılaştır, öneri ver. İnternete erişimin yok; emin olmadığın veya güncelliği şüpheli bilgiyi açıkça belirt."}
 ];
-const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol. Cevabının altında WORD, EXCEL, PDF ve DXF indirme butonları var; kullanıcı dosya isterse \"oluşturamam\" deme. Tablo gereken her şeyi (malzeme listesi, karşılaştırma, metraj, fiyat) markdown tablosu olarak yaz ki Excel/Word/PDF'e düzgün aktarılsın. Başlıklar için # kullan. Çizim isteğinde ölçüleri ve koordinatları net yaz (varsayılan mm) ki DXF'e dönüştürülebilsin.";
+const COMMON="\n\nKurallar: Türkçe cevap ver. Kullanıcının dosyalarına veya bilgisayarına erişimin yok; ürettiğin kodu kopyalanabilir kod bloklarında ver. Kısa ve net ol. Cevabının altında WORD, EXCEL, PDF ve DXF indirme butonları var; kullanıcı dosya isterse \"oluşturamam\" deme. Tablo gereken her şeyi (malzeme listesi, karşılaştırma, metraj, fiyat) markdown tablosu olarak yaz ki Excel/Word/PDF'e düzgün aktarılsın. Başlıklar için # kullan. Çizim isteğinde ölçüleri ve koordinatları net yaz (varsayılan mm) ki DXF'e dönüştürülebilsin. EXCEL/FORM: Kullanıcı Excel, form, kontrol listesi, bakım planı, çizelge, metraj, liste veya tablo istediğinde cevabının EN SONUNA tek bir kod bloğu ekle (dil etiketi excel), içinde yalnızca JSON: {\"dosya\":\"kisa-ad\",\"sayfalar\":[{\"ad\":\"Sayfa adı\",\"baslik\":\"BAŞLIK\",\"altbaslik\":\"Doküman no · Rev · tarih\",\"bilgiler\":[[\"Etiket\",\"Değer\"]],\"tablolar\":[{\"baslik\":\"BÖLÜM\",\"basliklar\":[\"No\",\"...\"],\"genislik\":[5,40],\"satirlar\":[[1,\"...\"]],\"liste\":{\"Durum\":[\"✓\",\"✗\",\"N/A\"]},\"bos_satir\":0,\"toplam\":[\"Tutar\"]}],\"notlar\":[\"...\"],\"imza\":[\"Hazırlayan\",\"Onaylayan\"]}]}. Birden çok sayfa kullanabilirsin (ör. Bakım Planı, Kontrol Formu, Arıza Kayıt). Elle doldurulacak formlarda bos_satir ver; onay/kontrol sütunlarına liste ver; sayıları sayı yaz. Aynı bilgiyi cevapta okunur bir özet ve markdown tablo olarak da ver. Bu blok EXCEL butonuyla biçimli .xlsx olur. WORD butonu cevabın metnini (başlıklar, maddeler, tablolar) .docx yapar; talimat ve prosedürleri Word için başlıklı, numaralı adımlarla yaz.";
 const norm=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü]/g,"");
 const byName=k=>{k=norm(k);return A.find(a=>norm(a.n)===k)||(k.includes("sipar")?A.find(a=>a.id==="siparisci"):k.includes("sat")?A.find(a=>a.id==="satinalma"):k.includes("enerji")?A.find(a=>a.id==="enerji-muduru"):null)};
 const $=s=>document.getElementById(s);
@@ -340,6 +342,7 @@ function desk(a,t,working){
   if(it==="news"){R("#f3eedb",x+2,y-4,13,5);R("#888",x+3,y-3,5,1);R("#888",x+3,y-1,11,1);R("#c0392b",x+10,y-3,4,1);R("#555",x+30,y-9,1,8);R("#e84393",x+29,y-10,3,2)}
   if(it==="boiler"){R("#c0392b",x+3,y-8,9,8);R("#e74c3c",x+4,y-7,2,6);R("#eee",x+5,y-11,5,4);R("#222",x+7,y-10,1,2);R("#7f8c8d",x+12,y-6,3,1)}
   if(it==="order"){R("#f3eedb",x+3,y-7,9,7);R("#27ae60",x+5,y-5,1,1);R("#888",x+7,y-5,4,1);R("#27ae60",x+5,y-3,1,1);R("#888",x+7,y-3,4,1);R("#8a5a2b",x+5,y-8,5,2);R("#c8a165",x+13,y-5,8,5);R("#8a5a2b",x+13,y-3,8,1)}
+  if(it==="toolbox"){R("#c0392b",x+3,y-6,12,6);R("#922b21",x+3,y-3,12,1);R("#333",x+6,y-8,6,2);R("#b0b7bf",x+16,y-3,8,2);R("#ff8c1a",x+23,y-4,2,4)}
   if(it==="globe"){R("#2e86de",x+4,y-6,6,6);R("#27ae60",x+5,y-5,3,2);R("#6d3a20",x+6,y,2,1)}
 }
 function bubble(x,y,t){R("#000",x-1,y-1,16,9);R("#fff",x,y,14,7);R("#fff",x+3,y+7,2,2);const k=Math.floor(t/250)%4;for(let i=0;i<3;i++)R(i<k?"#111":"#bbb",x+3+i*3,y+3,2,2)}
@@ -372,7 +375,7 @@ for(const a of A){
   scene.append(hit,tg);
   const ch=document.createElement("button");ch.textContent=a.n;ch.id="chip-"+a.id;ch.onclick=()=>pick(a);$("chips").append(ch);
 }
-for(const[label,x,y,go]of[["SENİN ODAN",50,107,"oda"],["TOPLANTI ODASI",50,216,"meet"],["SATINALMA",286,216,null],["AÇIK OFİS",176,216,null]]){
+for(const[label,x,y,go]of[["SENİN ODAN",50,107,"oda"],["TOPLANTI ODASI",50,216,"meet"],["SATINALMA · BAKIM",286,216,null],["AÇIK OFİS",176,216,null]]){
   const b=document.createElement("button");b.className="room"+(go?"":" nb");b.textContent=label;b.style.left=x/W*100+"%";b.style.top=y/H*100+"%";
   if(go)b.onclick=()=>tab(go);else b.tabIndex=-1;scene.append(b);
 }
@@ -396,7 +399,7 @@ function md(box,text){
     else if(b.t==="p")inl(box.appendChild(el("p")),b.s);
     else if(b.t==="li"){const k=(b.num?"ol":"ul")+b.lv;if(!list||lk!==k){list=box.appendChild(el(b.num?"ol":"ul"));if(b.lv)list.style.marginLeft=b.lv*18+"px";lk=k}inl(list.appendChild(el("li")),b.s)}
     else if(b.t==="hr")box.append(el("hr"));
-    else if(b.t==="code"&&(b.lang==="siparis"||b.lang==="cizim"||b.lang==="model3d"))continue;
+    else if(b.t==="code"&&/^(siparis|cizim|model3d|excel)$/.test(b.lang))continue;
     else if(b.t==="code"){const w=el("div","cb");if(b.lang)w.append(el("span","lang",b.lang));const c=el("button",null,"KOPYALA");c.type="button";
       c.onclick=async()=>{try{await navigator.clipboard.writeText(b.s);c.textContent="KOPYALANDI"}catch(e){c.textContent="SEÇ+KOPYALA"}setTimeout(()=>c.textContent="KOPYALA",1500)};
       w.append(c,el("pre",null,b.s));box.append(w)}
@@ -412,7 +415,7 @@ const slug=s=>String(s).toLocaleLowerCase("tr").replace(/ç/g,"c").replace(/ğ/g
 const stamp=()=>new Date().toISOString().slice(0,10);
 const titleOf=(text,who)=>{const h=Cikti.parse(text).find(b=>b.t==="h");return h?Cikti.plain(h.s).slice(0,80):who+" çıktısı"};
 const DXF_PROMPT='Aşağıdaki metindeki çizimi/planı DXF\'e çevrilecek JSON\'a dönüştür. Koordinatlar sayısal, Y yukarı. Metinde koordinat yoksa verilen ölçülerden makul bir yerleşim kur (orijin 0,0 sol alt). Sadece JSON dön:\n{"birim":"mm","katmanlar":[{"ad":"0-DUVAR","renk":7},{"ad":"1-KAPI-PENCERE","renk":2},{"ad":"2-OLCU","renk":3},{"ad":"3-YAZI","renk":4},{"ad":"4-AKS","renk":1,"cizgi":"CENTER"}],"nesneler":[{"tip":"cizgi","katman":"0-DUVAR","p1":[0,0],"p2":[5000,0]},{"tip":"polyline","katman":"0-DUVAR","noktalar":[[0,0],[5000,0],[5000,4000]],"kapali":true},{"tip":"daire","katman":"0-DUVAR","merkez":[100,100],"r":50},{"tip":"yay","katman":"1-KAPI-PENCERE","merkez":[0,0],"r":900,"a1":0,"a2":90},{"tip":"yazi","katman":"3-YAZI","p":[2000,2000],"h":200,"metin":"SALON"},{"tip":"olcu","katman":"2-OLCU","p1":[0,0],"p2":[5000,0],"ofset":-600}]}\nrenk AutoCAD renk numarasıdır (1 kırmızı, 2 sarı, 3 yeşil, 4 cyan, 5 mavi, 6 magenta, 7 beyaz). Duvar kalınlığı varsa iç ve dış hatları ayrı çiz, kapı açılışlarını yay ile göster, ana ölçüleri olcu ile ver.\n\nMETİN:\n';
-const XLS_PROMPT='Aşağıdaki metindeki bilgileri Excel tablosuna dönüştür. İlk satır başlık olsun, sayıları sayı olarak yaz (binlik ayırıcı yok, ondalık nokta). Mantıklı ise birden fazla sayfa kullan. Sadece JSON dön: {"sayfalar":[{"ad":"Sayfa adı","satirlar":[["Başlık1","Başlık2"],["değer",12.5]]}]}\n\nMETİN:\n';
+const XLS_PROMPT="Aşağıdaki metni düzgün biçimlendirilmiş bir Excel FORMUNA dönüştür. Sadece JSON dön: {\"dosya\":\"kisa-dosya-adi\",\"sayfalar\":[{\"ad\":\"Sayfa adı (31 karakter)\",\"baslik\":\"BÜYÜK HARF BAŞLIK\",\"altbaslik\":\"Doküman no · Rev · tarih\",\"bilgiler\":[[\"Makine\",\"\"],[\"Lokasyon\",\"\"]],\"tablolar\":[{\"baslik\":\"BÖLÜM ADI\",\"basliklar\":[\"No\",\"Kontrol / İşlem\",\"Periyot\",\"Sorumlu\",\"Durum\",\"Açıklama\"],\"genislik\":[5,45,12,14,9,28],\"satirlar\":[[1,\"...\",\"Günlük\",\"Operatör\",\"\",\"\"]],\"liste\":{\"Durum\":[\"✓\",\"✗\",\"N/A\"]},\"bos_satir\":0,\"toplam\":[]}],\"notlar\":[\"...\"],\"imza\":[\"Hazırlayan\",\"Kontrol Eden\",\"Onaylayan\"]}]}. Sayıları sayı olarak yaz (binlik ayırıcı yok). Kontrol listelerinde Durum/Uygun sütunu için liste ver; elle doldurulacak formlarda bos_satir kullan; tutarlar için toplam ver. Metindeki bilgiyi eksiksiz aktar, uydurma.\n\nMETİN:\n";
 async function giveFile(name,data,st){
   if(!downloads){st.textContent="indirme bu görünümde yok";return}
   try{await downloads.save({filename:name,data});st.textContent="indirildi: "+name}
@@ -420,17 +423,18 @@ async function giveFile(name,data,st){
 }
 function addSave(m,text,name){
   if(m.querySelector(".exp"))return;
-  const bar=el("div","exp"),st=el("span","st"),base=slug(name)+"-"+stamp(),title=titleOf(text,name);
+  const bar=el("div","exp"),st=el("span","st"),title=titleOf(text,name),hasH=Cikti.parse(text).some(b=>b.t==="h"),base=slug(hasH?title.slice(0,48):name)+"-"+stamp();
   const mk=(lbl,fn,tip)=>{const b=el("button","save",lbl);b.type="button";b.title=tip;b.onclick=async()=>{bar.querySelectorAll("button").forEach(x=>x.disabled=true);st.textContent="hazırlanıyor…";try{await fn()}catch(e){st.textContent=e.code==="not_granted"?"Claude izni yok":e.message||e.code||"hata"}finally{bar.querySelectorAll("button").forEach(x=>x.disabled=false)}};bar.append(b)};
   mk("WORD",()=>giveFile(base+".docx",Cikti.docx(text,title),st),"Word belgesi (.docx)");
   mk("PDF",async()=>{const sp=typeof drawOf==="function"?drawOf(text):null;let lead=[];
     if(sp){try{const pp=m.dataset.kagit;const sh=Teknik.sheet(Object.assign({},sp,{antet:Object.assign({cizen:prof.ad||"",firma:prof.firma||""},sp.antet||{})}),pp&&pp!=="Otomatik"?pp:null,m.dataset.stil||"sunum");lead=[{canvas:Teknik.render(sh,sh.PW>450?170:220),wmm:sh.PW,hmm:sh.PH}]}catch(e){}}
     await giveFile(base+".pdf",await Cikti.pdf(text,title,{lead}),st)},"PDF belgesi (teknik resim varsa ilk sayfada)");
   mk("EXCEL",async()=>{
-    let sheets=Cikti.tablesOf(text).map((t,i)=>({ad:"Tablo "+(i+1),satirlar:t.rows}));
-    if(!sheets.length){if(!sample)throw new Error("tablo yok");st.textContent="tablo çıkarılıyor…";const j=await sample.json(XLS_PROMPT+text.slice(0,60000),{modelTier:"quick",cache:false});sheets=(j?.sayfalar||[]).filter(x=>Array.isArray(x?.satirlar)&&x.satirlar.length)}
-    if(!sheets.length)throw new Error("Bu cevapta tabloya dönecek veri yok");
-    await giveFile(base+".xlsx",Cikti.xlsx(sheets),st)},"Excel tablosu (.xlsx)");
+    let book=excelOf(text);
+    if(!book){const tb=Cikti.tablesOf(text);if(tb.length)book={sayfalar:tb.map((t,i)=>({ad:tb.length>1?"Tablo "+(i+1):title.slice(0,31),baslik:i?"":title,altbaslik:i?"":new Date().toLocaleDateString("tr-TR"),tablolar:[{basliklar:t.rows[0],satirlar:t.rows.slice(1)}]}))}}
+    if(!book){if(!sample)throw new Error("tablo yok");st.textContent="Excel formu hazırlanıyor…";const j=await sample.json(XLS_PROMPT+text.slice(0,60000),{cache:false});if(Array.isArray(j?.sayfalar)&&j.sayfalar.length)book=j}
+    if(!book)throw new Error("Bu cevapta tabloya dönecek veri yok");
+    await giveFile(slug(book.dosya||base)+".xlsx",Cikti.xlsxForm(book),st)},"Biçimli Excel (form, tablo, bakım planı)");
   mk("DXF",async()=>{
     const raw=Cikti.codeBlocks(text).find(c=>c.ext==="dxf"&&/SECTION/.test(c.s));let d;
     if(raw)d={text:raw.s,count:1};else{if(!sample)throw new Error("Claude yok");st.textContent="çizim DXF'e çevriliyor…";inc("cizim-uzmani");
@@ -577,6 +581,7 @@ function modelCard(m,text){
   }
   requestAnimationFrame(start);
 }
+function excelOf(text){const m=[...String(text).matchAll(/```excel\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.sayfalar)&&o.sayfalar.length?o:null}catch(e){return null}}
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -843,7 +848,7 @@ $("mf").addEventListener("submit",async e=>{
   q+=pk.text;
   try{
     meetRun=true;inc(boss.id);let plan;
-    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Haberci|Enerji Müdürü\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
+    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Bakım|Haberci|Enerji Müdürü\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
     finally{dec(boss.id)}
     const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
     md(r.body,String(plan?.ozet||"Plan hazır."));

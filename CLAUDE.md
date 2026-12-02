@@ -14,6 +14,7 @@ Bu depo, AutoCAD çizim işleri için çalışan bir **sanal ofis** içerir. Aja
 | `arastirmaci` | Web/depo araştırması | Hayır |
 | `satinalma` | Müdüre bağlı; mekanik ve elektrik malzeme alımı, piyasa araştırması | Sadece `satinalma/` |
 | `siparisci` | Satınalmaya bağlı; sipariş Excel'i, sipariş maili ve .eml taslağı hazırlar | Sadece `siparisler/` |
+| `bakim` | Makine kullanım/bakım talimatı (Word), bakım planı, kontrol ve arıza formları (Excel) | Sadece `dokumanlar/` |
 | `haberci` | Makine, enerji, yangın, deprem mevzuat değişikliklerini takip eder | Hayır |
 | `enerji-muduru` | Fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava, geri ödeme hesapları | Sadece `enerji/` |
 
@@ -29,4 +30,8 @@ Birbirine bağlı olmayan adımlar paralel çalıştırılabilir. Küçük işle
 - `satinalma/` — satınalma karşılaştırma raporları ve teklif yazıları
 - `siparisler/` — sipariş Excel'leri ve mail taslakları (.eml)
 - `enerji/` — enerji etüt ve tasarruf raporları
+- `dokumanlar/` — talimatlar (.docx), bakım planları ve formlar (.xlsx)
+
+## Çıktı biçimi
+Kullanıcı tablo, form, liste, plan veya çizelge istediğinde her ajan biçimli **Excel (.xlsx)** üretir (başlık, bilgi alanları, renkli tablo başlığı, çerçeve, açılır listeler, imza kutuları, A4 baskı ayarı). Talimat, prosedür ve raporlar **Word (.docx)** olarak verilir (başlıklar, numaralı adımlar, tablolar, sayfa numarası).
 - `ofis/` — piksel ofis arayüzü
