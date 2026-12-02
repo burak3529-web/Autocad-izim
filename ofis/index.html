@@ -194,7 +194,7 @@ textarea:focus{outline:2px solid var(--amber)}
         <div class="log" id="nlog"><p class="empty">Haberler yükleniyor…</p></div>
       </div>
       <div id="odaView" style="display:none;flex-direction:column;flex:1;min-height:0">
-        <div class="head"><canvas id="av3" width="16" height="16"></canvas><div><b>SENİN ODAN</b><span>Notların sadece bu tarayıcıda saklanır.</span></div></div>
+        <div class="head"><canvas id="av3" width="16" height="16"></canvas><div><b>SENİN ODAN</b><span id="syncInfo">Notların bu tarayıcıda saklanır.</span></div></div>
         <div class="log"><fieldset class="prof"><legend>FİRMA BİLGİLERİ (siparişlerde kullanılır)</legend>
           <label>Firma adı<input id="pf-firma" autocomplete="organization"></label>
           <label>Ad Soyad<input id="pf-ad" autocomplete="name"></label>
@@ -253,7 +253,7 @@ function dec(id){work.set(id,Math.max(0,(work.get(id)||0)-1));updTags()}
 function updTags(){for(const a of A)for(const e of[document.getElementById("tag-"+a.id),document.getElementById("chip-"+a.id)])if(e){e.classList.toggle("wk",isW(a.id));e.classList.toggle("dn",!isW(a.id)&&doneMark.has(a.id))}}
 let cur=A[0],hist={},meetAtt=[],news=[],newsMeta=null,unread=0,newsFilter="hepsi";
 try{hist=JSON.parse(localStorage.getItem("pofis")||"{}")||{}}catch(e){hist={}}
-const save=()=>{try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}};
+const save=()=>{try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}if(typeof cloudSaveHist==="function")cloudSaveHist()};
 const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const clouds=[[20,10],[90,16],[170,8]];
@@ -603,6 +603,47 @@ function flowCard(m,text){
   b("SVG",()=>giveFile(base+".svg",api.svgText(),st),"Animasyonlu SVG (tarayıcıda oynar)");
   acts.append(st);
 }
+// ---------- hesap senkronu: sohbetler, notlar ve firma bilgileri kullanıcının özel alanında (data/users/<id>) ----------
+let cloud=null,cloudCol=null;const cloudLast={},cloudTimers={},cloudChain={};
+const turnKey=t=>(t.role||"")+"|"+String(t.content||"").slice(0,400);
+function fitTurns(arr){let a=(arr||[]).slice(-20).map(t=>Object.assign({},t,{content:String(t.content||"").slice(0,30000)}));while(a.length>2&&JSON.stringify(a).length>200000)a=a.slice(2);return a}
+function cloudWrite(id,data){if(!cloudCol)return;const body=JSON.stringify(data);if(cloudLast[id]===body)return;cloudLast[id]=body;
+  cloudChain[id]=(cloudChain[id]||Promise.resolve()).then(()=>cloudCol.doc(id).set(Object.assign({t:Date.now()},JSON.parse(body)))).then(()=>syncNote(true)).catch(e=>{delete cloudLast[id];syncNote(false,e)})}
+function cloudLater(id,fn){if(!cloudCol)return;clearTimeout(cloudTimers[id]);cloudTimers[id]=setTimeout(()=>cloudWrite(id,fn()),1200)}
+function cloudSaveHist(){if(!cloudCol)return;for(const a of A){const h=hist[a.id];if(!h||!h.length)continue;cloudWrite("sohbet-"+a.id,{turns:fitTurns(h)})}}
+function syncNote(ok,e){const el2=$("syncInfo");if(!el2)return;el2.textContent=ok?"Sohbetler, notlar ve firma bilgileri hesabınla eşitleniyor; her bilgisayarda aynı. Sadece sen görürsün.":"Eşitleme şu an yapılamıyor ("+(e?.code||"bağlantı")+"); değişiklikler bu tarayıcıda duruyor."}
+(async()=>{
+  let db=null,user=null;try{db=await claude.use("db");user=await claude.use("user")}catch(e){}
+  const uid=user?await user.id().catch(()=>null):null;if(!db||!uid)return;
+  cloud=db;const col=db.collection("data/users/"+uid);
+  let first=true;
+  col.onSnapshot(sn=>{
+    const docs={};for(const d of sn.docs)docs[d.id]=d.data()||{};
+    if(first){first=false;cloudCol=col;
+      // ilk eşitleme: sunucudaki kayıtlarla bu tarayıcıdakileri birleştir (hiçbiri kaybolmasın)
+      for(const a of A){const k="sohbet-"+a.id,rem=Array.isArray(docs[k]?.turns)?docs[k].turns:null,loc=hist[a.id]||[];
+        if(rem){const seenK=new Set(rem.map(turnKey)),extra=loc.filter(t=>!seenK.has(turnKey(t)));hist[a.id]=extra.length?[...extra,...rem]:rem;cloudLast[k]=JSON.stringify({turns:fitTurns(rem)})}
+      }
+      try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}
+      cloudSaveHist();
+      const remN=docs.notlar?.metin,locN=$("notes").value;
+      if(remN!=null){const merged=locN&&locN.trim()&&locN.trim()!==String(remN).trim()&&!String(remN).includes(locN.trim())?String(remN)+(remN?"\n\n— bu bilgisayardan —\n":"")+locN:String(remN);$("notes").value=merged;try{localStorage.setItem("pofis-not",merged)}catch(e){}cloudLast.notlar=JSON.stringify({metin:String(remN)});if(merged!==String(remN))cloudWrite("notlar",{metin:merged})}
+      else if(locN.trim())cloudWrite("notlar",{metin:locN});
+      const remF=docs.firma;if(remF){for(const k2 of PF){if(remF[k2]!=null&&String(remF[k2]).trim())prof[k2]=String(remF[k2])}}
+      for(const k2 of PF)$("pf-"+k2).value=prof[k2]||"";try{localStorage.setItem("pofis-firma",JSON.stringify(prof))}catch(e){}
+      if(Object.values(prof).some(v=>String(v||"").trim()))cloudWrite("firma",Object.assign({},prof));
+      syncNote(true);if(!pending[cur.id])renderChat();return}
+    // sonraki değişiklikler: başka bilgisayardan gelen güncellemeler
+    let changedCur=false;
+    for(const [k,d] of Object.entries(docs)){
+      if(k.startsWith("sohbet-")){const id=k.slice(7);if(pending[id]||!A.some(a=>a.id===id)||!Array.isArray(d.turns))continue;const body=JSON.stringify({turns:fitTurns(d.turns)});if(cloudLast[k]===body)continue;cloudLast[k]=body;hist[id]=d.turns;if(id===cur.id)changedCur=true}
+      else if(k==="notlar"&&document.activeElement!==$("notes")&&d.metin!=null&&d.metin!==$("notes").value){$("notes").value=d.metin;cloudLast.notlar=JSON.stringify({metin:d.metin})}
+      else if(k==="firma"&&!PF.some(k2=>document.activeElement===$("pf-"+k2))){for(const k2 of PF){prof[k2]=String(d[k2]||"");$("pf-"+k2).value=prof[k2]}}
+    }
+    try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}
+    if(changedCur&&!pending[cur.id])renderChat();
+  },e=>syncNote(false,e));
+})();
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -650,9 +691,9 @@ $("tChat").onclick=()=>tab("chat");$("tMeet").onclick=()=>tab("meet");$("tOda").
 $("askNews").onclick=()=>pick(A.find(a=>a.id==="haberci"),true);
 $("callBoss").onclick=()=>pick(A[0]);$("goMeet").onclick=()=>tab("meet");
 try{$("notes").value=localStorage.getItem("pofis-not")||""}catch(e){}
-$("notes").addEventListener("input",()=>{try{localStorage.setItem("pofis-not",$("notes").value)}catch(e){}});
+$("notes").addEventListener("input",()=>{try{localStorage.setItem("pofis-not",$("notes").value)}catch(e){}cloudLater("notlar",()=>({metin:$("notes").value}))});
 const PF=["firma","ad","tel","mail","adres","ted"];let prof={};try{prof=JSON.parse(localStorage.getItem("pofis-firma")||"{}")||{}}catch(e){}
-for(const k of PF){const i=$("pf-"+k);i.value=prof[k]||"";i.addEventListener("input",()=>{prof[k]=i.value.trim();try{localStorage.setItem("pofis-firma",JSON.stringify(prof))}catch(e){}})}
+for(const k of PF){const i=$("pf-"+k);i.value=prof[k]||"";i.addEventListener("input",()=>{prof[k]=i.value.trim();cloudLater("firma",()=>Object.assign({},prof));try{localStorage.setItem("pofis-firma",JSON.stringify(prof))}catch(e){}})}
 function profCtx(){const t=[["Firma",prof.firma],["Ad Soyad",prof.ad],["Telefon",prof.tel],["E-posta",prof.mail],["Teslim/fatura adresi",prof.adres],["Varsayılan tedarikçi e-postası",prof.ted]].filter(x=>x[1]);return t.length?"\n\nKULLANICININ FİRMA BİLGİLERİ:\n"+t.map(x=>"- "+x[0]+": "+x[1]).join("\n"):"\n\nKULLANICININ FİRMA BİLGİLERİ: girilmemiş (Odam sekmesinden girilebilir)."}
 
 const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Çok hızlı gidiyoruz, biraz bekleyip tekrar dene.",session_expired:"Yeniden giriş yapman gerekiyor.",refused:"Bu istek yanıtlanamadı; farklı sor.",upstream_error:"Bağlantı koptu, tekrar dene."};
