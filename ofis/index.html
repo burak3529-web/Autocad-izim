@@ -772,7 +772,7 @@ const QUICK={
  "test-uzmani":["Şu script için test senaryoları yaz: …"],
  "dokuman-yazari":["Şu konuda resmî rapor (Word) yaz: …","Toplantı tutanağı hazırla: …","Prosedür dokümanı yaz: …"],
  "arastirmaci":["Şu iki seçeneği karşılaştır (tablo + öneri): …","Şu konuda teknik bilgi özeti çıkar: …"],
- "satinalma":["Şu malzeme için 3 seçenekli karşılaştırma tablosu (Excel) yap: …","Tedarikçiye teklif isteme yazısı hazırla: …","Bu projenin malzeme listesini (metraj) çıkar: …"],
+ "satinalma":["İnternetten güncel fiyat araştır (akakce, cimri, bayi siteleri): …","Şu malzeme için 3 seçenekli karşılaştırma tablosu (Excel) yap: …","Tedarikçiye teklif isteme yazısı hazırla: …","Bu projenin malzeme listesini (metraj) çıkar: …"],
  "siparisci":["Şu malzemeleri sipariş et (Excel + mail): …","Ekteki listeyi sipariş formuna çevir"],
  "bakim":["Şu makine için kullanım ve bakım talimatı (Word) hazırla: …","Periyodik bakım planı + günlük kontrol formu (Excel): …","Arıza kayıt formu ve yedek parça listesi (Excel): …","LOTO (kilitle-etiketle) prosedürü yaz: …"],
  "haberci":["Arşivdeki değişikliklerden bizi en çok etkileyen 3 tanesi hangisi?","Yaklaşan yürürlük tarihlerini listele","Yeni Bina Yangın Yönetmeliği satınalmayı nasıl etkiler?"],
@@ -912,6 +912,26 @@ function recoverCard(m,text,lang){
       box.remove();const t2="```"+lang+"\n"+JSON.stringify(j)+"\n```";if(lang==="akis")flowCard(m,t2);else modelCard(m,t2)}
     catch(e){st.textContent=(ERR[e.code]||e.message||"hata")+(e.code?" ("+e.code+")":"");b.disabled=false}finally{dec("cizim-uzmani")}};
   acts.append(b,st);box.append(acts);m.append(box)}
+// ---------- internet erişimi: Parallel Search bağlantısı (web_search, web_fetch) → Satınalma ve Araştırmacı ----------
+const WEB_SRV="Parallel Search",WEB_TOOLS=["web_search","web_fetch"],WEB_AGENTS=["satinalma","arastirmaci"];
+let webState={st:"yok"},webDefs=null;
+async function webCheck(){try{const m=await claude.use("mcp");if(!m){webState={st:"yok"};return webState}
+    const lt=await m.listTools(WEB_SRV).catch(()=>null),sv=lt?.servers?.find(x=>x.server===WEB_SRV);
+    webState=sv&&sv.tools?.length?{st:sv.authStatus==="needs_reauth"?"yeniden":"hazir",m}:{st:"bagli_degil",m}}catch(e){webState={st:"yok"}}
+  if(WEB_AGENTS.includes(cur?.id))webBadge();return webState}
+function webBadge(){const t={hazir:" · İNTERNET AÇIK (web'de arar, sayfa okur)",bagli_degil:" · internet kapalı: Parallel Search bağlantısı kurulmamış",yeniden:" · internet: Parallel Search bağlantısını yeniden bağla",yok:""}[webState.st]||"";if(WEB_AGENTS.includes(cur.id))$("hRole").textContent=cur.role+t}
+async function webToolsFor(a,P){
+  if(!WEB_AGENTS.includes(a.id)||webState.st!=="hazir")return null;
+  const lim=await sample.limits().catch(()=>null);if(!lim?.tools)return null;
+  const m=webState.m;
+  if(!webDefs){try{await (await claude.use("permissions"))?.request?.(["mcp:"+WEB_SRV])}catch(e){}
+    const ds=[];for(const t of WEB_TOOLS){try{const d=await m.describeTool(WEB_SRV,t);if(d?.inputSchema&&d.inputSchema.type==="object")ds.push(d)}catch(e){}}
+    if(!ds.length)return null;webDefs=ds}
+  const note=(x)=>{if(cur===a){$("note").hidden=false;$("note").textContent=a.n+": "+x}};
+  return webDefs.map(d=>({name:d.name,description:String(d.description||d.name).slice(0,900)+(d.name==="web_search"?" Ürün/fiyat araştırmasında kullan.":" Bulunan sayfadaki fiyatı/özelliği doğrulamak için kullan."),inputSchema:d.inputSchema,
+    execute:async(input,ctx)=>{const q=String(input?.objective||input?.query||input?.search_queries||input?.url||input?.urls||"").slice(0,90);note((d.name==="web_search"?"web'de arıyor: ":"sayfa okuyor: ")+q);
+      const res=await m.callTool(WEB_SRV,d.name,input,{signal:ctx?.signal});const out=res?.payload??res?.content;const t=typeof out==="string"?out:JSON.stringify(out);return t.length>24000?t.slice(0,24000)+" …(kısaltıldı)":t}}))}
+const WEB_RULES="\n\nİNTERNET ERİŞİMİN VAR (web_search ve web_fetch araçları). Fiyat/ürün sorularında: 1) web_search ile ara; Türkiye fiyatları için önce akakce.com ve cimri.com gibi karşılaştırma siteleri, sonra üretici/yetkili bayi siteleri ve hepsiburada, trendyol, n11; endüstriyel ürünlerde distribütör siteleri. 2) Önemli fiyatları web_fetch ile sayfayı açıp doğrula. 3) Her fiyatı satıcı, kaynak URL, bugünün tarihi, KDV dahil/hariç ve stok/teslim bilgisiyle ver; para birimini koru, TL karşılığını kur varsayımıyla ayrıca yaz. 4) Ürün tam eşleşmiyorsa (model, ölçü, basınç sınıfı farklı) bunu belirt. 5) Bulamadığın fiyatı uydurma, 'web'de bulunamadı' yaz ve tahmini aralık ver. 6) En fazla 8 arama/okuma yap; sonra sonucu tablo + excel bloğu olarak ver.";
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -946,7 +966,7 @@ function orderCard(m,text){
   box.append(el("p","hint","Doğrudan gönderim: ofis Claude masaüstü uygulamasına kuruluysa OUTLOOK İLE GÖNDER, Excel'i ekleyip maili Outlook'undan hemen gönderir. Diğer yol: MAİL + EXCEL ile inen zip'i aç, .eml dosyasına çift tıkla. Outlook / Apple Mail / Thunderbird'de Excel ekli bir taslak açılır; kontrol edip Gönder'e bas. Gmail'de aç'ta Excel'i ayrıca eklemen gerekir."));
 }
 function renderChat(){
-  $("hName").textContent=cur.n.toUpperCase();$("hRole").textContent=cur.role;avatar($("av"),cur);
+  $("hName").textContent=cur.n.toUpperCase();$("hRole").textContent=cur.role;if(WEB_AGENTS.includes(cur.id))webBadge();avatar($("av"),cur);
   document.querySelectorAll(".tag,.chips button").forEach(t=>t.classList.toggle("on",t.id==="tag-"+cur.id||t.id==="chip-"+cur.id));
   const log=$("log");log.textContent="";const h=hist[cur.id]||[];
   if(!h.length)log.append(el("p","empty",cur.n+" masasında seni bekliyor. Ne yapmasını istersin?"));
@@ -957,7 +977,7 @@ function renderChat(){
   renderQuick();const ms=[...$("log").querySelectorAll(".msg.a")];if(ms.length&&!pending[cur.id]){addRegen(ms[ms.length-1],cur.id);addResume(ms[ms.length-1],cur)}updStop();
 }
 function updStop(){$("stop").hidden=!(pending[cur.id]&&isW(cur.id))}
-function pick(a,chat){if(a.id==="haberci"&&!chat){tab("news");return}cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
+function pick(a,chat){if(WEB_AGENTS.includes(a.id))setTimeout(webCheck,0);if(a.id==="haberci"&&!chat){tab("news");return}cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
 function tab(w){for(const[k,v,b]of[["chat","chatView","tChat"],["meet","meetView","tMeet"],["news","newsView","tNews"],["takip","takipView","tTakip"],["oda","odaView","tOda"]]){$(v).style.display=k===w?"flex":"none";$(b).classList.toggle("on",k===w)}if(w==="news")markSeen()}
 $("tChat").onclick=()=>tab("chat");$("tTakip").onclick=()=>{tab("takip");renderTakip()};
 $("stop").onclick=()=>{pending[cur.id]?.ctl?.abort()};
@@ -977,7 +997,7 @@ let sample=null;
 (async()=>{try{sample=await claude.use("sample");downloads=await claude.use("downloads")}catch(e){}
   if(!sample){for(const n of["note","mnote"]){$(n).hidden=false;$(n).textContent="Ajanların konuşabilmesi için bu sayfayı claude.ai içinde aç."}}
   renderChat()})();
-renderChat();renderHafiza();takipBadge();
+renderChat();renderHafiza();takipBadge();setTimeout(webCheck,1500);
 
 // ---------- attachments ----------
 const TXT_MAX=40000;
@@ -1156,7 +1176,8 @@ const lastTrunc={};
 async function ask(a,turns,onText,images,signal){
   inc(a.id);lastTrunc[a.id]=false;
   const opt={cache:false,onText};if(images?.length)opt.images=images;if(signal)opt.signal=childSig(signal);
-  try{const res=await sample([{role:"user",content:a.p+memCtx()+(/^(ofis-muduru|siparisci|bakim|satinalma)$/.test(a.id)?takipCtx():"")+(a.id==="haberci"?newsCtx():"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt);lastTrunc[a.id]=!!res.truncated;return res.text+(res.truncated?"\n\n*(Cevap uzunluk sınırına takıldı; eksik kalan çizim/animasyon/model verisini kartın altındaki düğmeyle yeniden oluşturabilirsin.)*":"")}
+  const wt=await webToolsFor(a).catch(()=>null);if(wt&&wt.length)opt.tools=wt;
+  try{const res=await sample([{role:"user",content:a.p+memCtx()+(/^(ofis-muduru|siparisci|bakim|satinalma)$/.test(a.id)?takipCtx():"")+(a.id==="haberci"?newsCtx():"")+(opt.tools?WEB_RULES+" Bugün: "+new Date().toLocaleDateString("tr-TR"):"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt);lastTrunc[a.id]=!!res.truncated;return res.text+(res.truncated?"\n\n*(Cevap uzunluk sınırına takıldı; eksik kalan çizim/animasyon/model verisini kartın altındaki düğmeyle yeniden oluşturabilirsin.)*":"")}
   finally{dec(a.id)}
 }
 function attLine(m,names){if(names)m.append(el("span","att","EK: "+names))}
