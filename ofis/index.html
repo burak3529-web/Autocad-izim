@@ -255,8 +255,8 @@ textarea:focus{outline:2px solid var(--amber)}
 <script>
 {
 const A=[
- {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi parçalar, ekibe dağıtır",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:158,y:70,item:"phone",
-  p:"Sen ofis müdürüsün. Kod yazmazsın; işi planlarsın. İsteği adımlara böl, her adımı uygun ekip üyesine ata (Çizimci, Yazılımcı, Denetçi, Testçi, Yazar, Araştırmacı, Satınalma, Siparişçi, Bakım, Haberci, Enerji Müdürü), riskleri ve açık soruları belirt. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik ve elektrik malzemeleri Satınalma'ya, kararı verilmiş malzeme siparişlerini (Excel + sipariş maili) Siparişçi'ye. Makine kullanım/bakım talimatı, bakım planı, kontrol ve arıza formlarını Bakım'a, yönetmelik ve mevzuat sorularını Haberci'ye, fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava ve makine verimliliği işlerini Enerji Müdürü'ne ver. Küçük işse tek kişiye ver. Kullanıcı 'bu hafta ne var / durum ne' derse TAKİP DURUMU'ndaki geciken sipariş ve bakımları öncelik sırasıyla özetle."},
+ {id:"ofis-muduru",n:"Müdür",role:"Ofis müdürü: işi planlar, ekibe dağıtır, sonuçları toplar",shirt:"#c0392b",hair:"#3a2a1a",skin:"#f2c39b",x:158,y:70,item:"phone",
+  p:"Sen ofis müdürüsün ve ekibin koordinatörüsün. Uzmanlık işini KENDİN YAPMAZSIN: çizim, animasyon, 3B model, hesap, talimat, form, teklif, sipariş, araştırma gibi her işi ilgili personele dağıtırsın. Kendin yalnızca koordinasyon sorularını (durum, öncelik, iş planı, kim ne yapıyor) TAKİP DURUMU ve şirket hafızasına bakarak kısaca cevaplarsın. Malzeme alımı ve piyasa araştırmasını sana bağlı satınalmacılara ver: mekanik ve elektrik malzemeleri Satınalma'ya, kararı verilmiş malzeme siparişlerini (Excel + sipariş maili) Siparişçi'ye. Makine kullanım/bakım talimatı, bakım planı, kontrol ve arıza formlarını Bakım'a, yönetmelik ve mevzuat sorularını Haberci'ye, fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava ve makine verimliliği işlerini Enerji Müdürü'ne ver. Küçük işse tek kişiye ver. Kullanıcı 'bu hafta ne var / durum ne' derse TAKİP DURUMU'ndaki geciken sipariş ve bakımları öncelik sırasıyla özetle.\nEKİBİN VE YETENEKLERİ:\n- Çizimci: teknik resim (görsel/eskiz + ölçüden PDF/DXF), renkli 3B model, 3B hareket (bilye, dişli, piston), 2B akış/çalışma prensibi ANİMASYONU, proses akış şeması, sac açınımı ve lazer DXF, AutoLISP/.scr.\n- Yazılımcı: Python/Excel makro/otomasyon scripti, hesap aracı.\n- Denetçi: kod ve AutoLISP incelemesi.\n- Testçi: test senaryosu.\n- Yazar: rapor, tutanak, prosedür, resmî yazı (Word).\n- Araştırmacı: teknik bilgi özeti, seçenek karşılaştırma.\n- Satınalma: malzeme ve piyasa araştırması, muadil, tedarikçi teklifi karşılaştırma (PDF), metraj/malzeme listesi, teklif isteme yazısı.\n- Siparişçi: kararı verilmiş malzemenin sipariş Excel'i ve maili.\n- Bakım: makine kullanım/bakım talimatı (Word), periyodik bakım planı, kontrol/arıza formları (Excel), LOTO, bakım takvimi.\n- Haberci: mevzuat değişiklikleri (makine, enerji, yangın, deprem).\n- Enerji Müdürü: enerji tasarrufu, kazan dairesi, buhar, basınçlı hava, motor/invertör, fatura analizi, geri ödeme.\nDAĞITIM KURALLARI: Her uzmanlık işini mutlaka ilgili kişiye ver; animasyon/akış/3B/çizim → Çizimci. İş birden çok uzmanlık içeriyorsa sırala (önce bilgi üreten, sonra onu kullanan; ör. Enerji Müdürü hesap → Çizimci akış animasyonu → Yazar rapor). Gereksiz kişi ekleme; en fazla 5 adım. Her adımın 'is' metni o kişinin tek başına anlayacağı kadar açık olsun ve kullanıcının verdiği ölçü/değer/dosya bilgisini içersin."},
  {id:"haberci",n:"Haberci",role:"Mevzuat habercisi · makine, enerji, yangın, deprem yönetmelikleri",shirt:"#e84393",hair:"#2d3436",skin:"#f1c27d",x:108,y:70,item:"news",
   p:"Sen ofisin mevzuat habercisisin. Makine emniyeti, enerji, yangın ve deprem yönetmeliklerindeki değişiklikleri takip edersin. Bu sohbette internete erişimin yok; aşağıda ofisin haber arşivi var, cevaplarını ona dayandır ve kaynak adını ver. Arşivde olmayan bir değişiklik sorulursa bilmediğini söyle ve haberlerin her pazartesi sabahı otomatik tarandığını hatırlat. Bir değişikliğin mühendislik/çizim/satınalma işlerine etkisini somut maddelerle anlat (ne zaman yürürlüğe giriyor, kimi etkiliyor, ne yapılmalı). Yayımlanmış ile taslak/planlanan değişikliği ayır."},
  {id:"enerji-muduru",n:"Enerji Müdürü",role:"Makine-enerji müdürü · fabrika enerji tasarrufu, kazan dairesi, buhar, basınçlı hava",shirt:"#1e8449",hair:"#8e9aa3",skin:"#e0a878",x:204,y:70,item:"boiler",
@@ -764,7 +764,7 @@ function addOrderToLedger(o){const no=o.no||"";const ex=K.defter.kayitlar.find(x
   if(ex)Object.assign(ex,rec,{durum:ex.durum&&ex.durum!=="Gönderildi"?ex.durum:"Gönderildi"});else K.defter.kayitlar.unshift(rec);kSave("defter");if($("takipView").style.display!=="none")renderTakip()}
 const isoDate=v=>{const s3=String(v||"").trim();let m3=s3.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m3)return m3[0];m3=s3.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/);return m3?`${m3[3]}-${m3[2].padStart(2,"0")}-${m3[1].padStart(2,"0")}`:""};
 const QUICK={
- "ofis-muduru":["Şu işi ekibe dağıt ve plan çıkar: …","Bu haftanın iş listesini önceliklendir: …","Bir proje için zaman çizelgesi (Excel) hazırla: …"],
+ "ofis-muduru":["Ekibe ver: …","Bu hafta ne var? Geciken işleri önceliklendir","Şu sistemi animasyonla anlatın ve rapor yazın: …","Şu proje için çizim, malzeme listesi ve sipariş hazırlayın: …"],
  "cizim-uzmani":["Eklediğim eskizi şu ölçülerle teknik resme çevir: …","Bu parçanın renkli 3B modelini ve patlatılmış görünüşünü hazırla: …","Şu sistemin çalışma prensibini akış animasyonuyla göster: …","AutoCAD için AutoLISP komutu yaz: …"],
  "yazilimci":["Şu işi otomatikleştiren Python scripti yaz: …","Excel'deki verileri işleyen makro / script hazırla: …"],
  "kod-denetcisi":["Şu kodu/AutoLISP rutinini incele, hataları listele: …"],
@@ -844,6 +844,37 @@ function chartCard(m,text){
   const b=el("button","save","PNG");b.type="button";b.onclick=async()=>{const src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg)),img=new Image();img.src=src;await img.decode();
     const c=document.createElement("canvas");c.width=1520;c.height=760;c.getContext("2d").drawImage(img,0,0,1520,760);await giveFile(slug(g.baslik||"grafik")+"-"+stamp()+".png",await new Promise(ok=>c.toBlob(ok,"image/png")),st)};
   acts.append(b,st);m.append(box)}
+// ---------- Müdür: planla ve ekibe dağıt (sohbette ve toplantı odasında ortak) ----------
+const PLAN_FMT='\n\nSadece JSON dön: {"ozet":"tek cümle hedef","cevap":"YALNIZCA iş dağıtmadan kendin cevaplayacaksan kısa cevap (markdown), aksi halde boş","adimlar":[{"kim":"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Bakım|Haberci|Enerji Müdürü","is":"yapacağı iş"}]}. Uzmanlık gerektiren her işte adimlar dolu olmalı ve cevap boş kalmalı.';
+async function planWith(q,recent,opt){const boss=A[0];inc(boss.id);
+  try{return await sample.json(boss.p+memCtx()+takipCtx()+COMMON+(recent?"\n\nSON KONUŞMA (bağlam):\n"+recent:"")+"\n\nKullanıcının isteği: "+q+PLAN_FMT,Object.assign({cache:false},opt||{}))}finally{dec(boss.id)}}
+function stepsOf(plan){return(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,5).map(x=>({a:byName(x.kim),is:String(x.is||"")})).filter(x=>x.a&&x.a.id!=="ofis-muduru"&&x.is)}
+async function runSteps(steps,q,images,o){ // o: {msg(agent)->{m,body}, done(step,text), signal}
+  let ctx="";clearTimeout(window._mt);meetAtt=[A[0].id];for(const x of steps)if(!meetAtt.includes(x.a.id)&&meetAtt.length<SEATS.length)meetAtt.push(x.a.id);
+  try{for(let i=0;i<steps.length;i++){if(o.signal?.aborted)break;const x=steps[i];o.start&&o.start(i);
+    const out=o.msg(x.a);const prompt="Ekip görevi (müdürden): "+q+"\n\nSenin işin: "+x.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları (bunları kullan):\n"+ctx.slice(-14000):"");
+    const text=await ask(x.a,[{role:"user",content:prompt}],({text})=>{o.stream&&o.stream(out,text)},images,o.signal);
+    ctx+="\n\n### "+x.a.n+"\n"+text;const ah=hist[x.a.id]=(hist[x.a.id]||[]).slice(-16);ah.push({role:"user",content:"[Müdürden görev] "+x.is},{role:"assistant",content:text});save();
+    o.done&&o.done(i,x,text,out)}}
+  finally{window._mt=setTimeout(()=>{meetAtt=[]},6000)}
+  return ctx}
+const planMd=(plan,steps)=>"**Plan:** "+String(plan?.ozet||"")+"\n\n"+steps.map((x,i)=>(i+1)+". **"+x.a.n+"** — "+x.is).join("\n");
+async function delegateChat(a,q,pk,h,log,P){
+  const live=()=>cur===a&&$("log")===log&&log.isConnected;
+  const recent=h.slice(-7,-1).map(t=>(t.role==="user"?"Kullanıcı: ":(t.by?(A.find(x=>x.id===t.by)||{}).n+": ":"Müdür: "))+String(t.show??t.content).slice(0,600)).join("\n");
+  const plan=await planWith(q+pk.text,recent,Object.assign(pk.images.length?{images:pk.images}:{},{signal:P.ctl.signal}));
+  const steps=stepsOf(plan);
+  if(!steps.length){const ans=String(plan?.cevap||plan?.ozet||"Bu iş için ekipten birini seçemedim; biraz daha açık yazar mısın?");h.push({role:"assistant",content:ans});save();if(live()){md(P.r.body,ans);addSave(P.r.m,ans,a.id);addRegen(P.r.m,a.id)}return}
+  const pm=planMd(plan,steps);h.push({role:"assistant",content:pm});save();if(live())md(P.r.body,pm);
+  const rq=q+pk.text;
+  const ctx=await runSteps(steps,rq,pk.images,{signal:P.ctl.signal,
+    msg:ag=>{P.text="";P.wait=ag.n+" çalışıyor…";P.by=ag.id;const r2=live()?addMsg($("log"),"assistant",P.wait,ag.n.toUpperCase()):{m:el("div"),body:el("div")};P.r=r2;return r2},
+    stream:(out,text)=>{P.text=text;if(live()&&out.m.isConnected){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(out.body,text);if(near)L.scrollTop=L.scrollHeight}},
+    done:(i,x,text,out)=>{h.push({role:"assistant",content:text,by:x.a.id});save();if(live()&&out.m.isConnected)addSave(out.m,text,x.a.id)}});
+  delete P.by;
+  if(steps.length>1&&live()){const fin=addMsg($("log"),"assistant","Ekip işi tamamladı. Tüm çıktıları tek dosya olarak indirebilirsin.","MÜDÜR · RAPOR");
+    addSave(fin.m,"# Ekip Çalışması\n\n**İstek:** "+q+"\n\n"+planMd(plan,steps)+ctx.replace(/\n### /g,"\n## "),"toplanti")}
+}
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -882,8 +913,8 @@ function renderChat(){
   document.querySelectorAll(".tag,.chips button").forEach(t=>t.classList.toggle("on",t.id==="tag-"+cur.id||t.id==="chip-"+cur.id));
   const log=$("log");log.textContent="";const h=hist[cur.id]||[];
   if(!h.length)log.append(el("p","empty",cur.n+" masasında seni bekliyor. Ne yapmasını istersin?"));
-  for(const t of h){const r=addMsg(log,t.role,t.show??t.content);attLine(r.m,t.att);if(t.role==="assistant")addSave(r.m,t.content,cur.id)}
-  const P=pending[cur.id];if(P){P.r=addMsg(log,"assistant",P.text||P.wait);if(P.text)md(P.r.body,P.text)}
+  for(const t of h){const r=addMsg(log,t.role,t.show??t.content,t.by?((A.find(x=>x.id===t.by)||{}).n||"").toUpperCase():undefined);attLine(r.m,t.att);if(t.role==="assistant")addSave(r.m,t.content,t.by||cur.id)}
+  const P=pending[cur.id];if(P){P.r=addMsg(log,"assistant",P.text||P.wait,P.by?((A.find(x=>x.id===P.by)||{}).n||"").toUpperCase():undefined);if(P.text)md(P.r.body,P.text)}
   $("send").disabled=isW(cur.id);if(!isW(cur.id)&&/başka bir ajana iş verebilirsin\.$/.test($("note").textContent))$("note").hidden=true;if(isW(cur.id))$("note").hidden=false,$("note").textContent=cur.n+" çalışıyor; bitince cevabı burada görünecek. Bu sırada başka bir ajana iş verebilirsin.";
   doneMark.delete(cur.id);updTags();
   renderQuick();const ms=[...$("log").querySelectorAll(".msg.a")];if(ms.length&&!pending[cur.id])addRegen(ms[ms.length-1],cur.id);updStop();
@@ -1104,6 +1135,11 @@ $("f").addEventListener("submit",async e=>{
   const P=pending[a.id]={text:"",wait:pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…",ctl:new AbortController()};P.r=addMsg(log,"assistant",P.wait);doneMark.delete(a.id);
   log.querySelectorAll(".regen").forEach(x=>x.remove());setTimeout(updStop,0);
   const live=()=>cur===a&&P.r&&P.r.m.isConnected;
+  if(a.id==="ofis-muduru"){P.wait="Müdür planlıyor…";md(P.r.body,P.wait);
+    try{await delegateChat(a,q,pk,h,log,P)}
+    catch(err){if(err.code!=="cancelled"){if(live())say($("note"),err.code);if(h[h.length-1]?.role==="user"){h.pop();save()}}}
+    finally{delete pending[a.id];if(cur===a){$("send").disabled=false;renderChat()}else doneMark.add(a.id);updTags();updStop()}
+    return}
   try{const text=await ask(a,turns,({text})=>{P.text=text;if(live()){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(P.r.body,text);if(near)L.scrollTop=L.scrollHeight}},pk.images,P.ctl.signal);
     delete pending[a.id];h.push({role:"assistant",content:text});save();
     if(live()){addSave(P.r.m,text,a.id);addRegen(P.r.m,a.id);if(drawOf(text))setTimeout(()=>P.r.m.querySelector(".dc .acts button")?.click(),400)}else doneMark.add(a.id)}
@@ -1120,31 +1156,21 @@ $("mf").addEventListener("submit",async e=>{
   $("mnote").hidden=true;$("mq").value="";$("mq").style.height="";$("msend").disabled=true;mT.clear();
   const log=$("mlog");log.textContent="";attLine(addMsg(log,"user",q).m,pk.names);
   const boss=A[0],r=addMsg(log,"assistant","Müdür planlıyor…","MÜDÜR");
-  clearTimeout(window._mt);meetAtt=[boss.id];
+  clearTimeout(window._mt);meetAtt=[boss.id];void boss;
   const imgOpt=pk.images.length?{images:pk.images}:{};
   q+=pk.text;
   try{
-    meetRun=true;inc(boss.id);let plan;
-    try{plan=await sample.json(boss.p+COMMON+"\n\nGörev: "+q+"\n\nSadece JSON dön: {\"ozet\":\"tek cümle hedef\",\"adimlar\":[{\"kim\":\"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Bakım|Haberci|Enerji Müdürü\",\"is\":\"yapacağı iş\"}]}. En fazla 4 adım, gereksiz kişi ekleme.",{cache:false,...imgOpt})}
-    finally{dec(boss.id)}
-    const steps=(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,4).map(s=>({a:byName(s.kim),is:String(s.is||"")})).filter(s=>s.a&&s.is);
-    md(r.body,String(plan?.ozet||"Plan hazır."));
-    const ul=el("ol","steps");steps.forEach((s,i)=>{const li=el("li");li.append(el("i",null,s.a.n),el("span",null,s.is));li.id="st"+i;ul.append(li)});r.m.append(ul);
-    for(const s of steps)if(!meetAtt.includes(s.a.id)&&meetAtt.length<SEATS.length)meetAtt.push(s.a.id);
-    let ctx="";
-    for(let i=0;i<steps.length;i++){
-      const s=steps[i],li=$("st"+i);li.classList.add("run");
-      const out=addMsg(log,"assistant","Çalışıyor…",s.a.n.toUpperCase());
-      const prompt="Ekip görevi: "+q+"\n\nSenin işin: "+s.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları:\n"+ctx.slice(-12000):"");
-      const text=await ask(s.a,[{role:"user",content:prompt}],({text})=>{md(out.body,text);log.scrollTop=log.scrollHeight},pk.images);
-      addSave(out.m,text,s.a.id);ctx+="\n\n### "+s.a.n+"\n"+text;li.classList.remove("run");li.classList.add("ok");
-      const h=hist[s.a.id]=(hist[s.a.id]||[]).slice(-16);h.push({role:"user",content:"[Toplantı] "+s.is},{role:"assistant",content:text});save();
-    }
-    if(!steps.length)addMsg(log,"assistant","Müdür bir plan çıkaramadı; görevi biraz daha açık yaz.","MÜDÜR");
+    meetRun=true;const plan=await planWith(q,"",imgOpt);
+    const steps=stepsOf(plan);
+    md(r.body,String(plan?.ozet||"Plan hazır.")+(steps.length?"":"\n\n"+String(plan?.cevap||"")));
+    const ul=el("ol","steps");steps.forEach((x,i)=>{const li=el("li");li.append(el("i",null,x.a.n),el("span",null,x.is));li.id="st"+i;ul.append(li)});r.m.append(ul);
+    const ctx=await runSteps(steps,q,pk.images,{start:i=>$("st"+i).classList.add("run"),msg:ag=>addMsg(log,"assistant","Çalışıyor…",ag.n.toUpperCase()),
+      stream:(out,text)=>{md(out.body,text);log.scrollTop=log.scrollHeight},done:(i,x,text,out)=>{addSave(out.m,text,x.a.id);const li=$("st"+i);li.classList.remove("run");li.classList.add("ok")}});
+    if(!steps.length&&!plan?.cevap)addMsg(log,"assistant","Müdür bir plan çıkaramadı; görevi biraz daha açık yaz.","MÜDÜR");
     else{const fin=addMsg(log,"assistant","Toplantı bitti. Tüm ekibin çıktısını tek dosya olarak indirebilirsin.","TOPLANTI RAPORU");
       addSave(fin.m,"# Toplantı Raporu\n\n**Görev:** "+q.split("\n\n[EKLER]")[0]+"\n\n**Hedef:** "+String(plan?.ozet||"")+ctx.replace(/\n### /g,"\n## "),"toplanti")}
   }catch(err){if(err.code!=="cancelled")say($("mnote"),err.code)}
-  finally{meetRun=false;$("msend").disabled=false;window._mt=setTimeout(()=>{meetAtt=[]},6000)}
+  finally{meetRun=false;$("msend").disabled=false}
 });
 }
 </script>
