@@ -77,6 +77,13 @@ h1{font:16px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--amber)}
 .m3p{display:inline-flex;align-items:center;gap:6px;font:12px "IBM Plex Sans",system-ui,sans-serif;background:#0f0e24;color:var(--ink);border:1px solid var(--line);padding:4px 8px;cursor:pointer}
 .m3p.on{border-color:var(--amber)}
 .m3p i{width:12px;height:12px;border:1px solid #000;display:inline-block}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:thin}
+.quick button{flex:none;font:13px "IBM Plex Sans",system-ui,sans-serif;background:#2a2858;color:var(--ink);border:1px solid var(--line);padding:6px 10px;cursor:pointer;white-space:nowrap}
+.quick button:hover{border-color:var(--amber);color:#fff}
+.btn.sm{font-size:8px;min-height:34px;padding:0 10px}
+.btn.stop{background:#c0392b;color:#fff}
+#mic.on{background:#c0392b;color:#fff;animation:blink 1s steps(2) infinite}
+.exp select{font:9px "Press Start 2P",monospace;background:#0f0e24;color:var(--teal);border:2px solid var(--teal);min-height:32px;padding:0 4px;cursor:pointer}
 .oc .st{font:13px "IBM Plex Sans",system-ui,sans-serif;color:#ffcf8a}
 .hit{position:absolute;transform:translate(-50%,-100%);width:11%;height:15%;background:none;border:0;cursor:pointer;z-index:1}
 .tag,.room{z-index:2}
@@ -177,10 +184,11 @@ textarea:focus{outline:2px solid var(--amber)}
     <section class="panel">
       <div class="tabs"><button id="tChat" class="on">SOHBET</button><button id="tMeet">TOPLANTI</button><button id="tNews">HABER<span id="nBadge" hidden></span></button><button id="tOda">ODAM</button></div>
       <div id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
-        <div class="head"><canvas id="av" width="16" height="16"></canvas><div><b id="hName"></b><span id="hRole"></span></div></div>
+        <div class="head"><canvas id="av" width="16" height="16"></canvas><div style="flex:1"><b id="hName"></b><span id="hRole"></span></div><button type="button" class="btn ghost sm" id="newTopic" title="Bu ajanla konuşmayı temizle ve yeni konuya başla">YENİ KONU</button></div>
         <div class="log" id="log"></div>
         <div class="note" id="note" hidden></div>
-        <form id="f"><div class="tray" id="fTray"></div><div class="row"><button type="button" class="btn ghost clip" id="fClip" title="Dosya ekle">+EK</button><textarea id="q" placeholder="Mesajını yaz… Dosyaları buraya sürükle ya da yapıştır."></textarea><button class="btn" id="send">YAZ</button></div><input type="file" id="fIn" multiple hidden></form>
+        <div class="quick" id="quick" aria-label="Hazır görevler"></div>
+        <form id="f"><div class="tray" id="fTray"></div><div class="row"><button type="button" class="btn ghost clip" id="fClip" title="Dosya ekle">+EK</button><textarea id="q" placeholder="Mesajını yaz… Dosyaları buraya sürükle ya da yapıştır."></textarea><button type="button" class="btn ghost clip" id="mic" hidden title="Sesle yaz">SES</button><button type="button" class="btn stop" id="stop" hidden title="Cevabı durdur">DUR</button><button class="btn" id="send">YAZ</button></div><input type="file" id="fIn" multiple hidden></form>
       </div>
       <div id="meetView" style="display:none;flex-direction:column;flex:1;min-height:0">
         <div class="head"><canvas id="av2" width="16" height="16"></canvas><div><b>TOPLANTI ODASI</b><span>Müdür işi böler, ajanlar sırayla çalışır.</span></div></div>
@@ -251,9 +259,11 @@ const isW=id=>(work.get(id)||0)>0;
 function inc(id){work.set(id,(work.get(id)||0)+1);updTags()}
 function dec(id){work.set(id,Math.max(0,(work.get(id)||0)-1));updTags()}
 function updTags(){for(const a of A)for(const e of[document.getElementById("tag-"+a.id),document.getElementById("chip-"+a.id)])if(e){e.classList.toggle("wk",isW(a.id));e.classList.toggle("dn",!isW(a.id)&&doneMark.has(a.id))}}
+let cleared={},histStamp={},histSnap={};try{cleared=JSON.parse(localStorage.getItem("pofis-temiz")||"{}")||{};histStamp=JSON.parse(localStorage.getItem("pofis-ts")||"{}")||{}}catch(e){}
 let cur=A[0],hist={},meetAtt=[],news=[],newsMeta=null,unread=0,newsFilter="hepsi";
 try{hist=JSON.parse(localStorage.getItem("pofis")||"{}")||{}}catch(e){hist={}}
-const save=()=>{try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}if(typeof cloudSaveHist==="function")cloudSaveHist()};
+const save=()=>{for(const k in hist){const j=JSON.stringify(hist[k]);if(histSnap[k]!==undefined&&histSnap[k]!==j)histStamp[k]=Date.now();histSnap[k]=j}try{localStorage.setItem("pofis",JSON.stringify(hist));localStorage.setItem("pofis-ts",JSON.stringify(histStamp))}catch(e){}if(typeof cloudSaveHist==="function")cloudSaveHist()};
+for(const k in hist)histSnap[k]=JSON.stringify(hist[k]);
 const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const clouds=[[20,10],[90,16],[170,8]];
@@ -448,6 +458,7 @@ function addSave(m,text,name){
   const codes=Cikti.codeBlocks(text).filter(c=>c.ext!=="dxf");
   if(codes.length)mk("KOD",()=>giveFile(base+"-kod.zip",Cikti.zip(codes.map((c,i)=>({name:base+(codes.length>1?"-"+(i+1):"")+"."+c.ext,data:c.s}))),st),"Kod dosyaları (.lsp/.scr/.py, zip içinde)");
   bar.append(st);m.append(bar);
+  if(A.some(a=>a.id===name))addHandoff(bar,text,name);
   if(name==="siparisci")orderCard(m,text);
   if(name==="cizim-uzmani"||/```cizim/.test(text))drawCard(m,text);
   if(/```model3d/.test(text))modelCard(m,text);
@@ -610,7 +621,7 @@ function fitTurns(arr){let a=(arr||[]).slice(-20).map(t=>Object.assign({},t,{con
 function cloudWrite(id,data){if(!cloudCol)return;const body=JSON.stringify(data);if(cloudLast[id]===body)return;cloudLast[id]=body;
   cloudChain[id]=(cloudChain[id]||Promise.resolve()).then(()=>cloudCol.doc(id).set(Object.assign({t:Date.now()},JSON.parse(body)))).then(()=>syncNote(true)).catch(e=>{delete cloudLast[id];syncNote(false,e)})}
 function cloudLater(id,fn){if(!cloudCol)return;clearTimeout(cloudTimers[id]);cloudTimers[id]=setTimeout(()=>cloudWrite(id,fn()),1200)}
-function cloudSaveHist(){if(!cloudCol)return;for(const a of A){const h=hist[a.id];if(!h||!h.length)continue;cloudWrite("sohbet-"+a.id,{turns:fitTurns(h)})}}
+function cloudSaveHist(){if(!cloudCol)return;for(const a of A){const h=hist[a.id];if(!h||(!h.length&&!cleared[a.id]))continue;cloudWrite("sohbet-"+a.id,{turns:fitTurns(h),temiz:cleared[a.id]||0})}}
 function syncNote(ok,e){const el2=$("syncInfo");if(!el2)return;el2.textContent=ok?"Sohbetler, notlar ve firma bilgileri hesabınla eşitleniyor; her bilgisayarda aynı. Sadece sen görürsün.":"Eşitleme şu an yapılamıyor ("+(e?.code||"bağlantı")+"); değişiklikler bu tarayıcıda duruyor."}
 (async()=>{
   let db=null,user=null;try{db=await claude.use("db");user=await claude.use("user")}catch(e){}
@@ -622,7 +633,8 @@ function syncNote(ok,e){const el2=$("syncInfo");if(!el2)return;el2.textContent=o
     if(first){first=false;cloudCol=col;
       // ilk eşitleme: sunucudaki kayıtlarla bu tarayıcıdakileri birleştir (hiçbiri kaybolmasın)
       for(const a of A){const k="sohbet-"+a.id,rem=Array.isArray(docs[k]?.turns)?docs[k].turns:null,loc=hist[a.id]||[];
-        if(rem){const seenK=new Set(rem.map(turnKey)),extra=loc.filter(t=>!seenK.has(turnKey(t)));hist[a.id]=extra.length?[...extra,...rem]:rem;cloudLast[k]=JSON.stringify({turns:fitTurns(rem)})}
+        const rt=+docs[k]?.temiz||0;if(rt>(cleared[a.id]||0))cleared[a.id]=rt;
+        if(rem){const seenK=new Set(rem.map(turnKey)),stale=rt&&rt>=(histStamp[a.id]||0),extra=stale?[]:loc.filter(t=>!seenK.has(turnKey(t)));hist[a.id]=extra.length?[...extra,...rem]:rem;cloudLast[k]=JSON.stringify({turns:fitTurns(rem),temiz:cleared[a.id]||0})}
       }
       try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}
       cloudSaveHist();
@@ -636,7 +648,7 @@ function syncNote(ok,e){const el2=$("syncInfo");if(!el2)return;el2.textContent=o
     // sonraki değişiklikler: başka bilgisayardan gelen güncellemeler
     let changedCur=false;
     for(const [k,d] of Object.entries(docs)){
-      if(k.startsWith("sohbet-")){const id=k.slice(7);if(pending[id]||!A.some(a=>a.id===id)||!Array.isArray(d.turns))continue;const body=JSON.stringify({turns:fitTurns(d.turns)});if(cloudLast[k]===body)continue;cloudLast[k]=body;hist[id]=d.turns;if(id===cur.id)changedCur=true}
+      if(k.startsWith("sohbet-")){const id=k.slice(7);if(pending[id]||!A.some(a=>a.id===id)||!Array.isArray(d.turns))continue;if(+d.temiz>(cleared[id]||0))cleared[id]=+d.temiz;const body=JSON.stringify({turns:fitTurns(d.turns),temiz:cleared[id]||0});if(cloudLast[k]===body)continue;cloudLast[k]=body;hist[id]=d.turns;if(id===cur.id)changedCur=true}
       else if(k==="notlar"&&document.activeElement!==$("notes")&&d.metin!=null&&d.metin!==$("notes").value){$("notes").value=d.metin;cloudLast.notlar=JSON.stringify({metin:d.metin})}
       else if(k==="firma"&&!PF.some(k2=>document.activeElement===$("pf-"+k2))){for(const k2 of PF){prof[k2]=String(d[k2]||"");$("pf-"+k2).value=prof[k2]}}
     }
@@ -644,6 +656,41 @@ function syncNote(ok,e){const el2=$("syncInfo");if(!el2)return;el2.textContent=o
     if(changedCur&&!pending[cur.id])renderChat();
   },e=>syncNote(false,e));
 })();
+const QUICK={
+ "ofis-muduru":["Şu işi ekibe dağıt ve plan çıkar: …","Bu haftanın iş listesini önceliklendir: …","Bir proje için zaman çizelgesi (Excel) hazırla: …"],
+ "cizim-uzmani":["Eklediğim eskizi şu ölçülerle teknik resme çevir: …","Bu parçanın renkli 3B modelini ve patlatılmış görünüşünü hazırla: …","Şu sistemin çalışma prensibini akış animasyonuyla göster: …","AutoCAD için AutoLISP komutu yaz: …"],
+ "yazilimci":["Şu işi otomatikleştiren Python scripti yaz: …","Excel'deki verileri işleyen makro / script hazırla: …"],
+ "kod-denetcisi":["Şu kodu/AutoLISP rutinini incele, hataları listele: …"],
+ "test-uzmani":["Şu script için test senaryoları yaz: …"],
+ "dokuman-yazari":["Şu konuda resmî rapor (Word) yaz: …","Toplantı tutanağı hazırla: …","Prosedür dokümanı yaz: …"],
+ "arastirmaci":["Şu iki seçeneği karşılaştır (tablo + öneri): …","Şu konuda teknik bilgi özeti çıkar: …"],
+ "satinalma":["Şu malzeme için 3 seçenekli karşılaştırma tablosu (Excel) yap: …","Tedarikçiye teklif isteme yazısı hazırla: …","Bu projenin malzeme listesini (metraj) çıkar: …"],
+ "siparisci":["Şu malzemeleri sipariş et (Excel + mail): …","Ekteki listeyi sipariş formuna çevir"],
+ "bakim":["Şu makine için kullanım ve bakım talimatı (Word) hazırla: …","Periyodik bakım planı + günlük kontrol formu (Excel): …","Arıza kayıt formu ve yedek parça listesi (Excel): …","LOTO (kilitle-etiketle) prosedürü yaz: …"],
+ "haberci":["Arşivdeki değişikliklerden bizi en çok etkileyen 3 tanesi hangisi?","Yaklaşan yürürlük tarihlerini listele","Yeni Bina Yangın Yönetmeliği satınalmayı nasıl etkiler?"],
+ "enerji-muduru":["Kazan verimini hesapla (baca gazı O2 …%, sıcaklık … °C, yakıt …)","Basınçlı hava kaçaklarının yıllık maliyetini hesapla: …","Fabrika için enerji tasarruf önlemleri ve geri ödeme tablosu (Excel): …","Motorlara invertör takılırsa tasarruf ne olur: …"]
+};
+function renderQuick(){const q=$("quick");q.textContent="";for(const t of QUICK[cur.id]||[]){const b=el("button",null,t.replace(/: …$/,"").replace(/ …$/,"").replace(/\(.*?….*?\)/,"").trim());b.type="button";b.title=t;
+  b.onclick=()=>{const ta=$("q");ta.value=t;ta.dispatchEvent(new Event("input"));ta.focus();const k=t.indexOf("…");if(k>=0)ta.setSelectionRange(k,k+1)};q.append(b)}q.hidden=!q.childElementCount}
+
+const stripBlocks=t=>String(t).replace(/```(siparis|cizim|model3d|excel|akis)\s*\n[\s\S]*?```/g,"").trim();
+function addHandoff(bar,text,name){
+  const src=A.find(a=>a.id===name),sel=el("select");sel.title="Bu cevabı başka bir ajana aktar";sel.append(new Option("AKTAR →",""));
+  for(const a of A)if(a.id!==name)sel.append(new Option(a.n,a.id));
+  sel.onchange=()=>{const t=A.find(a=>a.id===sel.value);sel.value="";if(!t)return;
+    fT.addText((src?src.n:"Önceki")+" cevabı",stripBlocks(text).slice(0,30000)+(/```cizim/.test(text)?"\n\n[Çizim verisi]\n"+(String(text).match(/```cizim\s*\n([\s\S]*?)```/)||["",""])[1].slice(0,20000):""));
+    pick(t);const ta=$("q");if(!ta.value.trim())ta.value="Aktarılan çıktıyı ("+(src?src.n:"önceki ajan")+") kullanarak: ";ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)};
+  const cp=el("button","save","KOPYALA");cp.type="button";cp.title="Cevabın metnini panoya kopyala";
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(stripBlocks(text));cp.textContent="KOPYALANDI"}catch(e){cp.textContent="KOPYALANAMADI"}setTimeout(()=>cp.textContent="KOPYALA",1500)};
+  bar.insertBefore(sel,bar.querySelector(".st"));bar.insertBefore(cp,sel);
+}
+function addRegen(m,id){
+  const bar=m.querySelector(".exp");if(!bar||bar.querySelector(".regen"))return;const b=el("button","save regen","YENİDEN YAZ");b.type="button";b.title="Son isteği tekrar gönder, yeni bir cevap al";
+  b.onclick=()=>{if(isW(id))return;const h=hist[id]||[];let i=h.length-1;if(h[i]?.role==="assistant")i--;const u=h[i];if(!u||u.role!=="user")return;
+    h.splice(i);save();const ex=String(u.content).indexOf("\n\n[EKLER]\n");if(ex>=0)fT.addText("önceki ekler",String(u.content).slice(ex+10));
+    renderChat();$("q").value=u.show??String(u.content).slice(0,ex>=0?ex:undefined);$("f").requestSubmit()};
+  bar.insertBefore(b,bar.querySelector(".st"));
+}
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -684,10 +731,15 @@ function renderChat(){
   const P=pending[cur.id];if(P){P.r=addMsg(log,"assistant",P.text||P.wait);if(P.text)md(P.r.body,P.text)}
   $("send").disabled=isW(cur.id);if(!isW(cur.id)&&/başka bir ajana iş verebilirsin\.$/.test($("note").textContent))$("note").hidden=true;if(isW(cur.id))$("note").hidden=false,$("note").textContent=cur.n+" çalışıyor; bitince cevabı burada görünecek. Bu sırada başka bir ajana iş verebilirsin.";
   doneMark.delete(cur.id);updTags();
+  renderQuick();const ms=[...$("log").querySelectorAll(".msg.a")];if(ms.length&&!pending[cur.id])addRegen(ms[ms.length-1],cur.id);updStop();
 }
+function updStop(){$("stop").hidden=!(pending[cur.id]&&isW(cur.id))}
 function pick(a,chat){if(a.id==="haberci"&&!chat){tab("news");return}cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
 function tab(w){for(const[k,v,b]of[["chat","chatView","tChat"],["meet","meetView","tMeet"],["news","newsView","tNews"],["oda","odaView","tOda"]]){$(v).style.display=k===w?"flex":"none";$(b).classList.toggle("on",k===w)}if(w==="news")markSeen()}
-$("tChat").onclick=()=>tab("chat");$("tMeet").onclick=()=>tab("meet");$("tOda").onclick=()=>tab("oda");$("tNews").onclick=()=>tab("news");
+$("tChat").onclick=()=>tab("chat");
+$("stop").onclick=()=>{pending[cur.id]?.ctl?.abort()};
+$("newTopic").onclick=()=>{const b=$("newTopic");if(isW(cur.id))return;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="EMİN MİSİN?";setTimeout(()=>{delete b.dataset.ok;b.textContent="YENİ KONU"},3000);return}
+  delete b.dataset.ok;b.textContent="YENİ KONU";hist[cur.id]=[];cleared[cur.id]=Date.now();try{localStorage.setItem("pofis-temiz",JSON.stringify(cleared))}catch(e){}save();renderChat();$("q").focus()};$("tMeet").onclick=()=>tab("meet");$("tOda").onclick=()=>tab("oda");$("tNews").onclick=()=>tab("news");
 $("askNews").onclick=()=>pick(A.find(a=>a.id==="haberci"),true);
 $("callBoss").onclick=()=>pick(A[0]);$("goMeet").onclick=()=>tab("meet");
 try{$("notes").value=localStorage.getItem("pofis-not")||""}catch(e){}
@@ -815,7 +867,7 @@ function makeTray(formId,trayId,inId,clipId,taId){
   form.addEventListener("dragleave",()=>form.classList.remove("drag"));
   form.addEventListener("drop",e=>{e.preventDefault();form.classList.remove("drag");add([...e.dataTransfer.files])});
   $(taId).addEventListener("paste",e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();add(fs)}});
-  return{items,busy:()=>items.some(i=>i.busy),clear(){items.length=0;render()}};
+  return{items,busy:()=>items.some(i=>i.busy),clear(){items.length=0;render()},addText(name,text){items.push({name,kind:"AKTAR",text:String(text||""),images:[],labels:[],busy:false});render()}};
 }
 const fT=makeTray("f","fTray","fIn","fClip","q"),mT=makeTray("mf","mTray","mIn","mClip","mq");
 let maxImg=null;
@@ -871,10 +923,15 @@ function renderMeta(){$("nMeta").textContent=newsMeta?.sonKontrol?"Son tarama: "
 function grow(ta){ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(180,Math.max(66,ta.scrollHeight+4))+"px"})}
 function enterSends(ta,form){grow(ta);ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}})}
 enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
+(async()=>{let d=null;try{d=await claude.use("dictation")}catch(e){}if(!d)return;const mic=$("mic"),ta=$("q");mic.hidden=false;let base="";
+  d.onPartial(({text})=>{ta.value=base+text;ta.dispatchEvent(new Event("input"))});
+  d.onFinal(({text})=>{base=base+text+" ";ta.value=base;ta.dispatchEvent(new Event("input"))});
+  d.onState(({state})=>{mic.classList.toggle("on",state==="listening");mic.textContent=state==="listening"?"DİNLİYOR":"SES"});
+  mic.onclick=()=>{if(mic.classList.contains("on")){d.stop().catch(()=>{});return}base=ta.value?ta.value.replace(/\s*$/," "):"";d.start().catch(e=>{if(e?.code==="not_granted")mic.hidden=true})}})();
 
-async function ask(a,turns,onText,images){
+async function ask(a,turns,onText,images,signal){
   inc(a.id);
-  const opt={cache:false,onText};if(images?.length)opt.images=images;
+  const opt={cache:false,onText};if(images?.length)opt.images=images;if(signal)opt.signal=signal;
   try{return (await sample([{role:"user",content:a.p+(a.id==="haberci"?newsCtx():"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt)).text}
   finally{dec(a.id)}
 }
@@ -889,13 +946,16 @@ $("f").addEventListener("submit",async e=>{
   const turns=[...h.map(t=>({role:t.role,content:cap(t.content)})),{role:"user",content:q+pk.text}];
   h.push({role:"user",content:cap(q+pk.text),show:q,att:pk.names});save();
   const log=$("log");log.querySelector(".empty")?.remove();attLine(addMsg(log,"user",q).m,pk.names);
-  const P=pending[a.id]={text:"",wait:pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…"};P.r=addMsg(log,"assistant",P.wait);doneMark.delete(a.id);
+  const P=pending[a.id]={text:"",wait:pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…",ctl:new AbortController()};P.r=addMsg(log,"assistant",P.wait);doneMark.delete(a.id);
+  log.querySelectorAll(".regen").forEach(x=>x.remove());setTimeout(updStop,0);
   const live=()=>cur===a&&P.r&&P.r.m.isConnected;
-  try{const text=await ask(a,turns,({text})=>{P.text=text;if(live()){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(P.r.body,text);if(near)L.scrollTop=L.scrollHeight}},pk.images);
+  try{const text=await ask(a,turns,({text})=>{P.text=text;if(live()){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(P.r.body,text);if(near)L.scrollTop=L.scrollHeight}},pk.images,P.ctl.signal);
     delete pending[a.id];h.push({role:"assistant",content:text});save();
-    if(live()){addSave(P.r.m,text,a.id);if(drawOf(text))setTimeout(()=>P.r.m.querySelector(".dc .acts button")?.click(),400)}else doneMark.add(a.id)}
-  catch(err){delete pending[a.id];if(live()){md(P.r.body,err.text||"…");if(err.code!=="cancelled")say($("note"),err.code)}else{doneMark.add(a.id)}h.pop();save()}
-  finally{if(cur===a)$("send").disabled=false;updTags()}
+    if(live()){addSave(P.r.m,text,a.id);addRegen(P.r.m,a.id);if(drawOf(text))setTimeout(()=>P.r.m.querySelector(".dc .acts button")?.click(),400)}else doneMark.add(a.id)}
+  catch(err){delete pending[a.id];
+    if(err.code==="cancelled"&&err.text){const part=err.text+"\n\n*(durduruldu)*";h.push({role:"assistant",content:part});save();if(live()){md(P.r.body,part);addSave(P.r.m,part,a.id);addRegen(P.r.m,a.id)}}
+    else{if(live()){md(P.r.body,err.text||(err.code==="cancelled"?"(durduruldu)":"…"));if(err.code!=="cancelled")say($("note"),err.code)}else{doneMark.add(a.id)}h.pop();save()}}
+  finally{if(cur===a)$("send").disabled=false;updTags();updStop()}
 });
 
 $("mf").addEventListener("submit",async e=>{
