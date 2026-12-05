@@ -846,35 +846,59 @@ function chartCard(m,text){
   acts.append(b,st);m.append(box)}
 // ---------- Müdür: planla ve ekibe dağıt (sohbette ve toplantı odasında ortak) ----------
 const PLAN_FMT='\n\nSadece JSON dön: {"ozet":"tek cümle hedef","cevap":"YALNIZCA iş dağıtmadan kendin cevaplayacaksan kısa cevap (markdown), aksi halde boş","adimlar":[{"kim":"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Bakım|Haberci|Enerji Müdürü","is":"yapacağı iş"}]}. Uzmanlık gerektiren her işte adimlar dolu olmalı ve cevap boş kalmalı.';
-async function planWith(q,recent,opt){const boss=A[0];inc(boss.id);
-  try{return await sample.json(boss.p+memCtx()+takipCtx()+COMMON+(recent?"\n\nSON KONUŞMA (bağlam):\n"+recent:"")+"\n\nKullanıcının isteği: "+q+PLAN_FMT,Object.assign({cache:false},opt||{}))}finally{dec(boss.id)}}
+function childSig(parent){const c=new AbortController();if(parent){if(parent.aborted)c.abort();else parent.addEventListener("abort",()=>c.abort(),{once:true})}return c.signal}
+async function planWith(q,recent,opt){const boss=A[0];inc(boss.id);opt=Object.assign({},opt||{});const parent=opt.signal;delete opt.signal;
+  const base=boss.p+memCtx()+takipCtx()+"\n\nKurallar: Türkçe yaz. Bu adımda yalnızca planlama yapıyorsun; kod bloğu, tablo, açıklama EKLEME."+(recent?"\n\nSON KONUŞMA (bağlam):\n"+recent:"")+"\n\nKullanıcının isteği: "+String(q).slice(0,40000)+PLAN_FMT;
+  try{try{return await sample.json(base,Object.assign({cache:false,signal:childSig(parent)},opt))}
+    catch(e){if(e?.code!=="invalid_json")throw e;return await sample.json(base+"\n\nÖNEMLİ: Önceki cevabın JSON olarak okunamadı. Cevabın TEK bir JSON nesnesi olsun; önünde ve arkasında hiçbir metin, kod bloğu ya da açıklama olmasın.",Object.assign({cache:false,signal:childSig(parent)},opt))}}
+  finally{dec(boss.id)}}
 function stepsOf(plan){return(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,5).map(x=>({a:byName(x.kim),is:String(x.is||"")})).filter(x=>x.a&&x.a.id!=="ofis-muduru"&&x.is)}
-async function runSteps(steps,q,images,o){ // o: {msg(agent)->{m,body}, done(step,text), signal}
-  let ctx="";clearTimeout(window._mt);meetAtt=[A[0].id];for(const x of steps)if(!meetAtt.includes(x.a.id)&&meetAtt.length<SEATS.length)meetAtt.push(x.a.id);
-  try{for(let i=0;i<steps.length;i++){if(o.signal?.aborted)break;const x=steps[i];o.start&&o.start(i);
-    const out=o.msg(x.a);const prompt="Ekip görevi (müdürden): "+q+"\n\nSenin işin: "+x.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları (bunları kullan):\n"+ctx.slice(-14000):"");
-    const text=await ask(x.a,[{role:"user",content:prompt}],({text})=>{o.stream&&o.stream(out,text)},images,o.signal);
+async function runSteps(steps,q,images,o){ // o: {msg(agent)->{m,body}, done(step,text), signal, from, ctx}
+  let ctx=o.ctx||"";clearTimeout(window._mt);meetAtt=[A[0].id];for(const x of steps)if(!meetAtt.includes(x.a.id)&&meetAtt.length<SEATS.length)meetAtt.push(x.a.id);
+  try{for(let i=o.from||0;i<steps.length;i++){if(o.signal?.aborted)break;const x=steps[i];o.start&&o.start(i);
+    const out=o.msg(x.a);const prompt="Ekip görevi (müdürden): "+String(q).slice(0,30000)+"\n\nSenin işin: "+x.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları (bunları kullan):\n"+ctx.slice(-14000):"");
+    let text;try{text=await ask(x.a,[{role:"user",content:prompt}],({text})=>{o.stream&&o.stream(out,text)},images,o.signal)}
+    catch(e){e.at=i;e.ctx=ctx;e.out=out;throw e}
     ctx+="\n\n### "+x.a.n+"\n"+text;const ah=hist[x.a.id]=(hist[x.a.id]||[]).slice(-16);ah.push({role:"user",content:"[Müdürden görev] "+x.is},{role:"assistant",content:text});save();
     o.done&&o.done(i,x,text,out)}}
   finally{window._mt=setTimeout(()=>{meetAtt=[]},6000)}
   return ctx}
 const planMd=(plan,steps)=>"**Plan:** "+String(plan?.ozet||"")+"\n\n"+steps.map((x,i)=>(i+1)+". **"+x.a.n+"** — "+x.is).join("\n");
 async function delegateChat(a,q,pk,h,log,P){
-  const live=()=>cur===a&&$("log")===log&&log.isConnected;
+  const live=()=>cur===a&&log.isConnected;
   const recent=h.slice(-7,-1).map(t=>(t.role==="user"?"Kullanıcı: ":(t.by?(A.find(x=>x.id===t.by)||{}).n+": ":"Müdür: "))+String(t.show??t.content).slice(0,600)).join("\n");
   const plan=await planWith(q+pk.text,recent,Object.assign(pk.images.length?{images:pk.images}:{},{signal:P.ctl.signal}));
   const steps=stepsOf(plan);
   if(!steps.length){const ans=String(plan?.cevap||plan?.ozet||"Bu iş için ekipten birini seçemedim; biraz daha açık yazar mısın?");h.push({role:"assistant",content:ans});save();if(live()){md(P.r.body,ans);addSave(P.r.m,ans,a.id);addRegen(P.r.m,a.id)}return}
   const pm=planMd(plan,steps);h.push({role:"assistant",content:pm});save();if(live())md(P.r.body,pm);
-  const rq=q+pk.text;
-  const ctx=await runSteps(steps,rq,pk.images,{signal:P.ctl.signal,
-    msg:ag=>{P.text="";P.wait=ag.n+" çalışıyor…";P.by=ag.id;const r2=live()?addMsg($("log"),"assistant",P.wait,ag.n.toUpperCase()):{m:el("div"),body:el("div")};P.r=r2;return r2},
-    stream:(out,text)=>{P.text=text;if(live()&&out.m.isConnected){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(out.body,text);if(near)L.scrollTop=L.scrollHeight}},
-    done:(i,x,text,out)=>{h.push({role:"assistant",content:text,by:x.a.id});save();if(live()&&out.m.isConnected)addSave(out.m,text,x.a.id)}});
-  delete P.by;
-  if(steps.length>1&&live()){const fin=addMsg($("log"),"assistant","Ekip işi tamamladı. Tüm çıktıları tek dosya olarak indirebilirsin.","MÜDÜR · RAPOR");
-    addSave(fin.m,"# Ekip Çalışması\n\n**İstek:** "+q+"\n\n"+planMd(plan,steps)+ctx.replace(/\n### /g,"\n## "),"toplanti")}
+  await continueSteps(a,h,log,P,{plan,steps,q:q+pk.text,uq:q,images:pk.images,ctx:"",from:0});
 }
+const resumeSt={};
+function addResume(m,a){const rs=resumeSt[a.id],h=hist[a.id]||[];if(!rs||rs.len!==h.length||m.querySelector(".resume"))return;
+  const b=el("button","save send resume","KALDIĞI YERDEN DEVAM ET");b.type="button";b.title="Biten adımlar korunur; yarım kalan personelden itibaren devam edilir";const bar=el("div","exp");bar.append(b);m.append(bar);
+  b.onclick=async()=>{if(isW(a.id)||pending[a.id])return;delete resumeSt[a.id];b.disabled=true;const log=$("log"),P2=pending[a.id]={text:"",wait:"Devam ediliyor…",ctl:new AbortController()};P2.r=addMsg(log,"assistant",P2.wait);updStop();
+    try{await continueSteps(a,hist[a.id],log,P2,rs.st)}catch(e2){if(e2.code!=="cancelled")say($("note"),e2.code)}
+    finally{delete pending[a.id];if(cur===a)renderChat();else doneMark.add(a.id);updTags();updStop()}}}
+async function continueSteps(a,h,log,P,st){
+  const live=()=>cur===a&&log.isConnected;
+  inc(a.id);
+  try{
+    const ctx=await runSteps(st.steps,st.q,st.images,{signal:P.ctl.signal,from:st.from,ctx:st.ctx,
+      msg:ag=>{P.text="";P.wait=ag.n+" çalışıyor…";P.by=ag.id;const r2=live()?addMsg($("log"),"assistant",P.wait,ag.n.toUpperCase()):{m:el("div"),body:el("div")};P.r=r2;return r2},
+      stream:(out,text)=>{P.text=text;if(live()&&out.m.isConnected){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(out.body,text);if(near)L.scrollTop=L.scrollHeight}},
+      done:(i,x,text,out)=>{h.push({role:"assistant",content:text,by:x.a.id});save();if(live()&&out.m.isConnected)addSave(out.m,text,x.a.id)}});
+    delete P.by;
+    if(st.steps.length>1&&live()){const fin=addMsg($("log"),"assistant","Ekip işi tamamladı. Tüm çıktıları tek dosya olarak indirebilirsin.","MÜDÜR · RAPOR");
+      addSave(fin.m,"# Ekip Çalışması\n\n**İstek:** "+st.uq+"\n\n"+planMd(st.plan,st.steps)+ctx.replace(/\n### /g,"\n## "),"toplanti")}
+  }catch(err){
+    delete P.by;if(err.code==="cancelled"||err.at==null)throw err;
+    const x=st.steps[err.at],msg="**"+x.a.n+"** işini bitiremedi: "+(ERR[err.code]||"beklenmeyen hata")+" ("+(err.code||"hata")+"). Önceki adımlar korundu.";
+    h.push({role:"assistant",content:msg});save();
+    resumeSt[a.id]={st:Object.assign({},st,{from:err.at,ctx:err.ctx}),len:h.length};
+    if(live()&&err.out?.m?.isConnected)md(err.out.body,err.text||"(yarım kaldı)");
+  }finally{dec(a.id)}
+}
+
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -917,7 +941,7 @@ function renderChat(){
   const P=pending[cur.id];if(P){P.r=addMsg(log,"assistant",P.text||P.wait,P.by?((A.find(x=>x.id===P.by)||{}).n||"").toUpperCase():undefined);if(P.text)md(P.r.body,P.text)}
   $("send").disabled=isW(cur.id);if(!isW(cur.id)&&/başka bir ajana iş verebilirsin\.$/.test($("note").textContent))$("note").hidden=true;if(isW(cur.id))$("note").hidden=false,$("note").textContent=cur.n+" çalışıyor; bitince cevabı burada görünecek. Bu sırada başka bir ajana iş verebilirsin.";
   doneMark.delete(cur.id);updTags();
-  renderQuick();const ms=[...$("log").querySelectorAll(".msg.a")];if(ms.length&&!pending[cur.id])addRegen(ms[ms.length-1],cur.id);updStop();
+  renderQuick();const ms=[...$("log").querySelectorAll(".msg.a")];if(ms.length&&!pending[cur.id]){addRegen(ms[ms.length-1],cur.id);addResume(ms[ms.length-1],cur)}updStop();
 }
 function updStop(){$("stop").hidden=!(pending[cur.id]&&isW(cur.id))}
 function pick(a,chat){if(a.id==="haberci"&&!chat){tab("news");return}cur=a;tab("chat");renderChat();$("q").focus({preventScroll:true})}
@@ -934,8 +958,8 @@ const PF=["firma","ad","tel","mail","adres","ted"];let prof={};try{prof=JSON.par
 for(const k of PF){const i=$("pf-"+k);i.value=prof[k]||"";i.addEventListener("input",()=>{prof[k]=i.value.trim();cloudLater("firma",()=>Object.assign({},prof));try{localStorage.setItem("pofis-firma",JSON.stringify(prof))}catch(e){}})}
 function profCtx(){const t=[["Firma",prof.firma],["Ad Soyad",prof.ad],["Telefon",prof.tel],["E-posta",prof.mail],["Teslim/fatura adresi",prof.adres],["Varsayılan tedarikçi e-postası",prof.ted]].filter(x=>x[1]);return t.length?"\n\nKULLANICININ FİRMA BİLGİLERİ:\n"+t.map(x=>"- "+x[0]+": "+x[1]).join("\n"):"\n\nKULLANICININ FİRMA BİLGİLERİ: girilmemiş (Odam sekmesinden girilebilir)."}
 
-const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Çok hızlı gidiyoruz, biraz bekleyip tekrar dene.",session_expired:"Yeniden giriş yapman gerekiyor.",refused:"Bu istek yanıtlanamadı; farklı sor.",upstream_error:"Bağlantı koptu, tekrar dene."};
-const say=(n,code)=>{n.hidden=false;n.textContent=ERR[code]||ERR.upstream_error};
+const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Kullanım sınırına ulaşıldı ya da çok hızlı gidiyoruz; biraz bekleyip tekrar dene.",session_expired:"Oturum süresi doldu; sayfayı yenileyip yeniden giriş yap.",refused:"Bu istek yanıtlanamadı; farklı ifade et.",upstream_error:"Claude'a bağlantı koptu; tekrar dene.",invalid_json:"Müdür'ün planı okunamadı; tekrar dene ya da görevi daha kısa yaz.",prompt_too_large:"İstek ve ekler çok uzun; ekleri azalt ya da YENİ KONU ile sohbeti temizle.",empty_completion:"Boş cevap geldi; isteği biraz değiştirip tekrar dene.",invalid_request:"İstek hazırlanamadı (sayfa hatası).",images_unavailable:"Bu görünümde resim gönderilemiyor.",image_rejected:"Ekteki resim kabul edilmedi (boyut/biçim).",capability_disabled:"Claude bu görünümde kapalı."};
+const say=(n,code)=>{n.hidden=false;n.textContent=(ERR[code]||"Beklenmeyen hata; tekrar dene.")+(code?" ("+code+")":"")};
 let sample=null;
 (async()=>{try{sample=await claude.use("sample");downloads=await claude.use("downloads")}catch(e){}
   if(!sample){for(const n of["note","mnote"]){$(n).hidden=false;$(n).textContent="Ajanların konuşabilmesi için bu sayfayı claude.ai içinde aç."}}
@@ -1117,7 +1141,7 @@ enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
 
 async function ask(a,turns,onText,images,signal){
   inc(a.id);
-  const opt={cache:false,onText};if(images?.length)opt.images=images;if(signal)opt.signal=signal;
+  const opt={cache:false,onText};if(images?.length)opt.images=images;if(signal)opt.signal=childSig(signal);
   try{return (await sample([{role:"user",content:a.p+memCtx()+(/^(ofis-muduru|siparisci|bakim|satinalma)$/.test(a.id)?takipCtx():"")+(a.id==="haberci"?newsCtx():"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt)).text}
   finally{dec(a.id)}
 }
@@ -1135,10 +1159,10 @@ $("f").addEventListener("submit",async e=>{
   const P=pending[a.id]={text:"",wait:pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…",ctl:new AbortController()};P.r=addMsg(log,"assistant",P.wait);doneMark.delete(a.id);
   log.querySelectorAll(".regen").forEach(x=>x.remove());setTimeout(updStop,0);
   const live=()=>cur===a&&P.r&&P.r.m.isConnected;
-  if(a.id==="ofis-muduru"){P.wait="Müdür planlıyor…";md(P.r.body,P.wait);
+  if(a.id==="ofis-muduru"){P.wait="Müdür planlıyor…";md(P.r.body,P.wait);inc(a.id);
     try{await delegateChat(a,q,pk,h,log,P)}
     catch(err){if(err.code!=="cancelled"){if(live())say($("note"),err.code);if(h[h.length-1]?.role==="user"){h.pop();save()}}}
-    finally{delete pending[a.id];if(cur===a){$("send").disabled=false;renderChat()}else doneMark.add(a.id);updTags();updStop()}
+    finally{dec(a.id);delete pending[a.id];if(cur===a){$("send").disabled=false;renderChat()}else doneMark.add(a.id);updTags();updStop()}
     return}
   try{const text=await ask(a,turns,({text})=>{P.text=text;if(live()){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(P.r.body,text);if(near)L.scrollTop=L.scrollHeight}},pk.images,P.ctl.signal);
     delete pending[a.id];h.push({role:"assistant",content:text});save();
