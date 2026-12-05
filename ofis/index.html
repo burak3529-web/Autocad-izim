@@ -493,7 +493,8 @@ function addSave(m,text,name){
   if(name==="siparisci")orderCard(m,text);
   if(name==="cizim-uzmani"||/```cizim/.test(text))drawCard(m,text);
   if(/```model3d/.test(text))modelCard(m,text);
-  if(/```akis/.test(text))flowCard(m,text);
+  if(/```akis/.test(text)){if(flowOf(text))flowCard(m,text);else recoverCard(m,text,"akis")}
+  if(/```model3d/.test(text)&&!modelOf(text))recoverCard(m,text,"model3d");
   if(/```(hafiza|takvim)/.test(text))recordCards(m,text);
   if(/```grafik/.test(text))chartCard(m,text);
 }
@@ -845,18 +846,18 @@ function chartCard(m,text){
     const c=document.createElement("canvas");c.width=1520;c.height=760;c.getContext("2d").drawImage(img,0,0,1520,760);await giveFile(slug(g.baslik||"grafik")+"-"+stamp()+".png",await new Promise(ok=>c.toBlob(ok,"image/png")),st)};
   acts.append(b,st);m.append(box)}
 // ---------- Müdür: planla ve ekibe dağıt (sohbette ve toplantı odasında ortak) ----------
-const PLAN_FMT='\n\nSadece JSON dön: {"ozet":"tek cümle hedef","cevap":"YALNIZCA iş dağıtmadan kendin cevaplayacaksan kısa cevap (markdown), aksi halde boş","adimlar":[{"kim":"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Bakım|Haberci|Enerji Müdürü","is":"yapacağı iş"}]}. Uzmanlık gerektiren her işte adimlar dolu olmalı ve cevap boş kalmalı.';
+const PLAN_FMT='\n\nSadece JSON dön: {"ozet":"tek cümle hedef","cevap":"YALNIZCA iş dağıtmadan kendin cevaplayacaksan kısa cevap (markdown), aksi halde boş","adimlar":[{"kim":"Çizimci|Yazılımcı|Denetçi|Testçi|Yazar|Araştırmacı|Satınalma|Siparişçi|Bakım|Haberci|Enerji Müdürü","is":"yapacağı iş"}]}. Uzmanlık gerektiren her işte adimlar dolu olmalı ve cevap boş kalmalı. ÖNEMLİ: Çizimci\'ye her adımda TEK bir çıktı ver; teknik resim, 3B model ve animasyon AYRI adımlar olsun (her biri ayrı JSON bloğu üretir; tek adımda hepsini istemek cevabı uzunluk sınırına takar). Büyük sistemlerde Çizimci\'den ana gövdeleri iste, cıvata/somun gibi detayları isteme. En fazla 7 adım.';
 function childSig(parent){const c=new AbortController();if(parent){if(parent.aborted)c.abort();else parent.addEventListener("abort",()=>c.abort(),{once:true})}return c.signal}
 async function planWith(q,recent,opt){const boss=A[0];inc(boss.id);opt=Object.assign({},opt||{});const parent=opt.signal;delete opt.signal;
   const base=boss.p+memCtx()+takipCtx()+"\n\nKurallar: Türkçe yaz. Bu adımda yalnızca planlama yapıyorsun; kod bloğu, tablo, açıklama EKLEME."+(recent?"\n\nSON KONUŞMA (bağlam):\n"+recent:"")+"\n\nKullanıcının isteği: "+String(q).slice(0,40000)+PLAN_FMT;
   try{try{return await sample.json(base,Object.assign({cache:false,signal:childSig(parent)},opt))}
     catch(e){if(e?.code!=="invalid_json")throw e;return await sample.json(base+"\n\nÖNEMLİ: Önceki cevabın JSON olarak okunamadı. Cevabın TEK bir JSON nesnesi olsun; önünde ve arkasında hiçbir metin, kod bloğu ya da açıklama olmasın.",Object.assign({cache:false,signal:childSig(parent)},opt))}}
   finally{dec(boss.id)}}
-function stepsOf(plan){return(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,5).map(x=>({a:byName(x.kim),is:String(x.is||"")})).filter(x=>x.a&&x.a.id!=="ofis-muduru"&&x.is)}
+function stepsOf(plan){return(Array.isArray(plan?.adimlar)?plan.adimlar:[]).slice(0,7).map(x=>({a:byName(x.kim),is:String(x.is||"")})).filter(x=>x.a&&x.a.id!=="ofis-muduru"&&x.is)}
 async function runSteps(steps,q,images,o){ // o: {msg(agent)->{m,body}, done(step,text), signal, from, ctx}
   let ctx=o.ctx||"";clearTimeout(window._mt);meetAtt=[A[0].id];for(const x of steps)if(!meetAtt.includes(x.a.id)&&meetAtt.length<SEATS.length)meetAtt.push(x.a.id);
   try{for(let i=o.from||0;i<steps.length;i++){if(o.signal?.aborted)break;const x=steps[i];o.start&&o.start(i);
-    const out=o.msg(x.a);const prompt="Ekip görevi (müdürden): "+String(q).slice(0,30000)+"\n\nSenin işin: "+x.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları (bunları kullan):\n"+ctx.slice(-14000):"");
+    const out=o.msg(x.a);const prompt="Ekip görevi (müdürden, bağlam için): "+String(q).slice(0,20000)+"\n\nSENİN İŞİN (yalnızca bunu yap): "+x.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları (bunları kullan):\n"+ctx.slice(-12000):"")+"\n\nBu bir ekip adımı: yalnızca senin işine ait çıktıyı üret, açıklamayı kısa tut (en fazla 12 satır + gerekiyorsa tablo). Bir JSON bloğu (cizim, model3d, akis, excel…) üretiyorsan YALNIZCA bu iş için gereken TEK bloğu ver, gereksiz detay çizme (ana gövdeler yeter) ve bloğu mutlaka eksiksiz kapat.";
     let text;try{text=await ask(x.a,[{role:"user",content:prompt}],({text})=>{o.stream&&o.stream(out,text)},images,o.signal)}
     catch(e){e.at=i;e.ctx=ctx;e.out=out;throw e}
     ctx+="\n\n### "+x.a.n+"\n"+text;const ah=hist[x.a.id]=(hist[x.a.id]||[]).slice(-16);ah.push({role:"user",content:"[Müdürden görev] "+x.is},{role:"assistant",content:text});save();
@@ -899,6 +900,18 @@ async function continueSteps(a,h,log,P,st){
   }finally{dec(a.id)}
 }
 
+const FLOW_PROMPT='Aşağıdaki metinde anlatılan sistemin çalışma prensibini 2B akış animasyonu verisine dönüştür. Sadece JSON dön: {"baslik":"","genislik":900,"yukseklik":500,"sekiller":[...],"hareketliler":[...],"adimlar":["1. ...","2. ..."]}. Şekil tipleri: kutu/makine (x,y,w,h,renk,yazi), daire (x,y,r), cizgi/ok (noktalar,ok,kesik), boru/ray (id,noktalar,kalinlik,renk,akis{renk,hiz}), tank (x,y,w,h,seviye), konveyor (id,x,y,w,h,hiz), disli/fan (x,y,r,hiz), piston (x,y,w,h,strok,sure,yazi), lamba (x,y,r,renk,yanip_son), yazi (x,y,metin,boyut). hareketliler: tip top|kutu, yol (bir ray/boru/cizgi/konveyor id) veya noktalar, r, renk, sure, adet. Koordinatlar piksel, sol üst (0,0). Ana gövdeler yeter, en fazla 25 şekil; öğeleri üst üste bindirme.\n\nMETİN:\n';
+function recoverCard(m,text,lang){
+  if(m.querySelector(".rc-"+lang))return;const box=el("div","oc rc-"+lang),st=el("span","st"),acts=el("div","acts");
+  const what=lang==="akis"?"Animasyon":"3B model";box.append(el("h4",null,what.toLocaleUpperCase("tr")+" VERİSİ EKSİK GELDİ"),el("p","hint","Cevap uzunluk sınırına takıldığı ya da veri bozuk geldiği için "+what.toLocaleLowerCase("tr")+" gösterilemedi. Aynı içerikten yeniden oluşturabilirsin."));
+  const b=el("button","save send",what.toLocaleUpperCase("tr")+"I YENİDEN OLUŞTUR");b.type="button";
+  b.onclick=async()=>{if(!sample)return;b.disabled=true;st.textContent=what+" hazırlanıyor…";inc("cizim-uzmani");
+    try{const src=text.replace(/```(akis|model3d|cizim|excel)[\s\S]*?(```|$)/g,"").slice(0,40000);
+      const j=await sample.json((lang==="akis"?FLOW_PROMPT:MODEL_PROMPT)+src,{cache:false});
+      const ok=lang==="akis"?(Array.isArray(j?.sekiller)&&j.sekiller.length):(Array.isArray(j?.parcalar)&&j.parcalar.length);if(!ok)throw new Error("veri üretilemedi");
+      box.remove();const t2="```"+lang+"\n"+JSON.stringify(j)+"\n```";if(lang==="akis")flowCard(m,t2);else modelCard(m,t2)}
+    catch(e){st.textContent=(ERR[e.code]||e.message||"hata")+(e.code?" ("+e.code+")":"");b.disabled=false}finally{dec("cizim-uzmani")}};
+  acts.append(b,st);box.append(acts);m.append(box)}
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
 const okMail=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s).trim());
@@ -1139,10 +1152,11 @@ enterSends($("q"),$("f"));enterSends($("mq"),$("mf"));
   d.onState(({state})=>{mic.classList.toggle("on",state==="listening");mic.textContent=state==="listening"?"DİNLİYOR":"SES"});
   mic.onclick=()=>{if(mic.classList.contains("on")){d.stop().catch(()=>{});return}base=ta.value?ta.value.replace(/\s*$/," "):"";d.start().catch(e=>{if(e?.code==="not_granted")mic.hidden=true})}})();
 
+const lastTrunc={};
 async function ask(a,turns,onText,images,signal){
-  inc(a.id);
+  inc(a.id);lastTrunc[a.id]=false;
   const opt={cache:false,onText};if(images?.length)opt.images=images;if(signal)opt.signal=childSig(signal);
-  try{return (await sample([{role:"user",content:a.p+memCtx()+(/^(ofis-muduru|siparisci|bakim|satinalma)$/.test(a.id)?takipCtx():"")+(a.id==="haberci"?newsCtx():"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt)).text}
+  try{const res=await sample([{role:"user",content:a.p+memCtx()+(/^(ofis-muduru|siparisci|bakim|satinalma)$/.test(a.id)?takipCtx():"")+(a.id==="haberci"?newsCtx():"")+(a.id==="siparisci"?profCtx()+"\nBugünün tarihi: "+new Date().toLocaleDateString("tr-TR"):"")+COMMON},...turns],opt);lastTrunc[a.id]=!!res.truncated;return res.text+(res.truncated?"\n\n*(Cevap uzunluk sınırına takıldı; eksik kalan çizim/animasyon/model verisini kartın altındaki düğmeyle yeniden oluşturabilirsin.)*":"")}
   finally{dec(a.id)}
 }
 function attLine(m,names){if(names)m.append(el("span","att","EK: "+names))}
@@ -1159,8 +1173,10 @@ $("f").addEventListener("submit",async e=>{
   const P=pending[a.id]={text:"",wait:pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…",ctl:new AbortController()};P.r=addMsg(log,"assistant",P.wait);doneMark.delete(a.id);
   log.querySelectorAll(".regen").forEach(x=>x.remove());setTimeout(updStop,0);
   const live=()=>cur===a&&P.r&&P.r.m.isConnected;
-  if(a.id==="ofis-muduru"){P.wait="Müdür planlıyor…";md(P.r.body,P.wait);inc(a.id);
-    try{await delegateChat(a,q,pk,h,log,P)}
+  if(a.id==="ofis-muduru"){const rs=resumeSt[a.id];const isResume=rs&&/^\s*(devam|kaldığın|kaldigin|tekrar dene)/i.test(q)&&!pk.names;
+    P.wait=isResume?"Kaldığı yerden devam ediliyor…":"Müdür planlıyor…";md(P.r.body,P.wait);inc(a.id);
+    try{if(isResume){delete resumeSt[a.id];h.push({role:"assistant",content:"Kaldığı yerden devam ediyorum: **"+rs.st.steps[rs.st.from].a.n+"** ve sonrası."});save();if(live())md(P.r.body,h[h.length-1].content);await continueSteps(a,h,log,P,rs.st)}
+      else await delegateChat(a,q,pk,h,log,P)}
     catch(err){if(err.code!=="cancelled"){if(live())say($("note"),err.code);if(h[h.length-1]?.role==="user"){h.pop();save()}}}
     finally{dec(a.id);delete pending[a.id];if(cur===a){$("send").disabled=false;renderChat()}else doneMark.add(a.id);updTags();updStop()}
     return}
