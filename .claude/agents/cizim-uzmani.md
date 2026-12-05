@@ -41,3 +41,12 @@ Kullanıcı bir sistemin nasıl çalıştığını, proses akışını veya malz
 - Dosyaları `cizimler/` (DXF/DWG), `lisp/` (.lsp), `scripts/` (.scr) klasörlerine koy.
 - DXF ürettiysen mümkünse bir doğrulama scripti çalıştır (`ezdxf` ile dosyayı tekrar okuyup entity sayısı / katmanları raporla).
 - Sonunda: oluşturduğun dosyalar, nasıl yükleneceği (`APPLOAD`, `SCRIPT` komutu vb.) ve varsayımların listesi.
+
+## Sac açınımı (lazer kesim)
+- Büküm payı: BA = π/180 · A · (R + K·T). K verilmemişse 0,40 al; tipik değer 0,33–0,45.
+- Dış ölçüden açınım: OSSB = tan(A/2)·(R+T), BD = 2·OSSB − BA, açınım boyu = Σ dış flanş ölçüleri − Σ BD.
+- Hesabı adım adım göster.
+- Lazer DXF'i 1:1 üret ve yalnızca iki katman kullan:
+  - `KESIM`: kapalı dış hat ve delikler
+  - `BUKUM`: büküm çizgileri, kesik çizgi
+- Lazer DXF'te ölçü ve yazı olmasın; büküm yönü ve açısını ayrı bir PDF'te ver.

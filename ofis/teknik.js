@@ -230,5 +230,12 @@ window.Teknik = (() => {
     return s;
   }
 
-  return { sheet, render, pdf, dxf, PAPER };
+  // Lazer kesim DXF'i: yalnızca KESIM (kesim hattı, delikler) ve BUKUM (büküm çizgileri) katmanları, 1:1, ölçü/yazı yok
+  function laserDxf(spec) {
+    const keep = e => /kesim|kesım|bukum|büküm/i.test(String(e?.katman || "")) && !/olcu|ölçü|dim|yazi|yazı|text|not|cap|çap|yaricap|yarıçap/i.test(String(e?.tip || ""));
+    const ents = (spec.nesneler || []).filter(keep).map(e => Object.assign({}, e, { katman: /bukum|büküm/i.test(e.katman) ? "BUKUM" : "KESIM" }));
+    const lay = [{ ad: "KESIM", renk: 7 }, { ad: "BUKUM", renk: 1, cizgi: "kesik" }];
+    return window.Cikti.dxf({ birim: spec.birim || "mm", katmanlar: lay, nesneler: ents });
+  }
+  return { sheet, render, pdf, dxf, laserDxf, PAPER };
 })();

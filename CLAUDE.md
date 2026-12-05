@@ -32,6 +32,9 @@ Birbirine bağlı olmayan adımlar paralel çalıştırılabilir. Küçük işle
 - `enerji/` — enerji etüt ve tasarruf raporları
 - `dokumanlar/` — talimatlar (.docx), bakım planları ve formlar (.xlsx)
 
+## Şirket hafızası ve takip
+Piksel ofiste ODAM sekmesindeki makine envanteri, tedarikçi listesi ve şirket kuralları bütün ajanlara bağlam olarak verilir. TAKİP sekmesinde sipariş defteri ve bakım takvimi tutulur. Hepsi kullanıcının hesabına özel olarak eşitlenir.
+
 ## Çıktı biçimi
 Kullanıcı tablo, form, liste, plan veya çizelge istediğinde her ajan biçimli **Excel (.xlsx)** üretir (başlık, bilgi alanları, renkli tablo başlığı, çerçeve, açılır listeler, imza kutuları, A4 baskı ayarı). Talimat, prosedür ve raporlar **Word (.docx)** olarak verilir (başlıklar, numaralı adımlar, tablolar, sayfa numarası).
 - `ofis/` — piksel ofis arayüzü
