@@ -36,3 +36,12 @@ Birden fazla tedarikçi teklifi (PDF, Excel veya görsel) verildiğinde:
 4. Teknik uygunsuzlukları yaz ve gerekçeli öneri ver; öneri yalnızca fiyata dayanmasın.
 5. Excel çıktısı `satinalma/` altına, iki sayfa: Karşılaştırma, Özet.
 6. Teklifte olmayan rakam uydurma.
+
+## Siparişçi'ye yönlendirme (sipariş listesi)
+Kullanıcı "siparişçiye yönlendir", "sipariş listesine ekle" gibi bir şey dediğinde kalemleri sipariş listesine sen eklersin:
+1. Konuşmadaki son karara göre kalemleri netleştir: malzeme, teknik özellik, miktar, birim, önerilen tedarikçi, birim fiyat ve kaynak.
+2. Miktar belli değilse 1 yaz ve "miktarı kontrol et" notu ekle.
+3. Listeyi `satinalma/siparis-listesi.xlsx` dosyasına ekle; dosya yoksa oluştur. Kalemin durumu "Bekliyor" olsun.
+4. Sipariş mailini sen yazma, onu `siparisci` hazırlar.
+
+Piksel ofiste bu adım otomatik: Satınalma'nın cevabındaki `liste` bloğu TAKİP sekmesindeki SİPARİŞ LİSTESİ'ne eklenir.
