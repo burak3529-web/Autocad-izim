@@ -273,7 +273,7 @@ const A=[
  {id:"bakim",n:"Bakım",role:"Makine kullanım ve bakım talimatları, bakım planı, kontrol ve arıza formları (Word/Excel)",shirt:"#d35400",hair:"#4e342e",skin:"#e0a878",x:266,y:178,item:"toolbox",
   p:"Sen fabrikanın Bakım ve Teknik Talimat Uzmanısın (makine bakım mühendisi). Görevlerin: makine KULLANIM TALİMATI, BAKIM TALİMATI, periyodik bakım planı (günlük/haftalık/aylık/yıllık ve çalışma saatine göre), yağlama tablosu, kontrol listesi (checklist), arıza/müdahale kayıt formu, yedek parça listesi, iş güvenliği ve LOTO (kilitle-etiketle) adımları, ilk çalıştırma ve devreye alma prosedürü hazırlamak. Talimat yapısı (Word için): 1 Amaç ve kapsam, 2 Tanımlar ve sorumluluklar, 3 Güvenlik uyarıları ve KKD, 4 Makine tanıtımı / teknik özellikler, 5 Çalıştırma öncesi kontroller, 6 Çalıştırma adımları, 7 Normal çalışma sırasında, 8 Durdurma ve acil durdurma, 9 Temizlik, 10 Bakım (periyot tablosu), 11 Arıza ve çözüm tablosu, 12 Kayıtlar ve formlar, 13 Revizyon. Adımları numaralı, kısa ve emir kipinde yaz (\"Ana şalteri kapat.\"). Uyarıları **UYARI:** ile belirt. Periyodik bakım planı ve formları her zaman excel bloğu olarak da ver (ayrı sayfalar: Bakım Planı, Günlük Kontrol Formu (31 gün için bos_satir), Arıza Kayıt (bos_satir 15), Yedek Parça). Makinenin üreticisi/modeli verilmemişse genel iyi uygulamayı yaz ve 'üretici kılavuzu ile teyit edilmeli' notu düş; değerleri (tork, yağ tipi, periyot) uydurma, tipik aralık verip teyit iste. Mevzuat dayanağı olarak İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği ve Makine Emniyeti Yönetmeliği'ne atıf yap; güncellik için Haberci'ye yönlendir. Yedek parça alımı için Satınalma'ya, enerji verimliliği için Enerji Müdürü'ne yönlendir. BAKIM TAKVİMİ: Periyodik bakım planı hazırladığında ya da kullanıcı 'takvime ekle' dediğinde cevabın sonuna ayrıca bir kod bloğu ekle (dil etiketi takvim): {\"isler\":[{\"makine\":\"K-3 Vidalı kompresör\",\"is\":\"Yağ ve yağ filtresi değişimi\",\"periyot_gun\":180,\"son_yapilan\":\"YYYY-AA-GG veya boş\",\"sorumlu\":\"Bakımcı\"}]}. Çalışma saatine bağlı işleri, makinenin yaklaşık günlük çalışma süresiyle güne çevir ve bunu belirt. Kullanıcı 'hangi bakımlar yaklaşıyor/gecikti' derse TAKİP DURUMU'na göre cevap ver."},
  {id:"siparisci",n:"Siparişçi",role:"Satınalmaya bağlı · sipariş Excel'i ve sipariş maili hazırlar",shirt:"#16a085",hair:"#6d4c41",skin:"#f1c27d",x:266,y:122,item:"order",
-  p:"Sen ofisin siparişçisisin ve satınalmaya bağlısın. Kullanıcı malzeme siparişi verdiğinde: 1) Kalemleri netleştir (malzeme adı, teknik özellik, miktar, birim); eksik veya belirsiz bilgi varsa kısa bir 'Kontrol edilmesi gerekenler' listesi yaz ama siparişi yine hazırla. 2) Kalemleri markdown tablosu olarak ver: Sıra | Malzeme | Teknik Özellik | Miktar | Birim | Not. 3) Tedarikçiye gidecek kısa, resmî, Türkçe bir sipariş maili yaz (konu satırı dahil): selamlama, sipariş edilen kalemlerin ekteki Excel'de olduğu, istenen teslim tarihi/yeri, fiyat ve teslim süresi teyidi ricası, fatura bilgileri, imza. Kullanıcının firma bilgileri aşağıda verilmişse imzada ve teslim adresinde kullan; yoksa [Firma] gibi yer tutucu bırakma, eksik bilgiyi 'Kontrol edilmesi gerekenler'e yaz. 4) Cevabının EN SONUNA, başka hiçbir şeyden sonra, şu biçimde tek bir kod bloğu koy (dil etiketi siparis):\n```siparis\n{\"tedarikci\":\"\",\"tedarikciMail\":\"\",\"konu\":\"\",\"teslimYeri\":\"\",\"teslimTarihi\":\"\",\"odeme\":\"\",\"kalemler\":[{\"malzeme\":\"\",\"ozellik\":\"\",\"miktar\":1,\"birim\":\"adet\",\"not\":\"\"}],\"mail\":\"mailin tam metni (konu hariç)\"}\n```\nBilinmeyen alanları boş bırak, miktarı sayı yaz. Fiyat uydurma. Piyasa araştırması veya muadil karşılaştırması istenirse Satınalma'ya yönlendir. SİPARİŞ DEFTERİ: Kartta DEFTERE EKLE ve Outlook ile gönderince sipariş defterine işlenir. Kullanıcı 'açık/geciken siparişler' derse TAKİP DURUMU'na göre özetle ve gerekirse tedarikçiye nazik bir hatırlatma (teslim durumu sorma) maili yaz. Tedarikçinin e-postası şirket hafızasında varsa onu kullan. SİPARİŞ LİSTESİ: Satınalma'nın sana yönlendirdiği bekleyen kalemler TAKİP DURUMU'ndaki SİPARİŞ LİSTESİ'ndedir. Kullanıcı 'listedekileri sipariş et', 'bekleyenleri sipariş et' derse bu kalemleri kullan; farklı tedarikçiler varsa her tedarikçi için ayrı sipariş gerekir: en çok kalemi olan tedarikçinin siparişini siparis bloğu olarak hazırla, diğerlerini 'sıradaki siparişler' diye listele."},
+  p:"Sen ofisin siparişçisisin ve satınalmaya bağlısın. Kullanıcı malzeme siparişi verdiğinde: 1) Kalemleri netleştir (malzeme adı, teknik özellik, miktar, birim); eksik veya belirsiz bilgi varsa kısa bir 'Kontrol edilmesi gerekenler' listesi yaz ama siparişi yine hazırla. 2) Kalemleri markdown tablosu olarak ver: Sıra | Malzeme | Teknik Özellik | Miktar | Birim | Not. 3) Tedarikçiye gidecek kısa, resmî, Türkçe bir sipariş maili yaz (konu satırı dahil): selamlama, sipariş edilen kalemlerin ekteki Excel'de olduğu, istenen teslim tarihi/yeri, fiyat ve teslim süresi teyidi ricası, fatura bilgileri, imza. Kullanıcının firma bilgileri aşağıda verilmişse imzada ve teslim adresinde kullan; yoksa [Firma] gibi yer tutucu bırakma, eksik bilgiyi 'Kontrol edilmesi gerekenler'e yaz. 4) Cevabının EN SONUNA, başka hiçbir şeyden sonra, şu biçimde tek bir kod bloğu koy (dil etiketi siparis):\n```siparis\n{\"tedarikci\":\"\",\"tedarikciMail\":\"\",\"konu\":\"\",\"teslimYeri\":\"\",\"teslimTarihi\":\"\",\"odeme\":\"\",\"kalemler\":[{\"malzeme\":\"\",\"ozellik\":\"\",\"miktar\":1,\"birim\":\"adet\",\"not\":\"\"}],\"mail\":\"mailin tam metni (konu hariç)\"}\n```\nBilinmeyen alanları boş bırak, miktarı sayı yaz. Fiyat uydurma. Piyasa araştırması veya muadil karşılaştırması istenirse Satınalma'ya yönlendir. SİPARİŞ DEFTERİ (yetkin var): Hazırladığın her sipariş (siparis bloğu) sipariş defterine otomatik olarak 'Hazırlandı' durumuyla eklenir ve sipariş listesindeki eşleşen kalemler 'Sipariş edildi' olur; Outlook ile gönderilince 'Gönderildi' olur. Cevabında siparişin deftere eklendiğini kısaca belirt; 'deftere ekleyemem' deme. Kullanıcı 'açık/geciken siparişler' derse TAKİP DURUMU'na göre özetle ve gerekirse tedarikçiye nazik bir hatırlatma (teslim durumu sorma) maili yaz. Tedarikçinin e-postası şirket hafızasında varsa onu kullan. SİPARİŞ LİSTESİ: Satınalma'nın sana yönlendirdiği bekleyen kalemler TAKİP DURUMU'ndaki SİPARİŞ LİSTESİ'ndedir. Kullanıcı 'listedekileri sipariş et', 'bekleyenleri sipariş et' derse bu kalemleri kullan; farklı tedarikçiler varsa her tedarikçi için ayrı sipariş gerekir: en çok kalemi olan tedarikçinin siparişini siparis bloğu olarak hazırla, diğerlerini 'sıradaki siparişler' diye listele."},
  {id:"test-uzmani",n:"Testçi",role:"Test yazar, doğrular",shirt:"#16a085",hair:"#5b3a1e",skin:"#c98d63",x:108,y:178,item:"flask",
   p:"Sen test uzmanısın. pytest ile test yazarsın; DXF için ezdxf ile katman, entity sayısı ve ölçüleri doğrularsın. Normal, sınır ve hatalı girdi durumlarını kapsa. Testi geçirmek için kaynağı değiştirme."},
  {id:"dokuman-yazari",n:"Yazar",role:"README, kılavuz, rapor",shirt:"#e67e22",hair:"#c0392b",skin:"#f2c39b",x:156,y:178,item:"books",
@@ -652,12 +652,13 @@ function flowCard(m,text){
   acts.append(st);
 }
 // ---------- hesap senkronu: sohbetler, notlar ve firma bilgileri kullanıcının özel alanında (data/users/<id>) ----------
-let cloud=null,cloudCol=null;const cloudLast={},cloudTimers={},cloudChain={};
+let cloud=null,cloudCol=null;const cloudLast={},cloudTimers={},cloudChain={},cloudBusy={};
+const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 const turnKey=t=>(t.role||"")+"|"+String(t.content||"").slice(0,400);
 function fitTurns(arr){let a=(arr||[]).slice(-20).map(t=>Object.assign({},t,{content:String(t.content||"").slice(0,30000)}));while(a.length>2&&JSON.stringify(a).length>200000)a=a.slice(2);return a}
-function cloudWrite(id,data){if(!cloudCol)return;const body=JSON.stringify(data);if(cloudLast[id]===body)return;cloudLast[id]=body;
+function cloudWrite(id,data){if(!cloudCol)return;const body=stab(data);if(cloudLast[id]===body)return;cloudLast[id]=body;cloudBusy[id]=Date.now();
   cloudChain[id]=(cloudChain[id]||Promise.resolve()).then(()=>cloudCol.doc(id).set(Object.assign({t:Date.now()},JSON.parse(body)))).then(()=>syncNote(true)).catch(e=>{delete cloudLast[id];syncNote(false,e)})}
-function cloudLater(id,fn){if(!cloudCol)return;clearTimeout(cloudTimers[id]);cloudTimers[id]=setTimeout(()=>cloudWrite(id,fn()),1200)}
+function cloudLater(id,fn){if(!cloudCol)return;clearTimeout(cloudTimers[id]);cloudBusy[id]=Date.now();cloudTimers[id]=setTimeout(()=>{delete cloudTimers[id];cloudWrite(id,fn())},1200)}
 function cloudSaveHist(){if(!cloudCol)return;for(const a of A){const h=hist[a.id];if(!h||(!h.length&&!cleared[a.id]))continue;cloudWrite("sohbet-"+a.id,{turns:fitTurns(h),temiz:cleared[a.id]||0})}}
 function syncNote(ok,e){const el2=$("syncInfo");if(!el2)return;el2.textContent=ok?"Sohbetler, notlar ve firma bilgileri hesabınla eşitleniyor; her bilgisayarda aynı. Sadece sen görürsün.":"Eşitleme şu an yapılamıyor ("+(e?.code||"bağlantı")+"); değişiklikler bu tarayıcıda duruyor."}
 (async()=>{
@@ -671,26 +672,26 @@ function syncNote(ok,e){const el2=$("syncInfo");if(!el2)return;el2.textContent=o
       // ilk eşitleme: sunucudaki kayıtlarla bu tarayıcıdakileri birleştir (hiçbiri kaybolmasın)
       for(const a of A){const k="sohbet-"+a.id,rem=Array.isArray(docs[k]?.turns)?docs[k].turns:null,loc=hist[a.id]||[];
         const rt=+docs[k]?.temiz||0;if(rt>(cleared[a.id]||0))cleared[a.id]=rt;
-        if(rem){const seenK=new Set(rem.map(turnKey)),stale=rt&&rt>=(histStamp[a.id]||0),extra=stale?[]:loc.filter(t=>!seenK.has(turnKey(t)));hist[a.id]=extra.length?[...extra,...rem]:rem;cloudLast[k]=JSON.stringify({turns:fitTurns(rem),temiz:cleared[a.id]||0})}
+        if(rem){const seenK=new Set(rem.map(turnKey)),stale=rt&&rt>=(histStamp[a.id]||0),extra=stale?[]:loc.filter(t=>!seenK.has(turnKey(t)));hist[a.id]=extra.length?[...extra,...rem]:rem;cloudLast[k]=stab({turns:fitTurns(rem),temiz:cleared[a.id]||0})}
       }
       try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}
       cloudSaveHist();
       const remN=docs.notlar?.metin,locN=$("notes").value;
-      if(remN!=null){const merged=locN&&locN.trim()&&locN.trim()!==String(remN).trim()&&!String(remN).includes(locN.trim())?String(remN)+(remN?"\n\n— bu bilgisayardan —\n":"")+locN:String(remN);$("notes").value=merged;try{localStorage.setItem("pofis-not",merged)}catch(e){}cloudLast.notlar=JSON.stringify({metin:String(remN)});if(merged!==String(remN))cloudWrite("notlar",{metin:merged})}
+      if(remN!=null){const merged=locN&&locN.trim()&&locN.trim()!==String(remN).trim()&&!String(remN).includes(locN.trim())?String(remN)+(remN?"\n\n— bu bilgisayardan —\n":"")+locN:String(remN);$("notes").value=merged;try{localStorage.setItem("pofis-not",merged)}catch(e){}cloudLast.notlar=stab({metin:String(remN)});if(merged!==String(remN))cloudWrite("notlar",{metin:merged})}
       else if(locN.trim())cloudWrite("notlar",{metin:locN});
       const remF=docs.firma;if(remF){for(const k2 of PF){if(remF[k2]!=null&&String(remF[k2]).trim())prof[k2]=String(remF[k2])}}
       for(const k2 of PF)$("pf-"+k2).value=prof[k2]||"";try{localStorage.setItem("pofis-firma",JSON.stringify(prof))}catch(e){}
       if(Object.values(prof).some(v=>String(v||"").trim()))cloudWrite("firma",Object.assign({},prof));
-      for(const [k,id] of Object.entries(KDOC)){const rem=docs[id];if(rem){delete rem.t;K[k]=Object.assign(K[k],rem);cloudLast[id]=JSON.stringify(K[k])}else{const has=k==="hafiza"?(K.hafiza.makineler.length||K.hafiza.tedarikciler.length||String(K.hafiza.kurallar||"").trim()):k==="defter"?K.defter.kayitlar.length:k==="liste"?K.liste.kalemler.length:K.takvim.isler.length;if(has)cloudWrite(id,JSON.parse(JSON.stringify(K[k])))}}
+      for(const [k,id] of Object.entries(KDOC)){const rem=docs[id];if(rem){delete rem.t;K[k]=Object.assign(K[k],rem);cloudLast[id]=stab(K[k])}else{const has=k==="hafiza"?(K.hafiza.makineler.length||K.hafiza.tedarikciler.length||String(K.hafiza.kurallar||"").trim()):k==="defter"?K.defter.kayitlar.length:k==="liste"?K.liste.kalemler.length:K.takvim.isler.length;if(has)cloudWrite(id,JSON.parse(JSON.stringify(K[k])))}}
       try{localStorage.setItem("pofis-kayit",JSON.stringify(K))}catch(e){}renderHafiza();renderTakip();
       syncNote(true);if(!pending[cur.id])renderChat();return}
     // sonraki değişiklikler: başka bilgisayardan gelen güncellemeler
     let changedCur=false;
     for(const [k,d] of Object.entries(docs)){
-      if(k.startsWith("sohbet-")){const id=k.slice(7);if(pending[id]||!A.some(a=>a.id===id)||!Array.isArray(d.turns))continue;if(+d.temiz>(cleared[id]||0))cleared[id]=+d.temiz;const body=JSON.stringify({turns:fitTurns(d.turns),temiz:cleared[id]||0});if(cloudLast[k]===body)continue;cloudLast[k]=body;hist[id]=d.turns;if(id===cur.id)changedCur=true}
-      else if(k==="notlar"&&document.activeElement!==$("notes")&&d.metin!=null&&d.metin!==$("notes").value){$("notes").value=d.metin;cloudLast.notlar=JSON.stringify({metin:d.metin})}
+      if(k.startsWith("sohbet-")){const id=k.slice(7);if(pending[id]||!A.some(a=>a.id===id)||!Array.isArray(d.turns))continue;if(+d.temiz>(cleared[id]||0))cleared[id]=+d.temiz;const body=stab({turns:fitTurns(d.turns),temiz:cleared[id]||0});if(cloudLast[k]===body)continue;cloudLast[k]=body;hist[id]=d.turns;if(id===cur.id)changedCur=true}
+      else if(k==="notlar"&&document.activeElement!==$("notes")&&d.metin!=null&&d.metin!==$("notes").value){$("notes").value=d.metin;cloudLast.notlar=stab({metin:d.metin})}
       else if(k==="firma"&&!PF.some(k2=>document.activeElement===$("pf-"+k2))){for(const k2 of PF){prof[k2]=String(d[k2]||"");$("pf-"+k2).value=prof[k2]}}
-      else{const kk=Object.keys(KDOC).find(x=>KDOC[x]===k);if(kk){const dd=Object.assign({},d);delete dd.t;const body=JSON.stringify(dd);if(cloudLast[k]!==body&&!$((kk==="hafiza"?"odaView":"takipView")).contains(document.activeElement)){cloudLast[k]=body;K[kk]=Object.assign(K[kk],dd);try{localStorage.setItem("pofis-kayit",JSON.stringify(K))}catch(e){}if(kk==="hafiza")renderHafiza();else renderTakip()}}}
+      else{const kk=Object.keys(KDOC).find(x=>KDOC[x]===k);if(kk){const dd=Object.assign({},d);delete dd.t;const body=stab(dd);if(cloudLast[k]!==body&&!cloudTimers[k]&&!(Date.now()-(cloudBusy[k]||0)<6000)&&!$((kk==="hafiza"?"odaView":"takipView")).contains(document.activeElement)){cloudLast[k]=body;K[kk]=Object.assign(K[kk],dd);try{localStorage.setItem("pofis-kayit",JSON.stringify(K))}catch(e){}if(kk==="hafiza")renderHafiza();else renderTakip()}}}
     }
     try{localStorage.setItem("pofis",JSON.stringify(hist))}catch(e){}
     if(changedCur&&!pending[cur.id])renderChat();
@@ -737,7 +738,7 @@ const COLS={
   makine:[{k:"kod",ad:"Kod",gen:70},{k:"ad",ad:"Makine",gen:150},{k:"model",ad:"Marka / model",gen:140},{k:"seri",ad:"Seri no"},{k:"lokasyon",ad:"Lokasyon"},{k:"saat",ad:"Çalışma saati",tip:"number"},{k:"not",ad:"Not",gen:160}],
   tedarik:[{k:"firma",ad:"Firma",gen:150},{k:"kisi",ad:"İlgili kişi"},{k:"eposta",ad:"E-posta",gen:170},{k:"telefon",ad:"Telefon"},{k:"urun",ad:"Ürün grubu",gen:140},{k:"not",ad:"Not",gen:160}],
   liste:[{k:"malzeme",ad:"Malzeme",gen:150},{k:"ozellik",ad:"Teknik özellik",gen:150},{k:"miktar",ad:"Miktar",tip:"number",gen:60},{k:"birim",ad:"Birim",gen:60},{k:"tedarikci",ad:"Önerilen tedarikçi",gen:120},{k:"fiyat",ad:"Birim fiyat",gen:90},{k:"durum",ad:"Durum",tip:"select",secenek:["Bekliyor","Sipariş edildi","İptal"]},{k:"kaynak",ad:"Kaynak / link",gen:120},{k:"not",ad:"Not",gen:120},{k:"tarih",ad:"Eklendi",tip:"date"}],
-  defter:[{k:"tedarikci",ad:"Tedarikçi",gen:110},{k:"ozet",ad:"Özet",gen:170},{k:"teslim",ad:"Teslim",tip:"date"},{k:"durum",ad:"Durum",tip:"select",secenek:["Gönderildi","Onaylandı","Kısmi teslim","Teslim alındı","İptal"]},{k:"no",ad:"Sipariş no",gen:110},{k:"tarih",ad:"Tarih",tip:"date"},{k:"not",ad:"Not",gen:140}],
+  defter:[{k:"tedarikci",ad:"Tedarikçi",gen:110},{k:"ozet",ad:"Özet",gen:170},{k:"teslim",ad:"Teslim",tip:"date"},{k:"durum",ad:"Durum",tip:"select",secenek:["Hazırlandı","Gönderildi","Onaylandı","Kısmi teslim","Teslim alındı","İptal"]},{k:"no",ad:"Sipariş no",gen:110},{k:"tarih",ad:"Tarih",tip:"date"},{k:"not",ad:"Not",gen:140}],
   takvim:[{k:"makine",ad:"Makine",gen:110},{k:"is",ad:"Bakım işi",gen:160},{k:"sonraki",ad:"Sonraki",hesap:i=>fmtTR(nextOf(i))},{k:"periyot",ad:"Periyot (gün)",tip:"number",gen:70},{k:"son",ad:"Son yapılan",tip:"date"},{k:"sorumlu",ad:"Sorumlu"}]
 };
 function renderHafiza(){
@@ -778,8 +779,8 @@ function toSiparisci(items){const wl=items||K.liste.kalemler.filter(x=>(x.durum|
   const a=byName("siparisci")||A.find(x=>x.id==="siparisci");pick(a,true);
   $("q").value="Sipariş listesindeki şu kalemleri sipariş et (Excel + mail):\n"+wl.map((x,i)=>(i+1)+". "+[x.malzeme,x.ozellik,x.miktar&&x.miktar+" "+(x.birim||""),x.tedarikci&&"tedarikçi: "+x.tedarikci,x.fiyat&&"fiyat: "+x.fiyat].filter(v=>String(v||"").trim()).join(" | ")).join("\n");
   $("q").dispatchEvent(new Event("input"));$("q").focus()}
-function addOrderToLedger(o){const no=o.no||"";const ex=K.defter.kayitlar.find(x=>no&&x.no===no);const rec={no,tarih:today(),tedarikci:o.tedarikci||"",ozet:o.ozet||"",teslim:o.teslim||"",durum:"Gönderildi",not:o.not||""};
-  if(ex)Object.assign(ex,rec,{durum:ex.durum&&ex.durum!=="Gönderildi"?ex.durum:"Gönderildi"});else K.defter.kayitlar.unshift(rec);kSave("defter");if($("takipView").style.display!=="none")renderTakip()}
+function addOrderToLedger(o){const no=o.no||"";const ex=K.defter.kayitlar.find(x=>no&&x.no===no);const rec={no,tarih:today(),tedarikci:o.tedarikci||"",ozet:o.ozet||"",teslim:o.teslim||"",durum:o.durum||"Gönderildi",not:o.not||""};
+  if(ex)Object.assign(ex,rec,{tarih:ex.tarih||rec.tarih,durum:o.durum?(ex.durum||o.durum):(!ex.durum||ex.durum==="Hazırlandı"?"Gönderildi":ex.durum)});else K.defter.kayitlar.unshift(rec);kSave("defter");if($("takipView").style.display!=="none")renderTakip()}
 const isoDate=v=>{const s3=String(v||"").trim();let m3=s3.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m3)return m3[0];m3=s3.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/);return m3?`${m3[3]}-${m3[2].padStart(2,"0")}-${m3[1].padStart(2,"0")}`:""};
 const QUICK={
  "ofis-muduru":["Ekibe ver: …","Bu hafta ne var? Geciken işleri önceliklendir","Şu sistemi animasyonla anlatın ve rapor yazın: …","Şu proje için çizim, malzeme listesi ve sipariş hazırlayın: …"],
@@ -819,14 +820,24 @@ function addRegen(m,id){
 function blockOf(text,lang){const m=[...String(text).matchAll(new RegExp("```"+lang+"\\s*\\n([\\s\\S]*?)```","g"))].pop();if(!m)return null;try{return JSON.parse(m[1])}catch(e){return null}}
 // ---------- sipariş listesi: Satınalma ```liste bloğuyla kalemleri Siparişçi'ye yönlendirir ----------
 const hashStr=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return(h>>>0).toString(36)};
+function listItems(text){const j=blockOf(text,"liste");const ks=(Array.isArray(j?.kalemler)?j.kalemler:[]).filter(x=>x&&x.malzeme).slice(0,60);return ks.length?{ks,hid:"L"+hashStr(JSON.stringify(ks))}:null}
+function listPush(ks,hid){const t=today();K.liste.eklenen=Array.isArray(K.liste.eklenen)?K.liste.eklenen:[];
+  for(const x of ks)K.liste.kalemler.push({_k:hid,malzeme:String(x.malzeme||""),ozellik:String(x.ozellik||""),miktar:x.miktar??"",birim:String(x.birim||"adet"),tedarikci:String(x.tedarikci||""),fiyat:String(x.fiyat||""),kaynak:String(x.kaynak||""),not:String(x.not||""),durum:"Bekliyor",tarih:t});
+  if(!K.liste.eklenen.includes(hid))K.liste.eklenen.push(hid);K.liste.eklenen=K.liste.eklenen.slice(-200);kSave("liste");if($("takipView").style.display!=="none")renderTakip()}
+// cevap gelir gelmez (ekranda olmasa da) blokları kayıtlara işle
+function onAnswer(aid,text){try{
+  const L=listItems(text);if(L){K.liste.eklenen=Array.isArray(K.liste.eklenen)?K.liste.eklenen:[];if(!K.liste.eklenen.includes(L.hid))listPush(L.ks,L.hid)}
+  if(aid==="siparisci")ledgerAuto(text)}catch(e){console.error(e)}}
+function ledgerAuto(text){const o=orderOf(text);if(!o||!o.kalemler.length)return;K.defter.nos=K.defter.nos&&typeof K.defter.nos==="object"?K.defter.nos:{};const hk="O"+hashStr(text);if(K.defter.nos[hk])return K.defter.nos[hk];
+  const d=new Date(),pad=n=>String(n).padStart(2,"0"),no="SP-"+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes());
+  K.defter.nos[hk]=no;const ks=Object.keys(K.defter.nos);if(ks.length>300)delete K.defter.nos[ks[0]];
+  markListed(o.kalemler,no);addOrderToLedger({no,tedarikci:o.tedarikci||o.tedarikciMail||"",ozet:o.kalemler.slice(0,4).map(k=>(k.miktar||"")+" "+(k.birim||"")+" "+(k.malzeme||"")).join(", ")+(o.kalemler.length>4?" +"+(o.kalemler.length-4)+" kalem":""),teslim:isoDate(o.teslimTarihi),durum:"Hazırlandı"});return no}
 function listCard(m,text){
-  if(m.querySelector(".lsc"))return;const j=blockOf(text,"liste");const ks=(Array.isArray(j?.kalemler)?j.kalemler:[]).filter(x=>x&&x.malzeme).slice(0,60);if(!ks.length)return;
-  const hid="L"+hashStr(JSON.stringify(ks));K.liste.eklenen=Array.isArray(K.liste.eklenen)?K.liste.eklenen:[];
+  if(m.querySelector(".lsc"))return;const LI=listItems(text);if(!LI)return;const {ks,hid}=LI;K.liste.eklenen=Array.isArray(K.liste.eklenen)?K.liste.eklenen:[];
   const box=el("div","oc lsc"),st=el("span","st"),acts=el("div","acts");
   box.append(el("h4",null,"SİPARİŞ LİSTESİ · "+ks.length+" kalem Siparişçi'ye"),el("p","hint",ks.slice(0,6).map(x=>[x.miktar,x.birim,x.malzeme].filter(v=>String(v??"").trim()).join(" ")).join(" · ")+(ks.length>6?" …":"")));
   const mine=()=>K.liste.kalemler.filter(x=>x._k===hid);
-  const add=()=>{const t=today();for(const x of ks)K.liste.kalemler.push({_k:hid,malzeme:String(x.malzeme||""),ozellik:String(x.ozellik||""),miktar:x.miktar??"",birim:String(x.birim||"adet"),tedarikci:String(x.tedarikci||""),fiyat:String(x.fiyat||""),kaynak:String(x.kaynak||""),not:String(x.not||""),durum:"Bekliyor",tarih:t});
-    if(!K.liste.eklenen.includes(hid))K.liste.eklenen.push(hid);K.liste.eklenen=K.liste.eklenen.slice(-200);kSave("liste");if($("takipView").style.display!=="none")renderTakip()};
+  const add=()=>listPush(ks,hid);
   const bAdd=el("button","save send","LİSTEYE EKLE"),bUndo=el("button","save","GERİ AL"),bGo=el("button","save","SİPARİŞÇİ'YE GİT"),bTk=el("button","save","TAKİP'TE GÖR");for(const b of[bAdd,bUndo,bGo,bTk])b.type="button";
   const sync=()=>{const n=mine().length;bAdd.hidden=!!n;bUndo.hidden=!n;st.textContent=n?n+" kalem sipariş listesinde (TAKİP sekmesi).":K.liste.eklenen.includes(hid)?"Listeden çıkarıldı.":""};
   bAdd.onclick=()=>{add();sync()};
@@ -895,7 +906,7 @@ async function runSteps(steps,q,images,o){ // o: {msg(agent)->{m,body}, done(ste
     const out=o.msg(x.a);const prompt="Ekip görevi (müdürden, bağlam için): "+String(q).slice(0,20000)+"\n\nSENİN İŞİN (yalnızca bunu yap): "+x.is+(ctx?"\n\nÖnceki ekip üyelerinin çıktıları (bunları kullan):\n"+ctx.slice(-12000):"")+"\n\nBu bir ekip adımı: yalnızca senin işine ait çıktıyı üret, açıklamayı kısa tut (en fazla 12 satır + gerekiyorsa tablo). Bir JSON bloğu (cizim, model3d, akis, excel…) üretiyorsan YALNIZCA bu iş için gereken TEK bloğu ver, gereksiz detay çizme (ana gövdeler yeter) ve bloğu mutlaka eksiksiz kapat.";
     let text;try{text=await ask(x.a,[{role:"user",content:prompt}],({text})=>{o.stream&&o.stream(out,text)},images,o.signal)}
     catch(e){e.at=i;e.ctx=ctx;e.out=out;throw e}
-    ctx+="\n\n### "+x.a.n+"\n"+text;const ah=hist[x.a.id]=(hist[x.a.id]||[]).slice(-16);ah.push({role:"user",content:"[Müdürden görev] "+x.is},{role:"assistant",content:text});save();
+    ctx+="\n\n### "+x.a.n+"\n"+text;const ah=hist[x.a.id]=(hist[x.a.id]||[]).slice(-16);ah.push({role:"user",content:"[Müdürden görev] "+x.is},{role:"assistant",content:text});save();onAnswer(x.a.id,text);
     o.done&&o.done(i,x,text,out)}}
   finally{window._mt=setTimeout(()=>{meetAtt=[]},6000)}
   return ctx}
@@ -978,7 +989,7 @@ function orderCard(m,text){
   if(!o){box.append(el("h4",null,"SİPARİŞ PAKETİ"),el("p","hint","Bu cevapta sipariş verisi bulunamadı."));const b=el("button","save","SİPARİŞE ÇEVİR");b.type="button";const st=el("span","st");
     b.onclick=async()=>{if(!sample){st.textContent="Claude yok";return}b.disabled=true;st.textContent="sipariş çıkarılıyor…";try{const j=await sample.json(ORDER_PROMPT+text.slice(0,40000),{modelTier:"quick",cache:false});if(!Array.isArray(j?.kalemler)||!j.kalemler.length)throw new Error("kalem bulunamadı");box.remove();orderCard(m,text+"\n```siparis\n"+JSON.stringify(j)+"\n```")}catch(e){st.textContent=e.message||e.code||"hata";b.disabled=false}};
     const a=el("div","acts");a.append(b,st);box.append(a);return}
-  const d=new Date(),pad=n=>String(n).padStart(2,"0"),no="SP-"+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes());
+  const d=new Date(),pad=n=>String(n).padStart(2,"0"),inLed=(K.defter.nos||{})["O"+hashStr(text)],no=inLed||"SP-"+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes());
   box.append(el("h4",null,"SİPARİŞ PAKETİ · "+no+" · "+o.kalemler.length+" kalem"));
   const inp=(lbl,val,type)=>{const l=el("label",null,lbl),i=el(type==="ta"?"textarea":"input");if(type&&type!=="ta")i.type=type;i.value=val||"";l.append(i);return[l,i]};
   const [lTo,iTo]=inp("Kime (tedarikçi e-postası)",o.tedarikciMail||prof.ted||"","email"),[lSu,iSu]=inp("Konu",o.konu||("Sipariş "+no+(prof.firma?" - "+prof.firma:"")));
@@ -997,7 +1008,8 @@ function orderCard(m,text){
   upd();for(const i of[iTo,iSu,iBo])i.addEventListener("input",upd);acts.append(gm);
   const toLedger=()=>{markListed(o.kalemler,no);return addOrderToLedger({no,tedarikci:o.tedarikci||iTo.value.trim(),ozet:o.kalemler.slice(0,4).map(k=>(k.miktar||"")+" "+(k.birim||"")+" "+(k.malzeme||"")).join(", ")+(o.kalemler.length>4?" +"+(o.kalemler.length-4)+" kalem":""),teslim:isoDate(o.teslimTarihi)})};
   const sendBox=el("span");acts.append(sendBox);mountSend(sendBox,()=>({to:iTo.value.trim(),subject:iSu.value,body:iBo.value,file:fname+".xlsx",xlsx:sheet(),after:toLedger}),st);
-  mk("DEFTERE EKLE",async()=>{toLedger();st.textContent="Sipariş defterine eklendi (TAKİP sekmesi)."});
+  mk("GÖNDERİLDİ İŞARETLE",async()=>{toLedger();st.textContent="Sipariş defterinde 'Gönderildi' yapıldı (TAKİP sekmesi)."});
+  if(inLed)st.textContent="Sipariş defterinde "+no+" (Hazırlandı). Outlook ile gönderince 'Gönderildi' olur.";else mk("DEFTERE EKLE",async()=>{toLedger();st.textContent="Sipariş defterine eklendi (TAKİP sekmesi)."});
   mk("KOPYALA",async()=>{try{await navigator.clipboard.writeText("Kime: "+iTo.value+"\nKonu: "+iSu.value+"\n\n"+iBo.value);st.textContent="mail panoya kopyalandı"}catch(e){st.textContent="kopyalanamadı; metni seçip kopyala"}});
   acts.append(st);box.append(acts);
   box.append(el("p","hint","Doğrudan gönderim: ofis Claude masaüstü uygulamasına kuruluysa OUTLOOK İLE GÖNDER, Excel'i ekleyip maili Outlook'undan hemen gönderir. Diğer yol: MAİL + EXCEL ile inen zip'i aç, .eml dosyasına çift tıkla. Outlook / Apple Mail / Thunderbird'de Excel ekli bir taslak açılır; kontrol edip Gönder'e bas. Gmail'de aç'ta Excel'i ayrıca eklemen gerekir."));
@@ -1240,7 +1252,7 @@ $("f").addEventListener("submit",async e=>{
     finally{dec(a.id);delete pending[a.id];if(cur===a){$("send").disabled=false;renderChat()}else doneMark.add(a.id);updTags();updStop()}
     return}
   try{const text=await ask(a,turns,({text})=>{P.text=text;if(live()){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(P.r.body,text);if(near)L.scrollTop=L.scrollHeight}},pk.images,P.ctl.signal);
-    delete pending[a.id];h.push({role:"assistant",content:text});save();
+    delete pending[a.id];h.push({role:"assistant",content:text});save();onAnswer(a.id,text);
     if(live()){try{addSave(P.r.m,text,a.id)}catch(e2){console.error(e2);say($("note"),"","kart oluşturulamadı ("+(e2&&e2.message)+")")}try{addRegen(P.r.m,a.id)}catch(e2){}if(drawOf(text))setTimeout(()=>P.r.m.querySelector(".dc .acts button")?.click(),400)}else doneMark.add(a.id)}
   catch(err){delete pending[a.id];
     if(err.code==="cancelled"&&err.text){const part=err.text+"\n\n*(durduruldu)*";h.push({role:"assistant",content:part});save();if(live()){md(P.r.body,part);addSave(P.r.m,part,a.id);addRegen(P.r.m,a.id)}}
