@@ -965,7 +965,9 @@ async function webToolsFor(a,P){
   const note=(x)=>{if(cur===a){$("note").hidden=false;$("note").textContent=a.n+": "+x}};
   return webDefs.map(d=>({name:d.name,description:String(d.description||d.name).slice(0,900)+(d.name==="web_search"?" Ürün/fiyat araştırmasında kullan.":" Bulunan sayfadaki fiyatı/özelliği doğrulamak için kullan."),inputSchema:d.inputSchema,
     execute:async(input,ctx)=>{const q=String(input?.objective||input?.query||input?.search_queries||input?.url||input?.urls||"").slice(0,90);note((d.name==="web_search"?"web'de arıyor: ":"sayfa okuyor: ")+q);
-      const res=await m.callTool(WEB_SRV,d.name,input,{signal:ctx?.signal});const out=res?.payload??res?.content;const t=typeof out==="string"?out:JSON.stringify(out);return t.length>24000?t.slice(0,24000)+" …(kısaltıldı)":t}}))}
+      let res;try{res=await m.callTool(WEB_SRV,d.name,input,{signal:ctx?.signal})}catch(e){throw new Error("web aracı çalışmadı: "+(e?.message||e?.code||"bilinmeyen hata")+". Bu kaynağı atla, elindeki bilgiyle devam et.")}
+      const out=res?.payload??res?.content;let t=typeof out==="string"?out:(JSON.stringify(out)||"(boş sonuç)");const enc=new TextEncoder();
+      if(enc.encode(t).length>26000){let n=Math.min(t.length,13000);while(n>500&&enc.encode(t.slice(0,n)).length>26000)n=Math.floor(n*0.85);t=t.slice(0,n)+" …(kısaltıldı)"}return t}}))}
 const WEB_RULES="\n\nİNTERNET ERİŞİMİN VAR (web_search ve web_fetch araçları). Fiyat/ürün sorularında: 1) web_search ile ara; Türkiye fiyatları için önce akakce.com ve cimri.com gibi karşılaştırma siteleri, sonra üretici/yetkili bayi siteleri ve hepsiburada, trendyol, n11; endüstriyel ürünlerde distribütör siteleri. 2) Önemli fiyatları web_fetch ile sayfayı açıp doğrula. 3) Her fiyatı satıcı, kaynak URL, bugünün tarihi, KDV dahil/hariç ve stok/teslim bilgisiyle ver; para birimini koru, TL karşılığını kur varsayımıyla ayrıca yaz. 4) Ürün tam eşleşmiyorsa (model, ölçü, basınç sınıfı farklı) bunu belirt. 5) Bulamadığın fiyatı uydurma, 'web'de bulunamadı' yaz ve tahmini aralık ver. 6) En fazla 8 arama/okuma yap; sonra sonucu tablo + excel bloğu olarak ver.";
 const ORDER_PROMPT='Aşağıdaki sipariş metninden sipariş bilgilerini çıkar. Sadece JSON dön: {"tedarikci":"","tedarikciMail":"","konu":"","teslimYeri":"","teslimTarihi":"","odeme":"","kalemler":[{"malzeme":"","ozellik":"","miktar":1,"birim":"adet","not":""}],"mail":"tedarikçiye gidecek sipariş mailinin tam metni (konu hariç)"}. Bilinmeyeni boş bırak, fiyat uydurma.\n\nMETİN:\n';
 function orderOf(text){const m=[...String(text).matchAll(/```siparis\s*\n([\s\S]*?)```/g)].pop();if(!m)return null;try{const o=JSON.parse(m[1]);return Array.isArray(o.kalemler)?o:null}catch(e){return null}}
@@ -1026,8 +1028,8 @@ const PF=["firma","ad","tel","mail","adres","ted"];let prof={};try{prof=JSON.par
 for(const k of PF){const i=$("pf-"+k);i.value=prof[k]||"";i.addEventListener("input",()=>{prof[k]=i.value.trim();cloudLater("firma",()=>Object.assign({},prof));try{localStorage.setItem("pofis-firma",JSON.stringify(prof))}catch(e){}})}
 function profCtx(){const t=[["Firma",prof.firma],["Ad Soyad",prof.ad],["Telefon",prof.tel],["E-posta",prof.mail],["Teslim/fatura adresi",prof.adres],["Varsayılan tedarikçi e-postası",prof.ted]].filter(x=>x[1]);return t.length?"\n\nKULLANICININ FİRMA BİLGİLERİ:\n"+t.map(x=>"- "+x[0]+": "+x[1]).join("\n"):"\n\nKULLANICININ FİRMA BİLGİLERİ: girilmemiş (Odam sekmesinden girilebilir)."}
 
-const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Kullanım sınırına ulaşıldı ya da çok hızlı gidiyoruz; biraz bekleyip tekrar dene.",session_expired:"Oturum süresi doldu; sayfayı yenileyip yeniden giriş yap.",refused:"Bu istek yanıtlanamadı; farklı ifade et.",upstream_error:"Claude'a bağlantı koptu; tekrar dene.",invalid_json:"Müdür'ün planı okunamadı; tekrar dene ya da görevi daha kısa yaz.",prompt_too_large:"İstek ve ekler çok uzun; ekleri azalt ya da YENİ KONU ile sohbeti temizle.",empty_completion:"Boş cevap geldi; isteği biraz değiştirip tekrar dene.",invalid_request:"İstek hazırlanamadı (sayfa hatası).",images_unavailable:"Bu görünümde resim gönderilemiyor.",image_rejected:"Ekteki resim kabul edilmedi (boyut/biçim).",capability_disabled:"Claude bu görünümde kapalı."};
-const say=(n,code)=>{n.hidden=false;n.textContent=(ERR[code]||"Beklenmeyen hata; tekrar dene.")+(code?" ("+code+")":"")};
+const ERR={not_granted:"Claude kullanımına izin verilmedi.",sampling_disabled:"Bu hesapta Claude kullanılamıyor.",rate_limited:"Kullanım sınırına ulaşıldı ya da çok hızlı gidiyoruz; biraz bekleyip tekrar dene.",session_expired:"Oturum süresi doldu; sayfayı yenileyip yeniden giriş yap.",refused:"Bu istek yanıtlanamadı; farklı ifade et.",upstream_error:"Claude'a bağlantı koptu; tekrar dene.",invalid_json:"Müdür'ün planı okunamadı; tekrar dene ya da görevi daha kısa yaz.",prompt_too_large:"İstek ve ekler çok uzun; ekleri azalt ya da YENİ KONU ile sohbeti temizle.",empty_completion:"Boş cevap geldi; isteği biraz değiştirip tekrar dene.",invalid_request:"İstek hazırlanamadı (sayfa hatası).",images_unavailable:"Bu görünümde resim gönderilemiyor.",image_rejected:"Ekteki resim kabul edilmedi (boyut/biçim).",capability_disabled:"Claude bu görünümde kapalı.",tools_unavailable:"Bu görünümde web araçları çalışmıyor; internetsiz cevap için tekrar dene.",transform_error:"İstek hazırlanamadı; YENİ KONU ile sohbeti temizleyip tekrar dene.",not_declared:"Sayfa Claude iznini kaybetmiş; sayfayı yenile.",capability_removed:"Bu özellik bu sürümde yok; sayfayı yenile.",queue_overflow:"Çok fazla istek birikti; sayfayı yenile."};
+const say=(n,code,msg)=>{n.hidden=false;n.textContent=(ERR[code]||(code?"Beklenmeyen hata; tekrar dene.":"Sayfa hatası"+(msg?": "+String(msg).slice(0,160):"")+". Cevap korunarak gösterildi; sorun sürerse bu yazıyı bana ilet."))+(code?" ("+code+")":"")};
 let sample=null;
 (async()=>{try{sample=await claude.use("sample");downloads=await claude.use("downloads")}catch(e){}
   if(!sample){for(const n of["note","mnote"]){$(n).hidden=false;$(n).textContent="Ajanların konuşabilmesi için bu sayfayı claude.ai içinde aç."}}
@@ -1223,7 +1225,8 @@ $("f").addEventListener("submit",async e=>{
   const pk=await pack(fT);if(!q&&!pk.names)return;if(!q)q="Ekteki dosyalara bak ve ne gördüğünü özetle.";
   const a=cur;$("note").hidden=true;$("q").value="";$("q").style.height="";$("send").disabled=true;fT.clear();
   const h=hist[a.id]=(hist[a.id]||[]).slice(-16);
-  const turns=[...h.map(t=>({role:t.role,content:cap(t.content)})),{role:"user",content:q+pk.text}];
+  const turns=[];for(const t of [...h.map(t=>({role:t.role,content:cap(t.content)})),{role:"user",content:q+pk.text}]){if(!String(t.content||"").trim())continue;const L=turns[turns.length-1];if(L&&L.role===t.role)L.content+="\n\n"+t.content;else turns.push(t)}
+  while(turns.length&&turns[0].role!=="user")turns.shift();
   h.push({role:"user",content:cap(q+pk.text),show:q,att:pk.names});save();
   const log=$("log");log.querySelector(".empty")?.remove();attLine(addMsg(log,"user",q).m,pk.names);
   const P=pending[a.id]={text:"",wait:pk.images.length?"Dosyalara bakıyor…":"Düşünüyor…",ctl:new AbortController()};P.r=addMsg(log,"assistant",P.wait);doneMark.delete(a.id);
@@ -1233,15 +1236,18 @@ $("f").addEventListener("submit",async e=>{
     P.wait=isResume?"Kaldığı yerden devam ediliyor…":"Müdür planlıyor…";md(P.r.body,P.wait);inc(a.id);
     try{if(isResume){delete resumeSt[a.id];h.push({role:"assistant",content:"Kaldığı yerden devam ediyorum: **"+rs.st.steps[rs.st.from].a.n+"** ve sonrası."});save();if(live())md(P.r.body,h[h.length-1].content);await continueSteps(a,h,log,P,rs.st)}
       else await delegateChat(a,q,pk,h,log,P)}
-    catch(err){if(err.code!=="cancelled"){if(live())say($("note"),err.code);if(h[h.length-1]?.role==="user"){h.pop();save()}}}
+    catch(err){if(err.code!=="cancelled"){if(live())say($("note"),err.code,err.message);if(h[h.length-1]?.role==="user"){h.pop();save()}}}
     finally{dec(a.id);delete pending[a.id];if(cur===a){$("send").disabled=false;renderChat()}else doneMark.add(a.id);updTags();updStop()}
     return}
   try{const text=await ask(a,turns,({text})=>{P.text=text;if(live()){const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;md(P.r.body,text);if(near)L.scrollTop=L.scrollHeight}},pk.images,P.ctl.signal);
     delete pending[a.id];h.push({role:"assistant",content:text});save();
-    if(live()){addSave(P.r.m,text,a.id);addRegen(P.r.m,a.id);if(drawOf(text))setTimeout(()=>P.r.m.querySelector(".dc .acts button")?.click(),400)}else doneMark.add(a.id)}
+    if(live()){try{addSave(P.r.m,text,a.id)}catch(e2){console.error(e2);say($("note"),"","kart oluşturulamadı ("+(e2&&e2.message)+")")}try{addRegen(P.r.m,a.id)}catch(e2){}if(drawOf(text))setTimeout(()=>P.r.m.querySelector(".dc .acts button")?.click(),400)}else doneMark.add(a.id)}
   catch(err){delete pending[a.id];
     if(err.code==="cancelled"&&err.text){const part=err.text+"\n\n*(durduruldu)*";h.push({role:"assistant",content:part});save();if(live()){md(P.r.body,part);addSave(P.r.m,part,a.id);addRegen(P.r.m,a.id)}}
-    else{if(live()){md(P.r.body,err.text||(err.code==="cancelled"?"(durduruldu)":"…"));if(err.code!=="cancelled")say($("note"),err.code)}else{doneMark.add(a.id)}h.pop();save()}}
+    else{console.error(err);const part=err.code==="refused"?"":String(err.text||P.text||"");
+      if(part.trim()&&err.code!=="cancelled"){const t2=part+"\n\n*(cevap yarıda kesildi: "+(ERR[err.code]||err.code||err.message||"hata")+")*";if(h[h.length-1]?.role!=="assistant")h.push({role:"assistant",content:t2});save();if(live()){md(P.r.body,t2);try{addSave(P.r.m,t2,a.id);addRegen(P.r.m,a.id)}catch(e2){}}}
+      else{if(live())md(P.r.body,err.code==="cancelled"?"(durduruldu)":"(cevap alınamadı)");if(h[h.length-1]?.role==="user")h.pop();save()}
+      if(err.code!=="cancelled"){if(live())say($("note"),err.code,err.message);else doneMark.add(a.id)}}}
   finally{if(cur===a)$("send").disabled=false;updTags();updStop()}
 });
 
@@ -1265,7 +1271,7 @@ $("mf").addEventListener("submit",async e=>{
     if(!steps.length&&!plan?.cevap)addMsg(log,"assistant","Müdür bir plan çıkaramadı; görevi biraz daha açık yaz.","MÜDÜR");
     else{const fin=addMsg(log,"assistant","Toplantı bitti. Tüm ekibin çıktısını tek dosya olarak indirebilirsin.","TOPLANTI RAPORU");
       addSave(fin.m,"# Toplantı Raporu\n\n**Görev:** "+q.split("\n\n[EKLER]")[0]+"\n\n**Hedef:** "+String(plan?.ozet||"")+ctx.replace(/\n### /g,"\n## "),"toplanti")}
-  }catch(err){if(err.code!=="cancelled")say($("mnote"),err.code)}
+  }catch(err){if(err.code!=="cancelled")say($("mnote"),err.code,err.message)}
   finally{meetRun=false;$("msend").disabled=false}
 });
 }
