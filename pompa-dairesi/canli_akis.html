@@ -76,10 +76,10 @@ th{color:var(--mut);font-weight:500}
 <header class="wrap">
   <div>
     <h1>Pompa Dairesi Canlı Akış</h1>
-    <p class="sub">Yangın pompa grubu • 2 × 300 ton/h (toplam 600 ton/h) + jokey • çalışma 9 bar • iki taraflı depo</p>
+    <p class="sub">Yangın pompa grubu • 2 × 126 m³/h (toplam 252 m³/h) + jokey • çalışma 9 bar • iki taraflı depo</p>
   </div>
   <div class="kpis">
-    <div class="kpi" id="kP"><b id="vP">8,9 bar</b><span>manometre (çalışma 9 bar)</span></div><div class="kpi"><b id="vQ">0 ton/h</b><span>basılan debi</span></div>
+    <div class="kpi" id="kP"><b id="vP">8,9 bar</b><span>manometre (çalışma 9 bar)</span></div><div class="kpi"><b id="vQ">0 m³/h</b><span>basılan debi</span></div>
     <div class="kpi" id="kJ"><b id="vJ">Bekliyor</b><span>P-03 jokey</span></div>
     <div class="kpi" id="kE"><b id="vE">Bekliyor</b><span>P-02 elektrikli</span></div>
     <div class="kpi" id="kD"><b id="vD">Bekliyor</b><span>P-01 dizel</span></div>
@@ -95,8 +95,8 @@ th{color:var(--mut);font-weight:500}
     <div class="row"><span class="lb">Su çekişi</span>
       <button data-d="0" aria-pressed="true">Yok</button>
       <button data-d="4" aria-pressed="false">Küçük kaçak</button>
-      <button data-d="320" class="warn" aria-pressed="false">Yangın (~300 ton/h)</button>
-      <button data-d="615" class="warn" aria-pressed="false">Büyük yangın (~600 ton/h)</button>
+      <button data-d="135" class="warn" aria-pressed="false">Yangın (~130 m³/h)</button>
+      <button data-d="258" class="warn" aria-pressed="false">Büyük yangın (~250 m³/h)</button>
     </div>
     <div class="row"><span class="lb">Test</span><button id="bT" aria-pressed="false">Test hattını aç (depoya dönüş)</button></div>
     <div class="row"><span class="lb">Enerji</span><button id="bPow" class="warn" aria-pressed="false">Elektrik kesintisi</button></div>
@@ -104,9 +104,9 @@ th{color:var(--mut);font-weight:500}
     <table aria-label="Devreye girme basınçları">
       <tr><th>Pompa</th><th>Devreye girer</th><th>Durur</th></tr>
       <tr><td>P-03 jokey (10 m³/h, 95 m, 5,5 kW)</td><td>8,0 bar</td><td>9,0 bar</td></tr>
-      <tr><td>P-02 elektrikli (300 ton/h, 55 kW)</td><td>7,5 bar</td><td>9,0 bar</td></tr>
-      <tr><td>P-01 dizel (300 ton/h)</td><td>6,5 bar / enerji yok</td><td>9,0 bar</td></tr>
-      <tr><td>Toplam ana pompa</td><td colspan="2">600 ton/h • çalışma basıncı 9 bar</td></tr>
+      <tr><td>P-02 elektrikli (126 m³/h, 90 m, 55 kW)</td><td>7,5 bar</td><td>9,0 bar</td></tr>
+      <tr><td>P-01 dizel (126 m³/h, teyit)</td><td>6,5 bar / enerji yok</td><td>9,0 bar</td></tr>
+      <tr><td>Toplam ana pompa</td><td colspan="2">252 m³/h • çalışma basıncı 9 bar</td></tr>
     </table>
     <div class="legend">
       <span><i style="background:var(--suc)"></i>emme</span><span><i style="background:var(--fire)"></i>basma / yangın</span><span><i style="background:var(--test)"></i>test / depoya dönüş</span><span><i style="background:var(--fuel)"></i>yakıt</span><span><i style="background:var(--exh)"></i>egzoz</span><span><i style="background:var(--sig)"></i>kumanda sinyali</span>
@@ -151,8 +151,8 @@ const E={
  T:['<rect class="eq" x="30" y="160" width="170" height="460" rx="4"/><rect id="wl" x="34" y="200" width="162" height="416" fill="var(--water)"/><text x="115" y="400" text-anchor="middle" class="big">YANGIN</text><text x="115" y="422" text-anchor="middle" class="big">SUYU DEPOSU</text><text class="sm" x="115" y="444" text-anchor="middle">betonarme</text>','Yangın suyu deposu (sol)','İki yangın suyu deposundan biri. Pompaların emdiği su burada tutulur. Duvar bağlantılarındaki sürgülü vanalardan emme kollektörüne su gelir. Test hattından basılan su yine buraya döner.'],
  T2:['<rect class="eq" x="1230" y="160" width="170" height="460" rx="4"/><rect id="wl2" x="1234" y="200" width="162" height="416" fill="var(--water)"/><text x="1315" y="400" text-anchor="middle" class="big">YANGIN</text><text x="1315" y="422" text-anchor="middle" class="big">SUYU DEPOSU</text><text class="sm" x="1315" y="444" text-anchor="middle">sağ</text>','Yangın suyu deposu (sağ)','İkinci yangın suyu deposu. Emme kollektörünün sağ ucuna sürgülü vanayla bağlıdır; iki depo birlikte pompaları besler, biri bakımdayken diğeri yeterli emiş sağlar.'],
  SC:['<path d="M200 600 h0" /><path class="eq" d="M222 588 l14 12 -14 12z M250 588 l-14 12 14 12z"/><text class="sm" x="236" y="632" text-anchor="middle">sürgülü vana</text><text x="720" y="640" text-anchor="middle">EMME KOLLEKTÖRÜ</text><path class="eq" d="M1180 588 l14 12 -14 12z M1208 588 l-14 12 14 12z"/><text class="sm" x="1194" y="632" text-anchor="middle">sürgülü vana</text>','Emme kollektörü','İki yangın suyu deposuna da (sol ve sağ) sürgülü vanalarla bağlıdır; iki taraftan gelen suyu üç pompaya dağıtır. Bir depo bakıma alınınca vanası kapatılır, pompalar diğer depodan emmeye devam eder. Her pompa emişinde kelebek vana ve eksantrik redüksiyon vardır; eksantrik redüksiyon üstü düz takılır ki hava cebi oluşmasın.'],
- PD:[`<circle class="eq pumpc" id="cD" cx="${X.D}" cy="470" r="34"/><path class="rot" id="rD" d="M${X.D} 446 L${X.D+18} 482 L${X.D-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="400" y="445" width="95" height="52" rx="5"/><text x="447" y="476" text-anchor="middle">DİZEL</text><text class="sm" x="${X.D}" y="526" text-anchor="middle">300 ton/h</text><rect class="eq" x="405" y="540" width="60" height="36" rx="4"/><text class="sm" x="435" y="592" text-anchor="middle">yakıt tankı</text><rect class="eq" x="478" y="545" width="38" height="26" rx="3"/><text class="sm" x="497" y="592" text-anchor="middle">akü</text><text x="${X.D-48}" y="474" text-anchor="end">P-01</text>`,'P-01 Dizel yangın pompası','300 ton/h kapasiteli yedek ana pompa. Manometre 6,5 barın altına inerse ya da elektrik kesilirse devreye girer; aküsünden marş alır, yakıt tankından beslenir, egzozu boruyla dışarı atılır. Basınç 9 bara çıkınca devreden çıkar.'],
- PE:[`<circle class="eq pumpc" id="cE" cx="${X.E}" cy="470" r="34"/><path class="rot" id="rE" d="M${X.E} 446 L${X.E+18} 482 L${X.E-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="660" y="448" width="90" height="46" rx="5"/><text x="705" y="476" text-anchor="middle">E. MOTOR</text><text x="705" y="512" text-anchor="middle" class="sm">55 kW</text><text class="sm" x="${X.E}" y="526" text-anchor="middle">300 ton/h</text><text class="sm" x="${X.E}" y="542" text-anchor="middle">Calpeda N 80-250</text><text x="${X.E-48}" y="474" text-anchor="end">P-02</text>`,'P-02 Elektrikli yangın pompası - Calpeda N 80-250/55','Etiket: Calpeda N 80-250/55 (İtalya), Q 126 m³/h, H 90 m (≈ 8,8 bar), motor 55 kW / 2900 d/dk, gövde ve çark döküm, mil AISI 420, mekanik salmastra. Toplam kapasite için senin verdiğin 300 ton/h değeri kullanılıyor. Bir hidrant veya sprinkler açılıp manometre 7,5 barın altına düşünce devreye girer, basınç 9 bara çıkınca devreden çıkar. Dizelle birlikte toplam 600 ton/h basabilir.'],
+ PD:[`<circle class="eq pumpc" id="cD" cx="${X.D}" cy="470" r="34"/><path class="rot" id="rD" d="M${X.D} 446 L${X.D+18} 482 L${X.D-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="400" y="445" width="95" height="52" rx="5"/><text x="447" y="476" text-anchor="middle">DİZEL</text><text class="sm" x="${X.D}" y="526" text-anchor="middle">126 m³/h</text><rect class="eq" x="405" y="540" width="60" height="36" rx="4"/><text class="sm" x="435" y="592" text-anchor="middle">yakıt tankı</text><rect class="eq" x="478" y="545" width="38" height="26" rx="3"/><text class="sm" x="497" y="592" text-anchor="middle">akü</text><text x="${X.D-48}" y="474" text-anchor="end">P-01</text>`,'P-01 Dizel yangın pompası','Yedek ana pompa; kapasitesi elektrikliyle aynı (126 m³/h) kabul edildi, etiketi teyit edilecek. Manometre 6,5 barın altına inerse ya da elektrik kesilirse devreye girer; aküsünden marş alır, yakıt tankından beslenir, egzozu boruyla dışarı atılır. Basınç 9 bara çıkınca devreden çıkar.'],
+ PE:[`<circle class="eq pumpc" id="cE" cx="${X.E}" cy="470" r="34"/><path class="rot" id="rE" d="M${X.E} 446 L${X.E+18} 482 L${X.E-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="660" y="448" width="90" height="46" rx="5"/><text x="705" y="476" text-anchor="middle">E. MOTOR</text><text x="705" y="512" text-anchor="middle" class="sm">55 kW</text><text class="sm" x="${X.E}" y="526" text-anchor="middle">126 m³/h</text><text class="sm" x="${X.E}" y="542" text-anchor="middle">Calpeda N 80-250</text><text x="${X.E-48}" y="474" text-anchor="end">P-02</text>`,'P-02 Elektrikli yangın pompası - Calpeda N 80-250/55','Etiket: Calpeda N 80-250/55 (İtalya), Q 126 m³/h, H 90 m (≈ 8,8 bar), motor 55 kW / 2900 d/dk, gövde ve çark döküm, mil AISI 420, mekanik salmastra. Bir hidrant veya sprinkler açılıp manometre 7,5 barın altına düşünce devreye girer, basınç 9 bara çıkınca devreden çıkar. Dizelle birlikte toplam 252 m³/h basar. Bir hidrant veya sprinkler açılıp manometre 7,5 barın altına düşünce devreye girer, basınç 9 bara çıkınca devreden çıkar. Dizelle birlikte toplam 252 m³/h basabilir.'],
  PJ:[`<rect class="eq pumpc" id="cJ" x="${X.J-20}" y="375" width="40" height="150" rx="6"/><path class="rot" id="rJ" d="M${X.J} 440 L${X.J+12} 462 L${X.J-12} 462Z" fill="var(--eqs)"/><text x="${X.J+30}" y="420">P-03 JOKEY</text><text class="sm" x="${X.J+30}" y="438">Standart SBTV 100/6</text><text class="sm" x="${X.J+30}" y="455">10 m³/h • 95 m • 5,5 kW</text>`,'P-03 Jokey pompa - Standart SBTV 100/6','Etiket: Q 10 m³/h, H 95 m (≈ 9,3 bar), P 5,5 kW, 2950 d/dk, imal yılı 2021, seri no 2126190. Dikey çok kademeli basınç tutma pompasıdır. Sızıntı ve küçük kayıplarla düşen basıncı 8 barda kalkıp 9 barda durarak tamamlar; 95 m basma yüksekliği 9 bar durma basıncına yetecek kadardır. Böylece büyük pompalar boşuna çalışmaz.'],
  V:[[X.D,X.E].map(x=>`<rect class="eq" x="${x-16}" y="400" width="32" height="12" rx="2"/><path class="eq" d="M${x-10} 330 l10 12 10 -12z M${x-10} 354 l10 -12 10 12z"/><path class="eq" d="M${x-10} 270 l10 12 10 -12z M${x-10} 294 l10 -12 10 12z"/><circle class="eq" cx="${x+26}" cy="380" r="10"/>`).join('')+`<path class="eq" d="M${X.J-10} 300 l10 12 10 -12z M${X.J-10} 324 l10 -12 10 12z"/><text class="sm" x="${X.D+40}" y="347">çek valf</text><text class="sm" x="${X.D+40}" y="285">kelebek</text><text class="sm" x="${X.D+40}" y="410">kompansatör</text>`,'Basma donanımı','Her pompa çıkışında sırasıyla redüksiyon, manometre, gergi çubuklu lastik kompansatör (titreşimi keser), çek valf (geri akışı önler) ve kelebek vana bulunur.'],
  H:['<rect class="eq" x="300" y="190" width="800" height="20" rx="10" style="fill:transparent"/><rect class="eq" x="292" y="186" width="10" height="28"/><text x="720" y="236" text-anchor="middle">BASMA KOLLEKTÖRÜ</text><text class="sm" x="296" y="236" text-anchor="middle">kör flanş</text>','Basma kollektörü','Üç pompanın bastığı suyu toplar ve yangın tesisatına gönderir. Ucu kör flanşla kapalıdır. Basınç şalterleri (PS) basıncı buradan okur.'],
@@ -189,13 +189,13 @@ function step(dt){
     if(S.J){S.J=false;log(`Manometre ${f1(S.p)} bar → jokey devreden çıktı`)}
   }
   // pompa eğrisi: 9 barda anma debisi, basınç düştükçe debi artar (m³/h)
-  const cur=(cap,on)=>on?cap*Math.max(0,Math.min(1.15,(12-ps)/3)):0;
-  const sup=cur(10,S.J)+cur(300,S.E)+cur(300,S.D);
-  const dem=.4+S.d+(S.test?330:0);
+  const cur=(cap,on,k)=>on?cap*Math.max(0,Math.min(k,(12-ps)/3.2)):0;
+  const sup=cur(10,S.J,1.15)+cur(126,S.E,1.3)+cur(126,S.D,1.3);
+  const dem=.4+S.d+(S.test?135:0);
   S.q=Math.min(sup,dem);
   const net=sup-dem;
   S.p=Math.max(0,Math.min(10.5,S.p+Math.sign(net)*Math.min(Math.abs(net)*.03,.9)*dt));
-  S.lvl=Math.max(0,S.lvl-S.d*.00012*dt);
+  S.lvl=Math.max(0,S.lvl-S.d*.0003*dt);
 }
 function render(){
   P.forEach(([id,, ,on])=>{const g=$('p_'+id);g.classList.toggle('off',!on(S))});
@@ -207,15 +207,15 @@ function render(){
     $('r'+k).style.animationPlayState=S[k]?'running':'paused';$('s'+k).classList.toggle('on',S[k]);
   });
   $('sPS').classList.toggle('on',S.J||S.E||S.D);
-  $('vL').textContent='%'+Math.round(S.lvl);$('vQ').textContent=Math.round(S.q)+' ton/h';
+  $('vL').textContent='%'+Math.round(S.lvl);$('vQ').textContent=Math.round(S.q)+' m³/h';
   const h=416*S.lvl/100;['wl','wl2'].forEach(id=>{const wl=$(id);wl.setAttribute('y',616-h);wl.setAttribute('height',h)});
   sv.style.setProperty('--dur',(S.E||S.D?.7:1.6)+'s');
 }
 function explain(){
   let t,p;
-  if(!S.pow&&S.D){t='Enerji kesik: dizel devrede';p='Elektrik kesildiği için jokey ve elektrikli pompa çalışamaz. Basınç düşünce dizel aküden marş edip tesisatı 300 ton/h ile besliyor; manometre 9 bara çıkınca devreden çıkar.'}
-  else if(S.E&&S.D){t='Büyük çekiş: elektrikli + dizel (600 ton/h)';p='Elektrikli pompa tek başına yetmedi, manometre 6,5 barın altına indi ve dizel de devreye girdi. İki ana pompa toplam 600 ton/h kapasiteyle basıyor.'}
-  else if(S.E){t='Yangın: elektrikli pompa basıyor';p='Çekiş jokeyin yetişebileceğinden fazla; manometre 7,5 barın altına indi, 300 ton/h elektrikli pompa devreye girdi. Basınç 9 bara çıkarsa devreden çıkar.'}
+  if(!S.pow&&S.D){t='Enerji kesik: dizel devrede';p='Elektrik kesildiği için jokey ve elektrikli pompa çalışamaz. Basınç düşünce dizel aküden marş edip tesisatı 126 m³/h ile besliyor; manometre 9 bara çıkınca devreden çıkar.'}
+  else if(S.E&&S.D){t='Büyük çekiş: elektrikli + dizel (252 m³/h)';p='Elektrikli pompa tek başına yetmedi, manometre 6,5 barın altına indi ve dizel de devreye girdi. İki ana pompa toplam 252 m³/h kapasiteyle basıyor.'}
+  else if(S.E){t='Yangın: elektrikli pompa basıyor';p='Çekiş jokeyin yetişebileceğinden fazla; manometre 7,5 barın altına indi, 126 m³/h elektrikli pompa devreye girdi. Basınç 9 bara çıkarsa devreden çıkar.'}
   else if(S.D){t='Dizel çalışıyor';p='Dizel pompa devrede; manometre 9 bara çıkınca devreden çıkar.'}
   else if(S.test){t='Test hattı açık';p='Basılan su test hattından depoya döner; pompalar denenirken depo boşalmaz.'}
   else if(S.J){t='Jokey basıncı tamamlıyor';p='Manometre 8 barın altına indi; jokey 9 bara kadar basıp devreden çıkacak.'}
