@@ -25,9 +25,11 @@ DOLAP_D = 500
 DOLAP_UST_L, DOLAP_ALT_L = 4_589, 4_836
 TEZGAH_D, TEZGAH_L = 620, 7_996
 LAVABO_W, LAVABO_H = 460, 650
-SOL_ALT_W, SOL_ALT_H = 1_850, 1_250      # sol alt kutu: ölçü yok -> tahmini
+SOL_ALT_H = 1_250                        # lavabonun yerden kotu (krokideki konum)
+KOLON = 500
+KOLONLAR = [(0, 0), (0, BOY - KOLON), (EN - KOLON, BOY - KOLON)]   # sol alt, sol üst, sağ üst
 
-KAT = {"DUVAR": (8, "CONTINUOUS"), "ESYA": (5, "CONTINUOUS"), "DOLAP": (32, "CONTINUOUS"),
+KAT = {"DUVAR": (8, "CONTINUOUS"), "KOLON": (8, "CONTINUOUS"), "ESYA": (5, "CONTINUOUS"), "DOLAP": (32, "CONTINUOUS"),
        "TEZGAH": (94, "CONTINUOUS"), "TESISAT": (150, "CONTINUOUS"), "BELIRSIZ": (30, "DASHED"),
        "OLCU": (7, "CONTINUOUS"), "OLCU-KONTROL": (1, "CONTINUOUS"), "YAZI": (7, "CONTINUOUS")}
 
@@ -83,36 +85,34 @@ kutu(EN, 0, EN + DUVAR, BOY, "DUVAR", 8)
 # --- üst sıra: usta - çapak - prova
 yu = BOY - UST_BOSLUK
 ux = SOL_USTA
-eleman(ux, yu - USTA_H, USTA_W, USTA_H, "ESYA", "USTA")
+eleman(ux, yu - USTA_H, USTA_W, USTA_H, "ESYA", "ÜSTER")
 cx = ux + USTA_W + CAPAK_GAP
-eleman(cx, yu - USTA_H, CAPAK_W, USTA_H, "ESYA", "ÇAPAK")
+eleman(cx, yu - USTA_H, CAPAK_W, USTA_H, "ESYA", "ÇAĞLIK")
 px = cx + CAPAK_W + PROVA_GAP
-eleman(px, yu - PROVA_H, PROVA_W, PROVA_H, "ESYA", "PROVA (?)")
+eleman(px, yu - PROVA_H, PROVA_W, PROVA_H, "ESYA", "ARABA")
 
 # --- sol kolon: makine - kutu
 m1y = yu - USTA_H - GAP1
-eleman(ux, m1y - MAK1_H, MAK1_W, MAK1_H, "ESYA", "MAKİNE (?)")
+eleman(ux, m1y - MAK1_H, MAK1_W, MAK1_H, "ESYA", "UZAMA MAKİNESİ")
 m2y = m1y - MAK1_H - GAP2
 eleman(MAK2_X, m2y - MAK2_H, MAK2_W, MAK2_H, "ESYA", "(?)")
 alt_bosluk = m2y - MAK2_H                       # hesaplanan (krokide 1700)
 
 # --- sol alt kutu + lavabo
-kutu(0, 0, SOL_ALT_W, SOL_ALT_H, "BELIRSIZ")
-yazi("(?)", SOL_ALT_W / 2, SOL_ALT_H / 2, 250, "BELIRSIZ")
 eleman(0, SOL_ALT_H, LAVABO_W, LAVABO_H, "TESISAT", "LAVABO")
 
 # --- dolaplar, köşe modülleri, çalışma tezgâhı
 tx = EN - TEZGAH_D
 eleman(tx - DOLAP_UST_L, BOY - DOLAP_D, DOLAP_UST_L, DOLAP_D, "DOLAP", "DOLAP")
 eleman(tx - DOLAP_ALT_L, 0, DOLAP_ALT_L, DOLAP_D, "DOLAP", "DOLAP")
-kutu(tx, BOY - (BOY - DOLAP_D - TEZGAH_L), EN, BOY, "DOLAP")          # üst köşe modülü
 kutu(tx, 0, EN, DOLAP_D, "DOLAP")                                   # alt köşe modülü
 eleman(tx, DOLAP_D, TEZGAH_D, TEZGAH_L, "TEZGAH", "ÇALIŞMA TEZGÂHI")
-# krokide duvar dışına taşan iki kutu (kapı / ek hacim ?)
-kutu(500, BOY + DUVAR, 2_500, BOY + DUVAR + 1_000, "BELIRSIZ")
-yazi("(?)", 1_500, BOY + DUVAR + 500, 250, "BELIRSIZ")
-kutu(tx, BOY + DUVAR, EN, BOY + DUVAR + 1_000, "BELIRSIZ")
-yazi("(?)", tx + TEZGAH_D / 2, BOY + DUVAR + 500, 200, "BELIRSIZ")
+# kolonlar 500x500 (köşeler)
+for kx, ky in KOLONLAR:
+    kutu(kx, ky, kx + KOLON, ky + KOLON, "KOLON", 250)
+olcu((0, KOLON + 150), (KOLON, KOLON + 150), (0, KOLON + 200))
+olcu((KOLON + 150, 0), (KOLON + 150, KOLON), (KOLON + 200, 0), 90)
+yazi("KOLON 500x500", KOLON + 400, 250, 150, al=TA.MIDDLE_LEFT)
 
 # --- ölçüler
 olcu((0, -DUVAR), (EN, -DUVAR), (0, -1_300))
@@ -148,8 +148,7 @@ notlar = [
     "Tüm ölçüler mm.  (?) işaretli elemanların adı / ölçüsü krokide okunamadı veya verilmedi.",
     f"Kontrol: sol kolon dikey ölçü toplamı 1200+2000+600+1500+700+1500+1700 = 9200 > 9015.  "
     f"Çizimde alt boşluk {alt_bosluk:.0f} mm alınmıştır (kırmızı ölçü).",
-    f"Varsayımlar: çapak eni {CAPAK_W}, prova eni {PROVA_W}, alt makine X={MAK2_X}, "
-    f"sol alt kutu {SOL_ALT_W}x{SOL_ALT_H}.",
+    f"Varsayımlar: çağlık eni {CAPAK_W}, araba eni {PROVA_W}, (?) kutunun soldan uzaklığı {MAK2_X}.",
 ]
 for i, n in enumerate(notlar):
     yazi(n, EN / 2, -3_400 - i * 380, 210)
