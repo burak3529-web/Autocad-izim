@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-
 header.wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
 h1{font:700 clamp(30px,4vw,46px)/1.05 "Barlow Semi Condensed",sans-serif;letter-spacing:-.02em;margin:0}
 .sub{color:var(--mut);margin:6px 0 0}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;flex:1 1 560px;max-width:760px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.6em,1fr));gap:8px;flex:1 1 600px;max-width:820px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .kpi b{display:block;font:600 clamp(20px,2.4vw,28px)/1.1 "Barlow Semi Condensed";white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi span{font-size:13px;color:var(--mut)}
@@ -27,7 +27,7 @@ h1{font:700 clamp(30px,4vw,46px)/1.05 "Barlow Semi Condensed",sans-serif;letter-
 .kpi.alarm{border-color:var(--fire)}
 .kpi.alarm b{color:var(--fire)}
 .mimic{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow-x:auto}
-.mimic svg{display:block;width:100%;min-width:760px;height:auto}
+.mimic svg{display:block;width:100%;min-width:860px;height:auto}
 svg text{font-family:"Barlow Semi Condensed",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 svg .sm{font-size:12px;fill:var(--mut)}
 svg .big{font-size:18px;font-weight:700}
@@ -76,18 +76,18 @@ th{color:var(--mut);font-weight:500}
 <header class="wrap">
   <div>
     <h1>Pompa Dairesi Canlı Akış</h1>
-    <p class="sub">Yangın pompa grubu • dizel + elektrikli + jokey • depo emişli</p>
+    <p class="sub">Yangın pompa grubu • dizel + elektrikli + jokey • iki taraflı depo emişli</p>
   </div>
   <div class="kpis">
     <div class="kpi" id="kP"><b id="vP">7,4 bar</b><span>basma kollektörü</span></div>
     <div class="kpi" id="kJ"><b id="vJ">Bekliyor</b><span>P-03 jokey</span></div>
     <div class="kpi" id="kE"><b id="vE">Bekliyor</b><span>P-02 elektrikli</span></div>
     <div class="kpi" id="kD"><b id="vD">Bekliyor</b><span>P-01 dizel</span></div>
-    <div class="kpi"><b id="vL">%100</b><span>depo seviyesi</span></div>
+    <div class="kpi"><b id="vL">%100</b><span>depolar (sol + sağ)</span></div>
   </div>
 </header>
 
-<div class="wrap mimic"><svg id="sv" viewBox="0 0 1220 700" role="img" aria-label="Pompa dairesi canlı tesisat şeması"></svg></div>
+<div class="wrap mimic"><svg id="sv" viewBox="0 0 1430 700" role="img" aria-label="Pompa dairesi canlı tesisat şeması"></svg></div>
 
 <div class="wrap below">
   <section class="card">
@@ -130,7 +130,8 @@ const X={D:360,E:620,J:880};
 
 // boru hatları
 const P=[
- ['suc','suc','M200 600 H960',s=>s.J||s.E||s.D],
+ ['sucL','suc','M200 600 H620',s=>s.J||s.E||s.D],
+ ['sucR','suc','M1230 600 H620',s=>s.J||s.E||s.D],
  ['sucD','suc',`M${X.D} 600 V505`,s=>s.D],
  ['sucE','suc',`M${X.E} 600 V505`,s=>s.E],
  ['sucJ','suc',`M${X.J} 600 V525`,s=>s.J],
@@ -146,8 +147,9 @@ const P=[
 ];
 // ekipmanlar
 const E={
- T:['<rect class="eq" x="30" y="160" width="170" height="460" rx="4"/><rect id="wl" x="34" y="200" width="162" height="416" fill="var(--water)"/><text x="115" y="400" text-anchor="middle" class="big">YANGIN</text><text x="115" y="422" text-anchor="middle" class="big">SUYU DEPOSU</text><text class="sm" x="115" y="444" text-anchor="middle">betonarme</text>','Yangın suyu deposu','Pompaların emdiği yangın suyu burada tutulur. Duvar bağlantılarındaki sürgülü vanalardan emme kollektörüne su gelir. Test hattından basılan su yine buraya döner.'],
- SC:['<path d="M200 600 h0" /><path class="eq" d="M222 588 l14 12 -14 12z M250 588 l-14 12 14 12z"/><text class="sm" x="236" y="632" text-anchor="middle">sürgülü vana</text><text x="580" y="640" text-anchor="middle">EMME KOLLEKTÖRÜ</text><rect class="eq" x="952" y="586" width="10" height="28"/>','Emme kollektörü','Depodan gelen suyu üç pompaya dağıtır. Her pompa emişinde kelebek vana ve eksantrik redüksiyon vardır; eksantrik redüksiyon üstü düz takılır ki hava cebi oluşmasın.'],
+ T:['<rect class="eq" x="30" y="160" width="170" height="460" rx="4"/><rect id="wl" x="34" y="200" width="162" height="416" fill="var(--water)"/><text x="115" y="400" text-anchor="middle" class="big">YANGIN</text><text x="115" y="422" text-anchor="middle" class="big">SUYU DEPOSU</text><text class="sm" x="115" y="444" text-anchor="middle">betonarme</text>','Yangın suyu deposu (sol)','İki yangın suyu deposundan biri. Pompaların emdiği su burada tutulur. Duvar bağlantılarındaki sürgülü vanalardan emme kollektörüne su gelir. Test hattından basılan su yine buraya döner.'],
+ T2:['<rect class="eq" x="1230" y="160" width="170" height="460" rx="4"/><rect id="wl2" x="1234" y="200" width="162" height="416" fill="var(--water)"/><text x="1315" y="400" text-anchor="middle" class="big">YANGIN</text><text x="1315" y="422" text-anchor="middle" class="big">SUYU DEPOSU</text><text class="sm" x="1315" y="444" text-anchor="middle">sağ</text>','Yangın suyu deposu (sağ)','İkinci yangın suyu deposu. Emme kollektörünün sağ ucuna sürgülü vanayla bağlıdır; iki depo birlikte pompaları besler, biri bakımdayken diğeri yeterli emiş sağlar.'],
+ SC:['<path d="M200 600 h0" /><path class="eq" d="M222 588 l14 12 -14 12z M250 588 l-14 12 14 12z"/><text class="sm" x="236" y="632" text-anchor="middle">sürgülü vana</text><text x="720" y="640" text-anchor="middle">EMME KOLLEKTÖRÜ</text><path class="eq" d="M1180 588 l14 12 -14 12z M1208 588 l-14 12 14 12z"/><text class="sm" x="1194" y="632" text-anchor="middle">sürgülü vana</text>','Emme kollektörü','İki yangın suyu deposuna da (sol ve sağ) sürgülü vanalarla bağlıdır; iki taraftan gelen suyu üç pompaya dağıtır. Bir depo bakıma alınınca vanası kapatılır, pompalar diğer depodan emmeye devam eder. Her pompa emişinde kelebek vana ve eksantrik redüksiyon vardır; eksantrik redüksiyon üstü düz takılır ki hava cebi oluşmasın.'],
  PD:[`<circle class="eq pumpc" id="cD" cx="${X.D}" cy="470" r="34"/><path class="rot" id="rD" d="M${X.D} 446 L${X.D+18} 482 L${X.D-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="400" y="445" width="95" height="52" rx="5"/><text x="447" y="476" text-anchor="middle">DİZEL</text><rect class="eq" x="405" y="540" width="60" height="36" rx="4"/><text class="sm" x="435" y="592" text-anchor="middle">yakıt tankı</text><rect class="eq" x="478" y="545" width="38" height="26" rx="3"/><text class="sm" x="497" y="592" text-anchor="middle">akü</text><text x="${X.D-48}" y="474" text-anchor="end">P-01</text>`,'P-01 Dizel yangın pompası','Ana yedek pompadır. Basınç 6,0 barın altına inerse ya da elektrik kesilirse kendiliğinden çalışır; aküsünden marş alır, yakıt tankından beslenir, egzozu boruyla dışarı atılır. Yangın pompaları bir kez çalışınca kendiliğinden durmaz, operatör elle durdurur.'],
  PE:[`<circle class="eq pumpc" id="cE" cx="${X.E}" cy="470" r="34"/><path class="rot" id="rE" d="M${X.E} 446 L${X.E+18} 482 L${X.E-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="660" y="448" width="90" height="46" rx="5"/><text x="705" y="476" text-anchor="middle">E. MOTOR</text><text x="${X.E-48}" y="474" text-anchor="end">P-02</text>`,'P-02 Elektrikli yangın pompası','Ana yangın pompasıdır. Bir hidrant veya sprinkler açılıp basınç 6,5 barın altına düşünce devreye girer ve tesisatı besler. Elle durdurulana kadar çalışır.'],
  PJ:[`<rect class="eq pumpc" id="cJ" x="${X.J-20}" y="375" width="40" height="150" rx="6"/><path class="rot" id="rJ" d="M${X.J} 440 L${X.J+12} 462 L${X.J-12} 462Z" fill="var(--eqs)"/><text x="${X.J+30}" y="420">P-03 JOKEY</text><text class="sm" x="${X.J+30}" y="438">dikey çok kademeli</text>`,'P-03 Jokey pompa','Küçük debili basınç tutma pompasıdır. Sızıntı ve küçük kayıplarla düşen basıncı 7,0 barda kalkıp 7,5 barda durarak tamamlar; böylece büyük pompalar boşuna çalışmaz.'],
@@ -185,7 +187,7 @@ function step(dt){
   const sup=cur(.14,S.J)+cur(1.6,S.E)+cur(1.6,S.D);
   const dem=.012+S.d+(S.test?1.1:0);
   S.p=Math.max(0,Math.min(10,S.p+(sup-dem)*.9*dt));
-  S.lvl=Math.max(0,S.lvl-S.d*.05*dt);
+  S.lvl=Math.max(0,S.lvl-S.d*.025*dt);
 }
 function render(){
   P.forEach(([id,, ,on])=>{const g=$('p_'+id);g.classList.toggle('off',!on(S))});
@@ -198,7 +200,7 @@ function render(){
   });
   $('sPS').classList.toggle('on',S.J||S.E||S.D);
   $('vL').textContent='%'+Math.round(S.lvl);
-  const h=416*S.lvl/100;const wl=$('wl');wl.setAttribute('y',616-h);wl.setAttribute('height',h);
+  const h=416*S.lvl/100;['wl','wl2'].forEach(id=>{const wl=$(id);wl.setAttribute('y',616-h);wl.setAttribute('height',h)});
   sv.style.setProperty('--dur',(S.E||S.D?.7:1.6)+'s');
 }
 function explain(){
