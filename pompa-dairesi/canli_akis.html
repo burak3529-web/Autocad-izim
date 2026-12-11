@@ -1,0 +1,227 @@
+<title>Pompa Dairesi Canlı Akış</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: operator mimic panel of the fire pump room, same family as the boiler page
+   IDEA the pump controller's own logic made visible: pressure falls, pumps start in order
+   PICTURE full-width live P&ID: tank, suction header, diesel / electric / jockey pumps, discharge header, test line
+   COLOUR white / near-black ground; suction blue, fire discharge red, test magenta, fuel orange, exhaust grey
+   TYPE Barlow Semi Condensed + Barlow
+   LAYOUT title + live pressure and pump states on top, mimic full width, scenarios + explanation/log below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f12);--ink:light-dark(#0f1418,#e8edf0);--mut:light-dark(#5b6670,#93a0aa);--panel:light-dark(#f2f4f5,#141a1f);--line:light-dark(#d5dadd,#26313a);--eq:light-dark(#e7ebee,#1c242b);--eqs:light-dark(#57636c,#7d8b95);--suc:light-dark(#1259d6,#4f8dff);--fire:light-dark(#d81e1e,#ff5a4e);--test:light-dark(#c0129f,#e05ad2);--fuel:light-dark(#e08600,#ffaa2b);--exh:light-dark(#7a8288,#9aa3a9);--sig:light-dark(#0b8f3a,#35c46a);--off:light-dark(#c9cfd3,#323d46);--water:light-dark(#cfe2ff,#16304f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+header.wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(30px,4vw,46px)/1.05 "Barlow Semi Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mut);margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;flex:1 1 560px;max-width:760px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kpi b{display:block;font:600 clamp(20px,2.4vw,28px)/1.1 "Barlow Semi Condensed";white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.run b{color:var(--sig)}
+.kpi.alarm{border-color:var(--fire)}
+.kpi.alarm b{color:var(--fire)}
+.mimic{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow-x:auto}
+.mimic svg{display:block;width:100%;min-width:760px;height:auto}
+svg text{font-family:"Barlow Semi Condensed",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg .sm{font-size:12px;fill:var(--mut)}
+svg .big{font-size:18px;font-weight:700}
+.eq{fill:var(--eq);stroke:var(--eqs);stroke-width:1.6;cursor:pointer}
+.eqg:hover .eq,.eqg.hl .eq{stroke:var(--ink);stroke-width:2.6}
+.eqg.hl .eq{fill:color-mix(in srgb,var(--eq) 70%,#ffd400 30%)}
+.base{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.22}
+.dash{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 12;animation:mv var(--dur,1.2s) linear infinite}
+.p.off .dash{animation:none;stroke:var(--off)}
+.p.off .base{stroke:var(--off)}
+.p.still .dash{animation:none}
+.p.hl .base{opacity:.55;stroke-width:13}
+.sigl{fill:none;stroke:var(--off);stroke-width:1.5;stroke-dasharray:4 4}
+.sigl.on{stroke:var(--sig);stroke-width:2.2}
+@keyframes mv{to{stroke-dashoffset:-44}}
+.rot{transform-box:fill-box;transform-origin:center;animation:rt .5s linear infinite}
+.stopd .rot{animation:none}
+@keyframes rt{to{transform:rotate(360deg)}}
+.pumpc.run{fill:color-mix(in srgb,var(--sig) 35%,var(--eq))}
+.pumpc.alarm{fill:color-mix(in srgb,var(--fire) 30%,var(--eq))}
+@media (prefers-reduced-motion:reduce){.dash,.rot{animation:none}}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font:600 21px/1.2 "Barlow Semi Condensed";margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0}
+.row label,.row .lb{font-weight:600;min-width:8.5em}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.warn[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#iT{font:600 20px/1.2 "Barlow Semi Condensed";margin:0 0 6px}
+#iP{margin:0 0 10px}
+#log{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+#log li{padding:4px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#log li b{font-weight:600;margin-right:8px;color:var(--mut)}
+table{border-collapse:collapse;font-size:15px;width:100%;margin-top:6px}
+th,td{text-align:left;padding:5px 6px;border-top:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:500}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:820px){.below{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="band">
+<header class="wrap">
+  <div>
+    <h1>Pompa Dairesi Canlı Akış</h1>
+    <p class="sub">Yangın pompa grubu • dizel + elektrikli + jokey • depo emişli</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi" id="kP"><b id="vP">7,4 bar</b><span>basma kollektörü</span></div>
+    <div class="kpi" id="kJ"><b id="vJ">Bekliyor</b><span>P-03 jokey</span></div>
+    <div class="kpi" id="kE"><b id="vE">Bekliyor</b><span>P-02 elektrikli</span></div>
+    <div class="kpi" id="kD"><b id="vD">Bekliyor</b><span>P-01 dizel</span></div>
+    <div class="kpi"><b id="vL">%100</b><span>depo seviyesi</span></div>
+  </div>
+</header>
+
+<div class="wrap mimic"><svg id="sv" viewBox="0 0 1220 700" role="img" aria-label="Pompa dairesi canlı tesisat şeması"></svg></div>
+
+<div class="wrap below">
+  <section class="card">
+    <h2>Senaryo</h2>
+    <div class="row"><span class="lb">Su çekişi</span>
+      <button data-d="0" aria-pressed="true">Yok</button>
+      <button data-d="0.05" aria-pressed="false">Küçük kaçak</button>
+      <button data-d="1.4" class="warn" aria-pressed="false">Yangın: 1 hidrant</button>
+      <button data-d="2.6" class="warn" aria-pressed="false">Büyük yangın</button>
+    </div>
+    <div class="row"><span class="lb">Test</span><button id="bT" aria-pressed="false">Test hattını aç (depoya dönüş)</button></div>
+    <div class="row"><span class="lb">Enerji</span><button id="bPow" class="warn" aria-pressed="false">Elektrik kesintisi</button></div>
+    <div class="row"><span class="lb">Operatör</span><button id="bStop">Ana pompaları elle durdur</button><button id="bFill">Depoyu doldur</button></div>
+    <table aria-label="Devreye girme basınçları">
+      <tr><th>Pompa</th><th>Devreye girer</th><th>Durur</th></tr>
+      <tr><td>P-03 jokey</td><td>7,0 bar</td><td>7,5 bar (otomatik)</td></tr>
+      <tr><td>P-02 elektrikli</td><td>6,5 bar</td><td>elle</td></tr>
+      <tr><td>P-01 dizel</td><td>6,0 bar / enerji yok</td><td>elle</td></tr>
+    </table>
+    <div class="legend">
+      <span><i style="background:var(--suc)"></i>emme</span><span><i style="background:var(--fire)"></i>basma / yangın</span><span><i style="background:var(--test)"></i>test / depoya dönüş</span><span><i style="background:var(--fuel)"></i>yakıt</span><span><i style="background:var(--exh)"></i>egzoz</span><span><i style="background:var(--sig)"></i>kumanda sinyali</span>
+    </div>
+    <p class="note">Basınç ayarları şemadaki örnek değerlerdir; pano ayarları ve pompa etiket değerleri sahada teyit edilecek. Basınç, debi ve seviye gösterim amaçlı yaklaşık hesaplanır.</p>
+  </section>
+  <section class="card">
+    <p id="iT">Sistem beklemede</p>
+    <p id="iP">Tesisat basınç altında bekler. Küçük sızıntılar basıncı yavaşça düşürür; jokey pompa 7,0 barda kalkıp 7,5 barda durarak basıncı tutar. Ekipmanlara dokunarak ne işe yaradıklarını görebilirsin.</p>
+    <h2 style="margin-top:14px">Olay kaydı</h2>
+    <ul id="log"></ul>
+  </section>
+</div>
+</div>
+
+<script>
+{
+const S={p:7.4,d:0,test:false,pow:true,J:false,E:false,D:false,lvl:100,t:0};
+const SET={jOn:7.0,jOff:7.5,eOn:6.5,dOn:6.0};
+const sv=document.getElementById('sv');
+const X={D:360,E:620,J:880};
+
+// boru hatları
+const P=[
+ ['suc','suc','M200 600 H960',s=>s.J||s.E||s.D],
+ ['sucD','suc',`M${X.D} 600 V505`,s=>s.D],
+ ['sucE','suc',`M${X.E} 600 V505`,s=>s.E],
+ ['sucJ','suc',`M${X.J} 600 V525`,s=>s.J],
+ ['disD','fire',`M${X.D} 435 V212`,s=>s.D],
+ ['disE','fire',`M${X.E} 435 V212`,s=>s.E],
+ ['disJ','fire',`M${X.J} 375 V212`,s=>s.J],
+ ['hdr','fire','M300 200 H1100',s=>s.J||s.E||s.D||s.d>0||s.test],
+ ['out','fire','M1100 200 V70',s=>s.d>0],
+ ['test','test','M1040 200 V110 H115 V160',s=>s.test],
+ ['fuel','fuel','M435 540 V500',s=>s.D],
+ ['exh','exh','M470 445 V30',s=>s.D],
+ ['mt','fire','M330 200 V180',s=>false]
+];
+// ekipmanlar
+const E={
+ T:['<rect class="eq" x="30" y="160" width="170" height="460" rx="4"/><rect id="wl" x="34" y="200" width="162" height="416" fill="var(--water)"/><text x="115" y="400" text-anchor="middle" class="big">YANGIN</text><text x="115" y="422" text-anchor="middle" class="big">SUYU DEPOSU</text><text class="sm" x="115" y="444" text-anchor="middle">betonarme</text>','Yangın suyu deposu','Pompaların emdiği yangın suyu burada tutulur. Duvar bağlantılarındaki sürgülü vanalardan emme kollektörüne su gelir. Test hattından basılan su yine buraya döner.'],
+ SC:['<path d="M200 600 h0" /><path class="eq" d="M222 588 l14 12 -14 12z M250 588 l-14 12 14 12z"/><text class="sm" x="236" y="632" text-anchor="middle">sürgülü vana</text><text x="580" y="640" text-anchor="middle">EMME KOLLEKTÖRÜ</text><rect class="eq" x="952" y="586" width="10" height="28"/>','Emme kollektörü','Depodan gelen suyu üç pompaya dağıtır. Her pompa emişinde kelebek vana ve eksantrik redüksiyon vardır; eksantrik redüksiyon üstü düz takılır ki hava cebi oluşmasın.'],
+ PD:[`<circle class="eq pumpc" id="cD" cx="${X.D}" cy="470" r="34"/><path class="rot" id="rD" d="M${X.D} 446 L${X.D+18} 482 L${X.D-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="400" y="445" width="95" height="52" rx="5"/><text x="447" y="476" text-anchor="middle">DİZEL</text><rect class="eq" x="405" y="540" width="60" height="36" rx="4"/><text class="sm" x="435" y="592" text-anchor="middle">yakıt tankı</text><rect class="eq" x="478" y="545" width="38" height="26" rx="3"/><text class="sm" x="497" y="592" text-anchor="middle">akü</text><text x="${X.D-48}" y="474" text-anchor="end">P-01</text>`,'P-01 Dizel yangın pompası','Ana yedek pompadır. Basınç 6,0 barın altına inerse ya da elektrik kesilirse kendiliğinden çalışır; aküsünden marş alır, yakıt tankından beslenir, egzozu boruyla dışarı atılır. Yangın pompaları bir kez çalışınca kendiliğinden durmaz, operatör elle durdurur.'],
+ PE:[`<circle class="eq pumpc" id="cE" cx="${X.E}" cy="470" r="34"/><path class="rot" id="rE" d="M${X.E} 446 L${X.E+18} 482 L${X.E-18} 482Z" fill="var(--eqs)"/><rect class="eq" x="660" y="448" width="90" height="46" rx="5"/><text x="705" y="476" text-anchor="middle">E. MOTOR</text><text x="${X.E-48}" y="474" text-anchor="end">P-02</text>`,'P-02 Elektrikli yangın pompası','Ana yangın pompasıdır. Bir hidrant veya sprinkler açılıp basınç 6,5 barın altına düşünce devreye girer ve tesisatı besler. Elle durdurulana kadar çalışır.'],
+ PJ:[`<rect class="eq pumpc" id="cJ" x="${X.J-20}" y="375" width="40" height="150" rx="6"/><path class="rot" id="rJ" d="M${X.J} 440 L${X.J+12} 462 L${X.J-12} 462Z" fill="var(--eqs)"/><text x="${X.J+30}" y="420">P-03 JOKEY</text><text class="sm" x="${X.J+30}" y="438">dikey çok kademeli</text>`,'P-03 Jokey pompa','Küçük debili basınç tutma pompasıdır. Sızıntı ve küçük kayıplarla düşen basıncı 7,0 barda kalkıp 7,5 barda durarak tamamlar; böylece büyük pompalar boşuna çalışmaz.'],
+ V:[[X.D,X.E].map(x=>`<rect class="eq" x="${x-16}" y="400" width="32" height="12" rx="2"/><path class="eq" d="M${x-10} 330 l10 12 10 -12z M${x-10} 354 l10 -12 10 12z"/><path class="eq" d="M${x-10} 270 l10 12 10 -12z M${x-10} 294 l10 -12 10 12z"/><circle class="eq" cx="${x+26}" cy="380" r="10"/>`).join('')+`<path class="eq" d="M${X.J-10} 300 l10 12 10 -12z M${X.J-10} 324 l10 -12 10 12z"/><text class="sm" x="${X.D+40}" y="347">çek valf</text><text class="sm" x="${X.D+40}" y="285">kelebek</text><text class="sm" x="${X.D+40}" y="410">kompansatör</text>`,'Basma donanımı','Her pompa çıkışında sırasıyla redüksiyon, manometre, gergi çubuklu lastik kompansatör (titreşimi keser), çek valf (geri akışı önler) ve kelebek vana bulunur.'],
+ H:['<rect class="eq" x="300" y="190" width="800" height="20" rx="10" style="fill:transparent"/><rect class="eq" x="292" y="186" width="10" height="28"/><text x="720" y="236" text-anchor="middle">BASMA KOLLEKTÖRÜ</text><text class="sm" x="296" y="236" text-anchor="middle">kör flanş</text>','Basma kollektörü','Üç pompanın bastığı suyu toplar ve yangın tesisatına gönderir. Ucu kör flanşla kapalıdır. Basınç şalterleri (PS) basıncı buradan okur.'],
+ MT:['<rect class="eq" x="312" y="110" width="36" height="70" rx="18"/><text class="sm" x="330" y="100" text-anchor="middle">membran tankı</text>','Membran tankı','Basınçlı hava yastıklı küçük tank. Basınç dalgalanmalarını yumuşatır ve jokey pompanın çok sık kalkıp durmasını engeller.'],
+ PS:['<circle class="eq" cx="560" cy="150" r="30"/><text id="gP" x="560" y="156" text-anchor="middle" class="big">7,4</text><text class="sm" x="560" y="196" text-anchor="middle">PS / bar</text><line x1="560" y1="180" x2="560" y2="190" stroke="var(--eqs)"/>','Basınç şalterleri (PS)','Kollektör basıncını ölçer ve pompa panolarına sinyal verir: 7,0 bar jokey, 6,5 bar elektrikli, 6,0 bar dizel.'],
+ PN:['<rect class="eq" x="212" y="290" width="100" height="44" rx="4"/><text x="262" y="317" text-anchor="middle" class="sm">DİZEL PANO</text><rect class="eq" x="680" y="290" width="100" height="44" rx="4"/><text x="730" y="317" text-anchor="middle" class="sm">ELEKTR. PANO</text><rect class="eq" x="940" y="290" width="100" height="44" rx="4"/><text x="990" y="317" text-anchor="middle" class="sm">JOKEY PANO</text><rect class="eq" x="1100" y="290" width="100" height="56" rx="4" style="fill:color-mix(in srgb,var(--eq) 80%,#888 20%)"/><text x="1150" y="322" text-anchor="middle" class="sm">ANA PANO</text>','Pompa kumanda panoları','Her pompanın kendi kırmızı kumanda panosu var, solda gri ana pano. Panolar basınç şalterine göre pompaları çalıştırır; dizel pano ayrıca enerji kesilince dizeli başlatır.'],
+ OUT:['<rect class="eq" x="1030" y="20" width="175" height="48" rx="6"/><text x="1118" y="40" text-anchor="middle">YANGIN TESİSATINA</text><text class="sm" x="1118" y="58" text-anchor="middle">hidrant • sprinkler • dolap</text><path class="eq" d="M1090 124 l10 12 10 -12z M1090 148 l10 -12 10 12z"/>','Yangın tesisatı','Hidrant, sprinkler ve yangın dolaplarına giden ana hat. Bir hidrant ya da sprinkler açılınca su çekilir ve kollektör basıncı düşer.'],
+ TV:['<path class="eq" d="M1030 140 l10 12 10 -12z M1030 164 l10 -12 10 12z"/><text class="sm" x="580" y="102" text-anchor="middle">TEST / DEPOYA DÖNÜŞ ("DEPO GİDİŞ")</text>','Test / depoya dönüş hattı','Pompaları periyodik denemek için açılır; basılan su yangın tesisatına gitmeden depoya geri döner, depo boşalmaz. Hattın görevi sahada teyit edilecek.'],
+ EX:['<text class="sm" x="480" y="26">egzoz → dışarı</text>','Dizel egzozu','Dizel motorun egzozu boruyla yukarıdan bina dışına atılır.']
+};
+
+function draw(){
+  sv.innerHTML=P.map(([id,c,d])=>`<g class="p" id="p_${id}"><path class="base" d="${d}" stroke="var(--${c})"/><path class="dash" d="${d}" stroke="var(--${c})"/></g>`).join('')
+   +`<path class="sigl" id="sD" d="M262 334 V470 H326"/><path class="sigl" id="sE" d="M730 334 V448"/><path class="sigl" id="sJ" d="M990 334 V450 H900"/><path class="sigl" id="sPS" d="M590 150 H1150 V290"/>`
+   +Object.entries(E).map(([k,v])=>`<g class="eqg" id="e_${k}" data-k="${k}">${v[0]}</g>`).join('');
+  sv.querySelectorAll('.eqg').forEach(g=>g.addEventListener('click',()=>info(E[g.dataset.k][1],E[g.dataset.k][2],g)));
+}
+const $=id=>document.getElementById(id);
+const f1=n=>n.toFixed(1).replace('.',',');
+function info(t,p,g){$('iT').textContent=t;$('iP').textContent=p;sv.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));g&&g.classList.add('hl')}
+function stamp(){const m=Math.floor(S.t/60),s=Math.floor(S.t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function log(m){const li=document.createElement('li');li.innerHTML=`<b>${stamp()}</b>`;li.append(m);$('log').prepend(li);while($('log').children.length>7)$('log').lastChild.remove()}
+
+function step(dt){
+  S.t+=dt;
+  const ps=S.p;
+  if(!S.pow){if(S.J){S.J=false;log('Enerji yok: jokey durdu')}if(S.E){S.E=false;log('Enerji yok: elektrikli pompa durdu')}}
+  if(S.pow&&!S.J&&S.p<SET.jOn){S.J=true;log(`Basınç ${f1(S.p)} bar → jokey devreye girdi`)}
+  if(S.J&&S.p>=SET.jOff){S.J=false;log(`Basınç ${f1(S.p)} bar → jokey durdu`)}
+  if(S.pow&&!S.E&&S.p<SET.eOn){S.E=true;log(`Basınç ${f1(S.p)} bar → ELEKTRİKLİ yangın pompası çalıştı`)}
+  if(!S.D&&(S.p<SET.dOn||(!S.pow&&S.p<SET.eOn))){S.D=true;log(`${S.pow?'Basınç '+f1(S.p)+' bar':'Enerji yok, basınç düşüyor'} → DİZEL yangın pompası çalıştı`)}
+  const cur=(cap,on)=>on?cap*Math.max(0,Math.min(1,(10.5-ps)/4)):0;
+  const sup=cur(.14,S.J)+cur(1.6,S.E)+cur(1.6,S.D);
+  const dem=.012+S.d+(S.test?1.1:0);
+  S.p=Math.max(0,Math.min(10,S.p+(sup-dem)*.9*dt));
+  S.lvl=Math.max(0,S.lvl-S.d*.05*dt);
+}
+function render(){
+  P.forEach(([id,, ,on])=>{const g=$('p_'+id);g.classList.toggle('off',!on(S))});
+  $('vP').textContent=f1(S.p)+' bar';$('gP').textContent=f1(S.p);
+  $('kP').classList.toggle('alarm',S.p<SET.eOn);
+  [['J','vJ','kJ','Bekliyor'],['E','vE','kE',S.pow?'Bekliyor':'Enerji yok'],['D','vD','kD','Bekliyor']].forEach(([k,v,kc,idle])=>{
+    $(v).textContent=S[k]?'ÇALIŞIYOR':idle;$(kc).classList.toggle('run',S[k]);
+    const c=$('c'+k);c.classList.toggle('run',S[k]);c.classList.toggle('alarm',k=='E'&&!S.pow);
+    $('r'+k).style.animationPlayState=S[k]?'running':'paused';$('s'+k).classList.toggle('on',S[k]);
+  });
+  $('sPS').classList.toggle('on',S.J||S.E||S.D);
+  $('vL').textContent='%'+Math.round(S.lvl);
+  const h=416*S.lvl/100;const wl=$('wl');wl.setAttribute('y',616-h);wl.setAttribute('height',h);
+  sv.style.setProperty('--dur',(S.E||S.D?.7:1.6)+'s');
+}
+function explain(){
+  let t,p;
+  if(!S.pow&&S.D){t='Enerji kesik: dizel devrede';p='Elektrik kesildiği için jokey ve elektrikli pompa çalışamaz. Basınç düşünce dizel pano dizeli aküden marş ettirdi; tesisatı dizel besliyor. Enerji gelince bile dizel elle durdurulana kadar çalışır.'}
+  else if(S.E&&S.D){t='Büyük çekiş: elektrikli + dizel';p='Elektrikli pompa tek başına basıncı tutamadı, basınç 6,0 barın altına indi ve dizel de devreye girdi. İki ana pompa birlikte basıyor.'}
+  else if(S.E){t='Yangın: elektrikli pompa basıyor';p='Su çekişi jokeyin yetişebileceğinden fazla; basınç 6,5 barın altına indi, elektrikli yangın pompası çalıştı. Yangın pompaları elle durdurulana kadar çalışmaya devam eder.'}
+  else if(S.D){t='Dizel çalışıyor';p='Dizel pompa daha önce devreye girdi ve elle durdurulmadıkça çalışmaya devam ediyor.'}
+  else if(S.test){t='Test hattı açık';p='Basılan su test hattından depoya döner; pompalar denenirken depo boşalmaz.'}
+  else if(S.J){t='Jokey basıncı tamamlıyor';p='Basınç 7,0 barın altına indi; jokey pompa 7,5 bara kadar basıp duracak.'}
+  else{t='Sistem beklemede';p='Tesisat basınç altında. Küçük sızıntılar basıncı yavaşça düşürür; jokey 7,0 barda kalkıp 7,5 barda durarak basıncı tutar.'}
+  if($('iT').dataset.auto!=='0'){$('iT').textContent=t;$('iP').textContent=p}
+}
+let last=performance.now(),acc=0;
+function loop(now){acc+=Math.min(.5,(now-last)/1000);last=now;while(acc>=.05){step(.05);acc-=.05}render();explain();requestAnimationFrame(loop)}
+
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.d=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));log(b.textContent+(S.d?' açıldı':' - çekiş kapandı'));$('iT').dataset.auto='1'});
+$('bT').onclick=()=>{S.test=!S.test;$('bT').setAttribute('aria-pressed',S.test);log(S.test?'Test hattı açıldı':'Test hattı kapandı');$('iT').dataset.auto='1'};
+$('bPow').onclick=()=>{S.pow=!S.pow;$('bPow').setAttribute('aria-pressed',!S.pow);log(S.pow?'Enerji geri geldi':'ELEKTRİK KESİLDİ');$('iT').dataset.auto='1'};
+$('bStop').onclick=()=>{if(S.E||S.D){S.E=false;S.D=false;log('Operatör ana pompaları elle durdurdu')}$('iT').dataset.auto='1'};
+$('bFill').onclick=()=>{S.lvl=100;log('Depo dolduruldu')};
+sv.addEventListener('click',e=>{if(e.target.closest('.eqg'))$('iT').dataset.auto='0'});
+
+draw();log('Sistem basınç altında, 7,4 bar');requestAnimationFrame(loop);
+}
+</script>
