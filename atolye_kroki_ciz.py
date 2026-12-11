@@ -27,7 +27,7 @@ TEZGAH_D, TEZGAH_L = 620, 7_996
 LAVABO_W, LAVABO_H = 460, 650
 SOL_ALT_H = 1_250                        # lavabonun yerden kotu (krokideki konum)
 KOLON = 500
-KOLONLAR = [(0, 0), (0, BOY - KOLON), (EN - KOLON, BOY - KOLON)]   # sol alt, sol üst, sağ üst
+KOLONLAR = [(-KOLON, -KOLON), (-KOLON, BOY), (EN, BOY)]   # oda dışında, iç yüze sıfır: sol alt, sol üst, sağ üst
 
 KAT = {"DUVAR": (8, "CONTINUOUS"), "KOLON": (8, "CONTINUOUS"), "ESYA": (5, "CONTINUOUS"), "DOLAP": (32, "CONTINUOUS"),
        "TEZGAH": (94, "CONTINUOUS"), "TESISAT": (150, "CONTINUOUS"), "BELIRSIZ": (30, "DASHED"),
@@ -110,9 +110,10 @@ eleman(tx, DOLAP_D, TEZGAH_D, TEZGAH_L, "TEZGAH", "ÇALIŞMA TEZGÂHI")
 # kolonlar 500x500 (köşeler)
 for kx, ky in KOLONLAR:
     kutu(kx, ky, kx + KOLON, ky + KOLON, "KOLON", 250)
-olcu((0, KOLON + 150), (KOLON, KOLON + 150), (0, KOLON + 200))
-olcu((KOLON + 150, 0), (KOLON + 150, KOLON), (KOLON + 200, 0), 90)
-yazi("KOLON 500x500", KOLON + 400, 250, 150, al=TA.MIDDLE_LEFT)
+olcu((-KOLON, BOY + KOLON), (0, BOY + KOLON), (0, BOY + KOLON + 300))
+olcu((-KOLON, BOY), (-KOLON, BOY + KOLON), (-KOLON - 300, 0), 90)
+for kx, ky in KOLONLAR:
+    yazi("KOLON 500x500", kx + KOLON / 2, ky + (KOLON + 250 if ky >= BOY else -250), 150)
 
 # --- ölçüler
 olcu((0, -DUVAR), (EN, -DUVAR), (0, -1_300))
